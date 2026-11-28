@@ -125,6 +125,8 @@ private:
     void runBlock (Step&, const float* const* in, int numIn, float* const* out, int numOut, int n);
     void recorderTick (BlockRt&, const juce::ValueTree& block);
     juce::String resolveOutput (const juce::ValueTree& block) const;
+    bool reachesSpeakers (const juce::ValueTree& session, int fromBlock) const;
+    bool muteSource (const juce::ValueTree& session, const juce::ValueTree& block) const;
 
     Model& model; PluginHost* plugins;
     CoreAudioHost coreAudio;

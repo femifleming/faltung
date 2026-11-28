@@ -39,14 +39,16 @@ void Inspector::show (juce::ValueTree b)
             addLabel (juce::String (juce::CharPointer_UTF8 ("apps (a dot: playing now) — tick one or several; they are found again when they restart")));
             auto p = std::make_unique<AppPicker> (theme, b, ids::bundles); auto* pp = p.get(); p->setSize (280, 40); p->reload(); const int h = p->getHeight(); add (std::move (p), h);
             addLink ("show background processes too", [this, pp, b] { pp->showAll = ! pp->showAll; pp->reload(); });
-            add (boundToggle (theme, b, ids::mute, "mute where it plays (you hear it only through umleitung)"), 22);
+            if (! b.hasProperty (ids::dry)) b.setProperty (ids::dry, Model::sourceDry (b), nullptr);
+            add (boundChoice (theme, b, ids::dry, "dry sound", { "muted when routed to speakers", "always muted", "keeps playing (dry too)" }, { "auto", "mute", "play" }), 22);
             add (boundToggle (theme, b, ids::mono, "mono"), 22);
             break;
         }
         case BlockType::System:
             addLabel ("everything the mac plays, apart from the apps ticked here:");
             { auto p = std::make_unique<AppPicker> (theme, b, ids::exclude); p->setSize (280, 40); p->reload(); const int h = p->getHeight(); add (std::move (p), std::min (260, h)); }
-            add (boundToggle (theme, b, ids::mute, "mute the mac's own output (you hear it only through umleitung)"), 22);
+            if (! b.hasProperty (ids::dry)) b.setProperty (ids::dry, Model::sourceDry (b), nullptr);
+            add (boundChoice (theme, b, ids::dry, "dry sound", { "muted when routed to speakers", "always muted", "keeps playing (dry too)" }, { "auto", "mute", "play" }), 22);
             break;
         case BlockType::Input:
         {

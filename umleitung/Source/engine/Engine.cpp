@@ -63,6 +63,44 @@ juce::String Engine::resolveOutput (const juce::ValueTree& b) const
     return d.isEmpty() ? CoreAudioHost::defaultOutputUid() : d;   // empty: the system's output, following it when it changes
 }
 
+/** does a source block's sound reach a speaker (an output that's on, on a device that isn't virtual)? */
+bool Engine::reachesSpeakers (const juce::ValueTree& session, int from) const
+{
+    std::vector<juce::String> virtualUids;
+    for (auto& d : CoreAudioHost::devices()) if (d.transport == "virtual" || d.isOurs) virtualUids.push_back (d.uid);
+    std::vector<int> stack { from }, seen;
+    while (! stack.empty())
+    {
+        const int n = stack.back(); stack.pop_back();
+        if (std::find (seen.begin(), seen.end(), n) != seen.end()) continue;
+        seen.push_back (n);
+        for (auto w : session)
+        {
+            if (! w.hasType (ids::wire) || (int) w[ids::from] != n) continue;
+            const int to = w[ids::to];
+            for (auto b : session)
+            {
+                if (! b.hasType (ids::block) || (int) b[ids::id] != to) continue;
+                if (typeFromId (b[ids::type]) == BlockType::Output)
+                {
+                    const auto u = resolveOutput (b);
+                    if (! (bool) b[ids::bypass] && u.isNotEmpty() && std::find (virtualUids.begin(), virtualUids.end(), u) == virtualUids.end()) return true;
+                }
+                else stack.push_back (to);
+            }
+        }
+    }
+    return false;
+}
+
+bool Engine::muteSource (const juce::ValueTree& session, const juce::ValueTree& b) const
+{
+    const auto d = Model::sourceDry (b);
+    if (d == "mute") return true;
+    if (d == "play") return false;
+    return reachesSpeakers (session, b[ids::id]);   // auto: routed on to the speakers, the dry sound goes quiet
+}
+
 IOConfig Engine::wantedConfig()
 {
     IOConfig c;
@@ -99,7 +137,7 @@ IOConfig Engine::wantedConfig()
                     for (auto& x : extra) if (std::find (ts.bundleIds.begin(), ts.bundleIds.end(), x) == ts.bundleIds.end()) ts.bundleIds.push_back (x);
                 }
                 else ts.bundleIds = strList (b[ids::exclude]);
-                ts.muteSource = (bool) b[ids::mute]; ts.mono = (bool) b[ids::mono]; ts.name = b[ids::name].toString();
+                ts.muteSource = muteSource (s, b); ts.mono = (bool) b[ids::mono]; ts.name = b[ids::name].toString();
                 if (t == BlockType::App && ts.pids.empty() && ts.bundleIds.empty()) continue;   // no app chosen yet
                 tapOfBlock[id] = (int) c.taps.size(); c.taps.push_back (ts);
             }
@@ -648,12 +686,12 @@ void Engine::valueTreePropertyChanged (juce::ValueTree& t, const juce::Identifie
     if (t.hasType (ids::block))
     {
         // the shape of the graph or what it needs from the mac: rebuild; anything else: the running block takes it now
-        static const juce::Identifier structural[] = { ids::type, ids::device, ids::pids, ids::bundles, ids::exclude, ids::mute, ids::mono, ids::first, ids::count, ids::outs, ids::channels, ids::file, ids::plugin, ids::linear, juce::Identifier ("count") };
+        static const juce::Identifier structural[] = { ids::type, ids::device, ids::pids, ids::bundles, ids::exclude, ids::mute, ids::dry, ids::mono, ids::first, ids::count, ids::outs, ids::channels, ids::file, ids::plugin, ids::linear, juce::Identifier ("count") };
         // a linear-phase eq's fir is made when the plan is: any change to its bands rebuilds it
         if (((bool) t[ids::linear] || (bool) t[ids::exact]) && (p == ids::bands || p == ids::db || p == ids::bypass || p == juce::Identifier ("count"))) { dirty = true; return; }
         if (p == ids::exact) { dirty = true; return; }
         const auto ty = typeFromId (t[ids::type]);
-        const bool sourceMute = p == ids::mute && (ty == BlockType::App || ty == BlockType::System);
+        const bool sourceMute = (p == ids::mute || p == ids::dry) && (ty == BlockType::App || ty == BlockType::System);
         bool structuralChange = sourceMute;
         for (auto& s : structural) if (p == s && p != ids::mute) structuralChange = true;
         if (structuralChange) { dirty = true; return; }

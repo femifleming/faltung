@@ -448,6 +448,30 @@ int main (int argc, char** argv)
         }
     }
 
+    std::cout << "== the dry sound (an app played where it plays, as well as through umleitung)\n";
+    {
+        Model m; Engine e (m);
+        auto s = m.addSession ("dry"); s.setProperty (ids::on, true, nullptr);
+        auto app = m.addBlock (s, BlockType::App, 0, 0); app.setProperty (ids::bundles, "com.google.Chrome", nullptr);
+        auto fx = m.addBlock (s, BlockType::Volume, 1, 0);
+        auto out = m.addBlock (s, BlockType::Output, 2, 0); out.setProperty (ids::device, "out8", nullptr);
+        auto rec = m.addBlock (s, BlockType::Recorder, 2, 1);
+        m.connect (s, app[ids::id], fx[ids::id]); m.connect (s, app[ids::id], rec[ids::id]);
+        auto muted = [&] { auto c = e.wantedConfig(); return ! c.taps.empty() && c.taps[0].muteSource; };
+        check (! muted(), "only recorded: it keeps playing where it plays");
+        m.connect (s, fx[ids::id], out[ids::id]);
+        check (muted(), "routed through an effect to the speakers: muted where it plays (no dry sound)");
+        out.setProperty (ids::bypass, true, nullptr);
+        check (! muted(), "the output off: it plays where it plays again");
+        out.setProperty (ids::bypass, false, nullptr);
+        app.setProperty (ids::dry, "play", nullptr);
+        check (! muted(), "set to keep playing: the dry sound stays");
+        app.setProperty (ids::dry, "mute", nullptr); out.setProperty (ids::bypass, true, nullptr);
+        check (muted(), "set to always muted: muted even with nothing playing it");
+        app.removeProperty (ids::dry, nullptr); app.setProperty (ids::mute, false, nullptr); out.setProperty (ids::bypass, false, nullptr);
+        check (Model::sourceDry (app) == "auto" && muted(), "an older file (mute off): muted when routed to the speakers");
+    }
+
     std::cout << "== save and load\n";
     {
         Model m; auto s = m.addSession ("keep"); auto b = m.addBlock (s, BlockType::Eq, 10, 20); m.connect (s, b[ids::id], (int) b[ids::id] + 1);

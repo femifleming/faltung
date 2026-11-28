@@ -17,3 +17,5 @@ What was asked for, in the asker's words.
 > when its all tested and done push to github under faltung squite qnd make homebrew cask of it.
 
 > install the driver, have iit be dark themed not light, and forget the arturia plugins. then push
+
+> i think in umleitung when i route chrome to a vst and then to the main out, the dry from chrome still plays on my computer, fix that then push it.

@@ -32,7 +32,7 @@ UM_ID (db) UM_ID (balance) UM_ID (invert) UM_ID (bands) UM_ID (q) UM_ID (ms) UM_
 UM_ID (release) UM_ID (matrix) UM_ID (outs) UM_ID (plugin) UM_ID (state) UM_ID (pluginName)
 // recorder
 UM_ID (folder) UM_ID (pattern) UM_ID (format) UM_ID (bits) UM_ID (splitMin) UM_ID (maxMin) UM_ID (armed) UM_ID (startAt) UM_ID (stopAfter)
-UM_ID (pauseSilence) UM_ID (silenceDb)
+UM_ID (pauseSilence) UM_ID (silenceDb) UM_ID (dry)
 // eq page
 UM_ID (enabled) UM_ID (followDefault) UM_ID (preset) UM_ID (mode) UM_ID (boost) UM_ID (perDevice) UM_ID (role) UM_ID (linear) UM_ID (align) UM_ID (exact)
 #undef UM_ID
@@ -44,7 +44,7 @@ struct BlockTypeInfo { BlockType type; const char* id; const char* name; const c
 inline const BlockTypeInfo& typeInfo (BlockType t)
 {
     static const BlockTypeInfo infos[] = {
-        { BlockType::App,      "app",      "application",   "sources",   "an app's sound (one or several apps), captured as it plays; optionally muted where it plays" },
+        { BlockType::App,      "app",      "application",   "sources",   "an app's sound (one or several apps), captured as it plays; muted where it plays while it's routed to the speakers" },
         { BlockType::System,   "system",   "system audio",  "sources",   "everything the mac plays (all apps, apart from any you leave out)" },
         { BlockType::Input,    "input",    "input device",  "sources",   "a microphone, an interface's inputs, or a virtual device" },
         { BlockType::Tone,     "tone",     "test tone",     "sources",   "a sine, noise or sweep, to check a route" },
@@ -205,6 +205,16 @@ struct Model
         juce::StringArray a; for (auto& p : v) a.add (juce::String (p.shape) + " " + juce::String (p.freq, 3) + " " + juce::String (p.db, 3) + " " + juce::String (p.q, 4) + " " + (p.on ? "1" : "0") + " " + juce::String (p.slope) + " " + juce::String (p.kind) + " " + juce::String (p.ch));
         return a.joinIntoString ("|");
     }
+    /** an app / system source, where it plays already (its "dry" sound): "auto" (muted there while it's routed on to a
+        speaker, so you don't hear it twice), "mute" (always) or "play" (keeps playing there too). Older files had only
+        the mute toggle: on is "mute", off is "auto". */
+    static juce::String sourceDry (const juce::ValueTree& b)
+    {
+        const auto d = b[ids::dry].toString();
+        if (d == "auto" || d == "mute" || d == "play") return d;
+        return (bool) b[ids::mute] ? "mute" : "auto";
+    }
+
     /** speakers: per channel trim (db), delay (ms), polarity (1 / -1), mute */
     struct Speaker { double db = 0, ms = 0; bool invert = false, mute = false; };
     static std::vector<Speaker> speakers (const juce::ValueTree& b)
