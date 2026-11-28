@@ -86,7 +86,12 @@ jobs:
           cmake -B build $EXTRA -DCMAKE_BUILD_TYPE=Release -DFALTUNG_LTO=OFF
 
       - name: Build
-        run: cmake --build build --config Release --parallel 4 --target ${{ matrix.targets }}
+        shell: bash
+        run: |
+          T="${{ matrix.targets }}"
+          # sndstudio is a mac application: not built or tested elsewhere
+          if [ "$RUNNER_OS" != "macOS" ]; then T="$(echo "$T" | tr ' ' '\n' | grep -v '^sndstudio' | tr '\n' ' ')"; fi
+          cmake --build build --config Release --parallel 4 --target $T
 
       - name: Test
         shell: bash
@@ -94,7 +99,9 @@ jobs:
           find_exe() { f="$(find build -type f \( -name "$1" -o -name "$1.exe" \) -path "*_artefacts*" | head -n 1)"; [ -n "$f" ] || f="$(find build -type f \( -name "$1" -o -name "$1.exe" \) -not -path "*CMakeFiles*" | head -n 1)"; echo "$f"; }
           RUN=""
           if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a"; fi
-          for t in ${{ matrix.tests }}; do
+          TESTS="${{ matrix.tests }}"
+          if [ "$RUNNER_OS" != "macOS" ]; then TESTS="$(echo "$TESTS" | tr ' ' '\n' | grep -v '^sndstudio' | tr '\n' ' ')"; fi
+          for t in $TESTS; do
             exe="$(find_exe $t)"; echo "== $t ($exe)"
             $RUN "$exe"
           done

@@ -169,8 +169,10 @@ void Session::process (juce::MidiBuffer& midi, const HostInfo& h, const Outs& ou
         for (auto& t : tracks) fresh (*t);
         for (auto& r : returns) fresh (*r);
         for (auto& rs : ruleState) { rs.count = 0; rs.shift = 0; rs.lastSrcPpq = -1.0e9; rs.noteShift.fill (0); }
+        Rng::restartAll();   // (playing from the start again plays the same chances)
         fresh (*master);
     }
+    if (wasPlaying && ! playing) releaseClipAutomation();   // (stopped: the clips let go of their controls)
     wasPlaying = playing;
     automate (ppq);
     global->apply (nullptr, ppq);
@@ -292,14 +294,17 @@ void Session::automate (double ppq)
         if (std::abs (v - d->baseValue (l->target.param)) > 1.0e-4f) d->setBase (l->target.param, v);
     }
     // the clips' own automation, while a clip plays (the arrangement)
-    if (mode.load (std::memory_order_relaxed) != (int) PlayMode::Arrange || ! running.load (std::memory_order_relaxed)) return;
+    if (mode.load (std::memory_order_relaxed) != (int) PlayMode::Arrange || ! (running.load (std::memory_order_relaxed) || rendering.load (std::memory_order_relaxed))) return;   // (playing, or rendering offline)
+    // (a parameter a clip drives keeps the value it had before; when no clip drives it any more, it gets that value back)
     auto drive = [] (Track& t, const std::vector<ClipEnv>& envs, double rel)
     {
         for (auto& e : envs)
         {
-            if (e.param < 0 || e.pts.empty()) continue;
+            if (e.param < 0 || e.param >= 256 || e.pts.empty()) continue;
             auto* d = t.device (e.device);
             if (! d || e.param >= d->numParams() || d->inGesture (e.param)) continue;
+            if (std::isnan (d->envHeld[(size_t) e.param])) { d->envHeld[(size_t) e.param] = d->baseValue (e.param); ++d->envHeldCount; }
+            d->envNow[(size_t) e.param] = 1;
             const float v = juce::jlimit (0.0f, 1.0f, e.valueAt (rel));
             if (std::abs (v - d->baseValue (e.param)) > 1.0e-4f) d->setBase (e.param, v);
         }
@@ -309,7 +314,24 @@ void Session::automate (double ppq)
     {
         for (auto& c : *tp->clips) if (! c.muted && ! c.envs.empty() && bar >= c.startBar - 1.0e-9 && bar < c.startBar + c.bars) drive (*tp, c.envs, ppq - (c.startBar * 4.0 - c.offset));
         for (auto& c : *tp->aclips) if (! c.muted && ! c.envs.empty() && bar >= c.startBar - 1.0e-9 && bar < c.startBar + c.bars) drive (*tp, c.envs, ppq - c.startBar * 4.0);
+        // the ones no clip drives now: back to what they were
+        tp->forEachDevice ([] (Device& d)
+        {
+            if (d.envHeldCount == 0) return;
+            for (int p = 0; p < 256 && d.envHeldCount > 0; ++p)
+                if (! std::isnan (d.envHeld[(size_t) p]))
+                {
+                    if (d.envNow[(size_t) p]) { d.envNow[(size_t) p] = 0; continue; }
+                    d.setBase (p, d.envHeld[(size_t) p]); d.envHeld[(size_t) p] = std::numeric_limits<float>::quiet_NaN(); --d.envHeldCount;
+                }
+        });
     }
+}
+/** clip automation let go of everywhere (a stop, an export's end): every control back to its own value */
+void Session::releaseClipAutomation()
+{
+    auto rel = [] (Device& d) { for (int p = 0; p < 256 && d.envHeldCount > 0; ++p) if (! std::isnan (d.envHeld[(size_t) p])) { d.setBase (p, d.envHeld[(size_t) p]); d.envHeld[(size_t) p] = std::numeric_limits<float>::quiet_NaN(); d.envNow[(size_t) p] = 0; --d.envHeldCount; } };
+    for (auto& t : tracks) t->forEachDevice (rel);
 }
 
 void Session::renderSpan (int n, double ppq0, double bpm, const Outs& outs, juce::MidiBuffer& live, bool playing, const HostInfo& h)
@@ -1244,11 +1266,15 @@ void Session::renderTrack (Track& t, int n, double ppq0, double bpm, const float
 /** every offline render starts from the same state: devices re-prepared (their noise reseeded), modulators and clocks reset */
 void Session::resetForOffline()
 {
+    Rng::restartAll();   // (every random generator, in every device, from its seed: an export is the same every time)
+    releaseClipAutomation();
+    for (size_t i = 0; i < ruleState.size(); ++i) { ruleState[i].count = 0; ruleState[i].shift = 0; ruleState[i].lastSrcPpq = -1.0e9; ruleState[i].noteShift.fill (0); }
     auto resetTrack = [&] (Track& t)
     {
         t.nPending = 0; t.activePattern = -1; t.silent = true; t.lastStepN = -1; t.prevFired = false; t.hitEnvT = -1; t.lastVel = 0; t.lastRandom = 0; t.lastHitPpq = -1e9;
         t.rng.seed ((uint32_t) (t.uid * 7919 + 13));
         t.evoRng.seed ((uint32_t) (t.uid * 104729 + 7)); t.flip.fill (0); t.drift.fill (0.0f); t.evoPass = -1; t.chokeGain = t.chokeTarget = 1.0f;
+        for (auto& m : t.mfx) { m.nHeld = 0; m.orderN = 0; m.nOffs = 0; m.arpIndex = 0; m.lastSlot = -1; }
         for (auto& m : t.modState) m = ModState();
         for (auto& c : t.clipState) if (c) std::fill (c->off.begin(), c->off.end(), kUnknown);
         t.forEachDevice ([&] (Device& d) { d.release(); d.setOffline (true); d.prepare (sr, bs); d.unlockAll(); });
@@ -1405,7 +1431,7 @@ bool Session::renderStems (const juce::File& dir, double fromBar, double toBar, 
     internalPpq.store (savedPpq); running.store (wasRunning);
     for (auto* t : order) t->forEachDevice ([] (Device& d) { d.setOffline (false); });
     master->forEachDevice ([] (Device& d) { d.setOffline (false); });
-    rendering.store (false);
+    releaseClipAutomation(); rendering.store (false);
     if (! ok && error.isEmpty()) error = "cancelled";
     return ok;
 }
@@ -1414,6 +1440,25 @@ bool Session::renderMaster (const juce::File& file, double fromBar, double toBar
 {
     if (! prepared) { error = "audio not running"; return false; }
     if (toBar <= fromBar) { error = "nothing to render"; return false; }
+    // a loudness to reach with the limiter on: the gain goes in before the limiter (as a mastering chain does it). Measured
+    // first without it, then rendered with the gain and limited, measured again and corrected once if it is off
+    if (opt.loudnessTarget && opt.limit)
+    {
+        ExportOptions m = opt; m.loudnessTarget = false; m.limit = false; m.normalise = false; m.bits = 32; m.dither = false; m.sampleRate = 0; m.format = 0;
+        const auto probe = file.getSiblingFile (file.getFileNameWithoutExtension() + ".measure.wav");
+        if (! renderMaster (probe, fromBar, toBar, nullptr, error, m, preMaster)) { probe.deleteFile(); return false; }
+        probe.deleteFile();
+        const float i0 = exportLufs.load();
+        if (i0 <= -70.0f) { error = "the mix is silent"; return false; }
+        ExportOptions r = opt; r.loudnessTarget = false; r.preGainDb = opt.preGainDb + (opt.targetLufs - i0);
+        bool ok = renderMaster (file, fromBar, toBar, progress, error, r, preMaster);
+        for (int pass = 0; ok && pass < 2 && std::abs (exportLufs.load() - opt.targetLufs) > 0.25f; ++pass)
+        {
+            r.preGainDb += opt.targetLufs - exportLufs.load();
+            ok = renderMaster (file, fromBar, toBar, progress, error, r, preMaster);
+        }
+        return ok;
+    }
     rendering.store (true);
     const juce::SpinLock::ScopedLockType sl (lock);
     const bool wasRunning = running.load(); const double savedPpq = internalPpq.load(); const bool savedBypass = masterBypass.load();
@@ -1423,7 +1468,7 @@ bool Session::renderMaster (const juce::File& file, double fromBar, double toBar
     const auto render = file.getSiblingFile (file.getFileNameWithoutExtension() + ".render.wav"); render.deleteFile();
     const int ch = master->width.load();   // a 16 / 24 / 64-channel master is one file with that many channels
     std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (render), sr, (unsigned) ch, 32, {}, 0));
-    if (! w) { error = "cannot write " + render.getFullPathName(); rendering.store (false); return false; }
+    if (! w) { error = "cannot write " + render.getFullPathName(); releaseClipAutomation(); rendering.store (false); return false; }
     resetForOffline();
     std::vector<float> outMem ((size_t) (kOutChannels * bs), 0.0f);
     Outs outs; for (int c = 0; c < kOutChannels; ++c) outs.ch[(size_t) c] = outMem.data() + (size_t) c * (size_t) bs;
@@ -1445,6 +1490,7 @@ bool Session::renderMaster (const juce::File& file, double fromBar, double toBar
         headPpq = p;
         renderSpan (len, p, bpm, outs, none, p < toBar * 4.0, h);
         for (int c = 0; c < ch; ++c) tmp.copyFrom (c, 0, master->post, c, 0, len);
+        if (std::abs (opt.preGainDb) > 1.0e-4f) tmp.applyGain (0, len, juce::Decibels::decibelsToGain (opt.preGainDb));
         if (opt.limit && ch >= 2)
             limiter.process (tmp.getWritePointer (0), tmp.getWritePointer (1), len, true, dbToGain (opt.ceilingDb), look, tcoef (60.0f, (float) sr), tcoef (400.0f, (float) sr), true, 1.0f);
         for (int c = 0; c < ch; ++c) peak = std::max (peak, tmp.getMagnitude (c, 0, len));
@@ -1464,7 +1510,7 @@ bool Session::renderMaster (const juce::File& file, double fromBar, double toBar
     internalPpq.store (savedPpq); running.store (wasRunning);
     for (auto* t : order) t->forEachDevice ([] (Device& d) { d.setOffline (false); });
     master->forEachDevice ([] (Device& d) { d.setOffline (false); });
-    rendering.store (false);
+    releaseClipAutomation(); rendering.store (false);
     if (! ok && error.isEmpty()) error = "cancelled";
     return ok;
 }
@@ -1496,7 +1542,7 @@ juce::File Session::renderTrackFile (Track& src, double fromBar, double toBar, j
         juce::WavAudioFormat wav; f.deleteFile();
         const int ch = src.width.load();
         std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (f), sr, (unsigned) ch, 32, {}, 0));
-        if (! w) { error = "cannot write"; rendering.store (false); return {}; }
+        if (! w) { error = "cannot write"; releaseClipAutomation(); rendering.store (false); return {}; }
         resetForOffline();
         std::vector<float> outMem ((size_t) (kOutChannels * bs), 0.0f);
         Outs outs; for (int c = 0; c < kOutChannels; ++c) outs.ch[(size_t) c] = outMem.data() + (size_t) c * (size_t) bs;
@@ -1522,7 +1568,7 @@ juce::File Session::renderTrackFile (Track& src, double fromBar, double toBar, j
         internalPpq.store (savedPpq); running.store (wasRunning);
         for (auto* t : order) t->forEachDevice ([] (Device& d) { d.setOffline (false); });
         master->forEachDevice ([] (Device& d) { d.setOffline (false); });
-        rendering.store (false);
+        releaseClipAutomation(); rendering.store (false);
     }
     return f;
 }
@@ -1703,7 +1749,7 @@ bool Session::freezeTrack (Track& src, juce::String& error)
         running.store (false);
         juce::WavAudioFormat wav;
         std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (f), sr, (unsigned) ch, 32, {}, 0));
-        if (! w) { error = "cannot write " + f.getFullPathName(); rendering.store (false); return false; }
+        if (! w) { error = "cannot write " + f.getFullPathName(); releaseClipAutomation(); rendering.store (false); return false; }
         resetForOffline();
         std::vector<float> outMem ((size_t) (kOutChannels * bs), 0.0f);
         Outs outs; for (int c = 0; c < kOutChannels; ++c) outs.ch[(size_t) c] = outMem.data() + (size_t) c * (size_t) bs;
@@ -1731,7 +1777,7 @@ bool Session::freezeTrack (Track& src, juce::String& error)
         internalPpq.store (savedPpq); running.store (wasRunning);
         for (auto* t : order) t->forEachDevice ([] (Device& d) { d.setOffline (false); });
         master->forEachDevice ([] (Device& d) { d.setOffline (false); });
-        rendering.store (false);
+        releaseClipAutomation(); rendering.store (false);
     }
     auto smp = loadSample (f, &error);
     if (! smp) return false;

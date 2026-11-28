@@ -3605,11 +3605,10 @@ public:
         }
     }
     void tick() override { repaint(); }
-private:
 public:
     std::unique_ptr<ControllerPanel> ctl; ui::TextLink ctlLink;
-private:
     ControllerPanel* controllerPanel() { return ctl.get(); }
+private:
     ui::TextLink addMod; juce::OwnedArray<ui::ParamSlider> macros; juce::OwnedArray<ui::TextLink> renames;
 };
 

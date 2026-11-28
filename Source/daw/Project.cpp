@@ -20,7 +20,7 @@ static void saveStep (juce::XmlElement& e, int i, const Step& s)
     if (std::abs (s.dur - 1.0f) > 1.0e-6f) x->setAttribute ("du", s.dur);
     if (s.cond != Cond::Always) x->setAttribute ("c", (int) s.cond);
     if (s.slide) x->setAttribute ("sl", 1);
-    if (s.slice >= 0) x->setAttribute ("sc", s.slice);
+    if (s.slice != -1) x->setAttribute ("sc", s.slice);   // (a slice, or -2: any of the pattern's slices)
     if (s.chord > 0) x->setAttribute ("ch", s.chord);
     for (auto& l : s.locks)
         if (l.param >= 0) { auto* k = x->createNewChildElement ("k"); k->setAttribute ("d", l.device); k->setAttribute ("p", l.param); k->setAttribute ("v", l.value); }
@@ -47,6 +47,9 @@ static Step loadStep (const juce::XmlElement& x)
     return s;
 }
 
+/** a number written so it reads back exactly (17 significant digits: juce's own writing keeps 15, and a position or an
+    offset a hair off moves the stretcher's and the slicer's searches) */
+static juce::String exact (double v) { char b[40]; std::snprintf (b, sizeof b, "%.17g", v); return juce::String (b); }
 static std::vector<ClipEnv> readEnvs (const juce::XmlElement& x)
 {
     std::vector<ClipEnv> v;
@@ -69,12 +72,12 @@ static void saveTrack (juce::XmlElement& e, const Track& t, const juce::File& pr
     if (t.chokeGroup.load() > 0) e.setAttribute ("choke", t.chokeGroup.load());
     if (t.group.load() > 0) e.setAttribute ("group", t.group.load());
     if (t.timebase.load() >= 0) e.setAttribute ("timebase", t.timebase.load());
-    if (t.frozen) { e.setAttribute ("frozen", t.frozenFile.getFullPathName()); e.setAttribute ("frozenFrom", t.frozenFromBeat); }
+    if (t.frozen) { e.setAttribute ("frozen", t.frozenFile.getFullPathName()); e.setAttribute ("frozenFrom", exact (t.frozenFromBeat)); }
     if (std::abs (t.phaseRate.load() - 1.0f) > 1.0e-6f) e.setAttribute ("phase", t.phaseRate.load());
     if (t.groove)
     {
         auto* x = e.createNewChildElement ("groove"); x->setAttribute ("name", t.groove->name); x->setAttribute ("amount", t.grooveAmount.load());
-        juce::StringArray o, v; for (float f : t.groove->offset) o.add (juce::String (f, 4)); for (float f : t.groove->vel) v.add (juce::String (f, 4));
+        juce::StringArray o, v; for (float f : t.groove->offset) o.add (exact (f)); for (float f : t.groove->vel) v.add (exact (f));
         x->setAttribute ("offset", o.joinIntoString (" ")); x->setAttribute ("vel", v.joinIntoString (" "));
     }
     for (int i = 0; i < kPatterns; ++i) if (const auto& fa = (*t.follow)[(size_t) i]; fa.after > 0) { auto* x = e.createNewChildElement ("follow"); x->setAttribute ("p", i); x->setAttribute ("after", fa.after); x->setAttribute ("a", fa.a); x->setAttribute ("b", fa.b); x->setAttribute ("chance", fa.chanceA); }
@@ -102,31 +105,31 @@ static void saveTrack (juce::XmlElement& e, const Track& t, const juce::File& pr
         x->setAttribute ("i", i); x->setAttribute ("length", p->length);
         for (int s = 0; s < kMaxSteps; ++s) if (p->s[(size_t) s].on || p->s[(size_t) s].micro != 0.0f || std::abs (p->s[(size_t) s].dur - 1.0f) > 1.0e-6f) saveStep (*x, s, p->s[(size_t) s]);
     }
-    for (auto& c : *t.clips) { auto* x = e.createNewChildElement ("clip"); x->setAttribute ("id", c.id); x->setAttribute ("pattern", c.pattern); x->setAttribute ("start", c.startBar); x->setAttribute ("bars", c.bars); if (c.offset != 0) x->setAttribute ("offset", c.offset); if (c.muted) x->setAttribute ("muted", 1); if (c.name.isNotEmpty()) x->setAttribute ("name", c.name); if (c.colour) x->setAttribute ("colour", juce::String::toHexString ((int) c.colour));
-        if (c.notes) for (auto& nt : *c.notes) { auto* y = x->createNewChildElement ("n"); y->setAttribute ("b", nt.beat); y->setAttribute ("l", nt.len); y->setAttribute ("p", nt.pitch); y->setAttribute ("v", nt.vel); }
+    for (auto& c : *t.clips) { auto* x = e.createNewChildElement ("clip"); x->setAttribute ("id", c.id); x->setAttribute ("pattern", c.pattern); x->setAttribute ("start", exact (c.startBar)); x->setAttribute ("bars", exact (c.bars)); if (c.offset != 0) x->setAttribute ("offset", exact (c.offset)); if (c.muted) x->setAttribute ("muted", 1); if (c.name.isNotEmpty()) x->setAttribute ("name", c.name); if (c.colour) x->setAttribute ("colour", juce::String::toHexString ((int) c.colour));
+        if (c.notes) for (auto& nt : *c.notes) { auto* y = x->createNewChildElement ("n"); y->setAttribute ("b", exact (nt.beat)); y->setAttribute ("l", exact (nt.len)); y->setAttribute ("p", nt.pitch); y->setAttribute ("v", nt.vel); }
         if (c.notes && c.notes->empty()) x->setAttribute ("notes", 1);
         if (c.timebase >= 0) x->setAttribute ("tb", c.timebase);
-        for (auto& en : c.envs) { auto* y = x->createNewChildElement ("env"); y->setAttribute ("dev", en.device); y->setAttribute ("param", en.param); juce::StringArray a; for (auto& [b, v] : en.pts) a.add (juce::String (b, 6) + ":" + juce::String (v, 5)); y->setAttribute ("pts", a.joinIntoString (" ")); }
-        if (c.ctrl) for (auto& cv : *c.ctrl) { auto* y = x->createNewChildElement ("c"); y->setAttribute ("b", cv.beat); y->setAttribute ("k", cv.kind); y->setAttribute ("v", cv.value); } }
+        for (auto& en : c.envs) { auto* y = x->createNewChildElement ("env"); y->setAttribute ("dev", en.device); y->setAttribute ("param", en.param); juce::StringArray a; for (auto& [b, v] : en.pts) a.add (exact (b) + ":" + exact (v)); y->setAttribute ("pts", a.joinIntoString (" ")); }
+        if (c.ctrl) for (auto& cv : *c.ctrl) { auto* y = x->createNewChildElement ("c"); y->setAttribute ("b", exact (cv.beat)); y->setAttribute ("k", cv.kind); y->setAttribute ("v", cv.value); } }
     for (auto& c : *t.aclips)
     {
         auto* x = e.createNewChildElement ("aclip");
         juce::File f (c.path);
         x->setAttribute ("id", c.id);
         x->setAttribute ("path", f.isAChildOf (projectDir) ? f.getRelativePathFrom (projectDir) : c.path);
-        x->setAttribute ("start", c.startBar); x->setAttribute ("bars", c.bars); x->setAttribute ("offset", c.offset); x->setAttribute ("gain", c.gain);
-        x->setAttribute ("fin", c.fadeIn); x->setAttribute ("fout", c.fadeOut); x->setAttribute ("rev", c.reverse ? 1 : 0); x->setAttribute ("loop", c.loop ? 1 : 0);
-        x->setAttribute ("pitch", c.pitch); x->setAttribute ("mode", c.mode); x->setAttribute ("stretch", c.stretch);
+        x->setAttribute ("start", exact (c.startBar)); x->setAttribute ("bars", exact (c.bars)); x->setAttribute ("offset", exact (c.offset)); x->setAttribute ("gain", c.gain);
+        x->setAttribute ("fin", exact (c.fadeIn)); x->setAttribute ("fout", exact (c.fadeOut)); x->setAttribute ("rev", c.reverse ? 1 : 0); x->setAttribute ("loop", c.loop ? 1 : 0);
+        x->setAttribute ("pitch", c.pitch); x->setAttribute ("mode", c.mode); x->setAttribute ("stretch", exact (c.stretch));
         if (c.muted) x->setAttribute ("muted", 1);
         if (c.name.isNotEmpty()) x->setAttribute ("name", c.name);
         if (c.colour) x->setAttribute ("colour", juce::String::toHexString ((int) c.colour));
         if (c.takeGroup) { x->setAttribute ("takes", c.takeGroup); x->setAttribute ("take", c.take); }
         if (c.timebase >= 0) x->setAttribute ("tb", c.timebase);
-        for (auto& en : c.envs) { auto* y = x->createNewChildElement ("env"); y->setAttribute ("dev", en.device); y->setAttribute ("param", en.param); juce::StringArray a; for (auto& [b, v] : en.pts) a.add (juce::String (b, 6) + ":" + juce::String (v, 5)); y->setAttribute ("pts", a.joinIntoString (" ")); }
+        for (auto& en : c.envs) { auto* y = x->createNewChildElement ("env"); y->setAttribute ("dev", en.device); y->setAttribute ("param", en.param); juce::StringArray a; for (auto& [b, v] : en.pts) a.add (exact (b) + ":" + exact (v)); y->setAttribute ("pts", a.joinIntoString (" ")); }
         if (c.origPath.isNotEmpty()) { const juce::File of (c.origPath); x->setAttribute ("orig", of.isAChildOf (projectDir) ? of.getRelativePathFrom (projectDir) : c.origPath); }
-        for (auto& se : c.spec) { auto* y = x->createNewChildElement ("spec"); y->setAttribute ("t0", se.t0); y->setAttribute ("t1", se.t1); y->setAttribute ("f0", se.f0); y->setAttribute ("f1", se.f1); y->setAttribute ("db", se.db); }
-        if (! c.warp.empty()) { juce::StringArray a; for (auto& [b, sv] : c.warp) a.add (juce::String (b, 9) + ":" + juce::String (sv, 9)); x->setAttribute ("warp", a.joinIntoString (" ")); }
-        if (! c.gainLine.empty()) { juce::StringArray a; for (auto& [b, d] : c.gainLine) a.add (juce::String (b, 6) + ":" + juce::String (d, 3)); x->setAttribute ("gainline", a.joinIntoString (" ")); }
+        for (auto& se : c.spec) { auto* y = x->createNewChildElement ("spec"); y->setAttribute ("t0", exact (se.t0)); y->setAttribute ("t1", exact (se.t1)); y->setAttribute ("f0", exact (se.f0)); y->setAttribute ("f1", exact (se.f1)); y->setAttribute ("db", se.db); }
+        if (! c.warp.empty()) { juce::StringArray a; for (auto& [b, sv] : c.warp) a.add (exact (b) + ":" + exact (sv)); x->setAttribute ("warp", a.joinIntoString (" ")); }
+        if (! c.gainLine.empty()) { juce::StringArray a; for (auto& [b, d] : c.gainLine) a.add (exact (b) + ":" + exact (d)); x->setAttribute ("gainline", a.joinIntoString (" ")); }
     }
     if (! t.chain->empty()) { juce::StringArray a; for (int p : *t.chain) a.add (juce::String (p)); e.createNewChildElement ("chain")->addTextElement (a.joinIntoString (" ")); }
     for (auto& r : *t.routes) { auto* x = e.createNewChildElement ("route"); x->setAttribute ("dst", r.dst); x->setAttribute ("ch", r.channels); x->setAttribute ("so", r.srcOffset); x->setAttribute ("do", r.dstOffset); x->setAttribute ("gain", r.gain); if (r.feedback) x->setAttribute ("fb", 1); }
@@ -291,7 +294,7 @@ std::unique_ptr<juce::XmlElement> Session::save() const
     e->setAttribute ("version", kFormatVersion);
     e->setAttribute ("suite", kDeep ? "deep" : "faltung");
     e->setAttribute ("name", projectName);
-    e->setAttribute ("mode", mode.load()); e->setAttribute ("loop", loopOn.load() ? 1 : 0); e->setAttribute ("loopStart", loopStart.load()); e->setAttribute ("loopEnd", loopEnd.load());
+    e->setAttribute ("mode", mode.load()); e->setAttribute ("loop", loopOn.load() ? 1 : 0); e->setAttribute ("loopStart", exact (loopStart.load())); e->setAttribute ("loopEnd", exact (loopEnd.load()));
     e->setAttribute ("micro", microMs.load()); e->setAttribute ("masterOut", masterOut.load()); e->setAttribute ("quant", launchQuant.load()); e->setAttribute ("selected", selectedTrack.load());
     e->setAttribute ("multiOut", multiOut.load() ? 1 : 0); e->setAttribute ("masterBypass", masterBypass.load() ? 1 : 0); e->setAttribute ("snap", snap.load() ? 1 : 0); e->setAttribute ("grid", gridIndex.load()); e->setAttribute ("follow", follow.load() ? 1 : 0); e->setAttribute ("punch", punch.load() ? 1 : 0); e->setAttribute ("click", metronome.load() ? 1 : 0); e->setAttribute ("countIn", countInBars.load());
     e->setAttribute ("nextUid", nextUid); e->setAttribute ("nextClip", nextClipId); e->setAttribute ("nextMod", nextModId);
@@ -311,18 +314,18 @@ std::unique_ptr<juce::XmlElement> Session::save() const
         juce::StringArray a; for (int k = 0; k < (int) tracks.size(); ++k) a.add (juce::String (sc.patternFor (k))); x->setAttribute ("p", a.joinIntoString (" "));
     }
     for (auto& s : *song) { auto* x = e->createNewChildElement ("song"); x->setAttribute ("scene", s.scene); x->setAttribute ("bars", s.bars); }
-    for (auto& m : *markers) { auto* x = e->createNewChildElement ("marker"); x->setAttribute ("name", m.name); x->setAttribute ("bar", m.bar); }
+    for (auto& m : *markers) { auto* x = e->createNewChildElement ("marker"); x->setAttribute ("name", m.name); x->setAttribute ("bar", exact (m.bar)); }
     for (auto& cm : *cmdMaps) { auto* x = e->createNewChildElement ("cmd"); x->setAttribute ("note", cm.note ? 1 : 0); x->setAttribute ("n", cm.number); x->setAttribute ("c", cm.command); }
     if (mackie.load()) e->setAttribute ("mackie", 1);
-    for (int i = 0; i < (int) locators.size(); ++i) if (const auto& L = locators[(size_t) i]; L.set) { auto* x = e->createNewChildElement ("locator"); x->setAttribute ("i", i); x->setAttribute ("name", L.name); x->setAttribute ("bar", L.bar); x->setAttribute ("from", L.viewFrom); x->setAttribute ("to", L.viewTo); x->setAttribute ("loop", L.loop ? 1 : 0); x->setAttribute ("la", L.loopA); x->setAttribute ("lb", L.loopB); }
+    for (int i = 0; i < (int) locators.size(); ++i) if (const auto& L = locators[(size_t) i]; L.set) { auto* x = e->createNewChildElement ("locator"); x->setAttribute ("i", i); x->setAttribute ("name", L.name); x->setAttribute ("bar", exact (L.bar)); x->setAttribute ("from", exact (L.viewFrom)); x->setAttribute ("to", exact (L.viewTo)); x->setAttribute ("loop", L.loop ? 1 : 0); x->setAttribute ("la", exact (L.loopA)); x->setAttribute ("lb", exact (L.loopB)); }
     for (auto& r : *rules) { auto* x = e->createNewChildElement ("rule"); x->setAttribute ("on", r.on ? 1 : 0); x->setAttribute ("src", r.src); x->setAttribute ("dst", r.dst); x->setAttribute ("when", r.when); x->setAttribute ("n", r.n); x->setAttribute ("what", r.what); x->setAttribute ("value", r.value); x->setAttribute ("chance", r.chance); x->setAttribute ("window", r.windowMs); }
     e->setAttribute ("ruler", rulerMain.load()); e->setAttribute ("ruler2", rulerSub.load()); e->setAttribute ("fps", timecodeFps.load()); e->setAttribute ("timegrid", timeGridIndex.load()); e->setAttribute ("timebase", timebase.load());
     for (auto& g : *groups) { auto* x = e->createNewChildElement ("group"); x->setAttribute ("id", g.id); x->setAttribute ("name", g.name); if (g.colour) x->setAttribute ("colour", juce::String::toHexString ((int) g.colour)); x->setAttribute ("folded", g.folded ? 1 : 0); x->setAttribute ("vca", g.vcaDb); x->setAttribute ("mute", g.mute ? 1 : 0); x->setAttribute ("solo", g.solo ? 1 : 0); }
-    if (! meter->plain()) for (auto& m : meter->getChanges()) { auto* x = e->createNewChildElement ("meter"); x->setAttribute ("bar", m.bar); x->setAttribute ("sigs", timeline::sigsText (m.sigs)); }
+    if (! meter->plain()) for (auto& m : meter->getChanges()) { auto* x = e->createNewChildElement ("meter"); x->setAttribute ("bar", exact (m.bar)); x->setAttribute ("sigs", timeline::sigsText (m.sigs)); }
     for (auto& l : *lanes)
     {
         auto* x = e->createNewChildElement ("lane"); x->setAttribute ("target", l->target.toString()); x->setAttribute ("on", l->enabled ? 1 : 0);
-        for (auto& p : l->pts) { auto* q = x->createNewChildElement ("pt"); q->setAttribute ("b", p.beat); q->setAttribute ("v", p.value); if (p.curve != 0.0f) q->setAttribute ("c", p.curve); }
+        for (auto& p : l->pts) { auto* q = x->createNewChildElement ("pt"); q->setAttribute ("b", exact (p.beat)); q->setAttribute ("v", p.value); if (p.curve != 0.0f) q->setAttribute ("c", p.curve); }
     }
     for (auto& m : *midiMaps) { auto* x = e->createNewChildElement ("midimap"); x->setAttribute ("cc", m.cc); x->setAttribute ("target", m.target.toString()); x->setAttribute ("lo", m.lo); x->setAttribute ("hi", m.hi); }
     for (auto& m : *keyMaps) { auto* x = e->createNewChildElement ("keymap"); x->setAttribute ("key", m.key); x->setAttribute ("target", m.target.toString()); if (m.momentary) x->setAttribute ("hold", 1); }
@@ -364,7 +367,10 @@ void Session::clear()
 bool Session::loadImpl (const juce::XmlElement& e, juce::String* error)
 {
     if (! e.hasTagName ("studio")) { if (error) *error = "not a studio project"; return false; }
+    // (the project's place is kept through the clearing: its files are found from there, not from the default folder)
+    const auto keepFile = projectFile;
     clear();
+    projectFile = keepFile;
     juce::StringArray problems;
     projectName = e.getStringAttribute ("name", "untitled");
     mode.store (e.getIntAttribute ("mode", 0)); loopOn.store (e.getIntAttribute ("loop", 0) != 0);

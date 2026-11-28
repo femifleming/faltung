@@ -1,4 +1,6 @@
 #pragma once
+#include <limits>
+#include <array>
 // faltung sndstudio — a device: one of the suite's own processors (bd1 … ms0, hosted in-process), a studio-only
 // device, or a third-party VST3 / AU instance. Every device parameter gets a "base" mirror parameter that the
 // studio automates, modulates and locks; the sum is written into the real parameter on the audio thread.
@@ -94,7 +96,10 @@ public:
     void setRandLocked (int p, bool on) { if ((int) randLock.size() < numParams()) randLock.resize ((size_t) numParams(), 2); if (p >= 0 && p < (int) randLock.size()) randLock[(size_t) p] = on ? 1 : 0; }
     /** new values for every unlocked parameter: amount 1 anywhere, less: that far from where it is */
     void randomise (float amount, juce::Random& r);
-    std::atomic<bool> lowLatencyOff { false };   // left out while the session's low-latency switch is on (it delays the sound)                // a hosted plug-in's sidechain input (its second input bus), fed from the key
+    std::atomic<bool> lowLatencyOff { false };
+    // clip automation: while a clip's line drives a parameter, the value it had before is kept here (NaN: not driven), and
+    // given back when no clip drives it any more (the audio thread; sized when made)
+    std::array<float, 256> envHeld = [] { std::array<float, 256> a; a.fill (std::numeric_limits<float>::quiet_NaN()); return a; }(); int envHeldCount = 0; std::array<char, 256> envNow {};   // left out while the session's low-latency switch is on (it delays the sound)                // a hosted plug-in's sidechain input (its second input bus), fed from the key
 
     // ---- message thread --------------------------------------------------------------------------
     /** the device's own editor changed a parameter (or automation was written): for automation recording */

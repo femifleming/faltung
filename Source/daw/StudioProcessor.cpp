@@ -170,6 +170,8 @@ bool StudioProcessor::recoverAutosave (juce::String& error)
     auto x = juce::XmlDocument::parse (autosaveFile());
     if (! x) { error = "no autosave"; return false; }
     const juce::File of (x->getStringAttribute ("autosaveOf"));
+    // (its files are where the project it was the autosave of is: found from there)
+    session.projectFile = of.getFullPathName().isNotEmpty() ? of : juce::File();
     session.load (*x, &error);
     session.projectFile = of.getFullPathName().isNotEmpty() ? of : juce::File();
     session.projectName = of.getFullPathName().isNotEmpty() ? of.getFileNameWithoutExtension() : x->getStringAttribute ("name", "recovered");

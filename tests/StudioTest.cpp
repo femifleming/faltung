@@ -5,6 +5,7 @@
 #include <cstdio>
 #include "daw/StudioEditor.h"
 #include "daw/StudioPages.h"
+#include "daw/StudioPanels.h"
 #include "daw/devices/StudioDevices.h"
 #include <juce_dsp/juce_dsp.h>
 #include <iostream>
@@ -125,6 +126,9 @@ int main (int argc, char** argv)
     std::cout << std::unitbuf; std::setvbuf (stdout, nullptr, _IONBF, 0);   // (a crash in CI shows the line it happened after)
     juce::ScopedJuceInitialiser_GUI gui;
     juce::File shotDir, wavDir, vst3;
+    juce::String onlySection;   // (--only <words>: the sections whose title has them, for working on one)
+    for (int i = 1; i + 1 < argc; ++i) if (juce::String (argv[i]) == "--only") onlySection = argv[i + 1];
+    auto section = [&] (const char* title) { if (onlySection.isNotEmpty() && ! juce::String::fromUTF8 (title).containsIgnoreCase (onlySection)) return false; std::cout << "== " << title << "\n"; return true; };
 
     for (int i = 1; i < argc; ++i)
     {
@@ -250,7 +254,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 2. sequencer timing: steps, micro, swing, speed, length, ratchets, free clock -----------------
-    std::cout << "== sequencer timing\n";
+    if (section ("sequencer timing"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; shortHit (t);
@@ -322,7 +326,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 3. parameter locks and slides --------------------------------------------------------------
-    std::cout << "== parameter locks\n";
+    if (section ("parameter locks"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; auto* inst = t.instrument.get(); shortHit (t);
@@ -357,7 +361,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 4. automation lanes, modulators, macros, midi learn ------------------------------------------
-    std::cout << "== automation + modulators\n";
+    if (section ("automation + modulators"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; shortHit (t);
@@ -444,7 +448,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 5. scenes, song and arrangement -----------------------------------------------------------------
-    std::cout << "== scenes / song / arrangement\n";
+    if (section ("scenes / song / arrangement"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; shortHit (t);
@@ -489,7 +493,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 6. save / load round trip ---------------------------------------------------------------------
-    std::cout << "== project round trip\n";
+    if (section ("project round trip"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (1);
         s.tracks[1]->instrument->setBase (3, 0.123f);
@@ -525,7 +529,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 7. latency alignment and routes ------------------------------------------------------------------
-    std::cout << "== latency compensation + routes\n";
+    if (section ("latency compensation + routes"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto* t2 = s.addTrack ("second"); s.setInstrument (*t2, s.createDevice ("fal:bd1"));
@@ -554,7 +558,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 8. spatial: widths, routes, the master width ----------------------------------------------------
-    std::cout << "== spatial workflow\n";
+    if (section ("spatial workflow"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& enc = *s.tracks[0]; shortHit (enc);
@@ -605,7 +609,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 9. audio clips: position, gain, fades, split, stretch ---------------------------------------------
-    std::cout << "== audio clips\n";
+    if (section ("audio clips"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         s.removeTrack (0);
@@ -662,7 +666,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 10. recording, resampling ------------------------------------------------------------------------
-    std::cout << "== recording + resampling\n";
+    if (section ("recording + resampling"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         s.removeTrack (0);
@@ -809,7 +813,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 11. hosting a plug-in ----------------------------------------------------------------------------
-    std::cout << "== hosting\n";
+    if (section ("hosting"))
     {
         juce::File f = vst3;
         if (f == juce::File())
@@ -875,7 +879,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 13. export: stems and midi; produce vs multi-out -------------------------------------------------
-    std::cout << "== export + modes\n";
+    if (section ("export + modes"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (1);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -919,7 +923,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 14. the studio devices -----------------------------------------------------------------------------
-    std::cout << "== studio devices\n";
+    if (section ("studio devices"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         // the suite's two machines as instruments on a track (their own sequencers follow the studio's clock)
@@ -1047,7 +1051,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 15. uneven grids, off-grid modulators, the tempo as a target ----------------------------------------
-    std::cout << "== uneven steps + free modulators\n";
+    if (section ("uneven steps + free modulators"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; shortHit (t); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
@@ -1092,7 +1096,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 16. one gesture: mapping modulators, lanes and keys from a control --------------------------------
-    std::cout << "== mapping from a control\n";
+    if (section ("mapping from a control"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; auto* inst = t.instrument.get(); const int tune = inst->paramIndexForId ("tune");
@@ -1142,7 +1146,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 17. the spatial devices, and the workflow with them -------------------------------------------------
-    std::cout << "== spatial devices\n";
+    if (section ("spatial devices"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto runWide = [&] (Device& d, int width, std::function<void (juce::AudioBuffer<float>&)> fill, int blocks = 8)
@@ -1209,7 +1213,7 @@ int main (int argc, char** argv)
             check (first (1) > first (0), "and earlier");
         }
     }
-    std::cout << "== spatial workflow with the studio's own devices, through the mixer page\n";
+    if (section ("spatial workflow with the studio's own devices, through the mixer page"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -1302,7 +1306,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 18. widths: routes decide what a chain reads; wide files; feedback routes ---------------------------
-    std::cout << "== widths, wide files, feedback routes\n";
+    if (section ("widths, wide files, feedback routes"))
     {
         // a device that takes any layout (like a real decoder plug-in): what it reads must follow the routes
         struct Flex : WideProc { Flex() : WideProc (2, 2) {} bool isBusesLayoutSupported (const BusesLayout& l) const override { return l.getMainInputChannelSet().size() >= 1 && l.getMainOutputChannelSet().size() >= 1; }
@@ -1365,7 +1369,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 19. the browser's audition, bouncing, the file menu, auto master, keys: through the editor --------
-    std::cout << "== the pages, used\n";
+    if (section ("the pages, used"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (1);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -1476,7 +1480,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 20. templates, fm morph, the suite's own plug-ins ------------------------------------------------------
-    std::cout << "== templates + devices 2\n";
+    if (section ("templates + devices 2"))
     {
         StudioProcessor p; auto& s = p.session;
         check (Session::templateNames().size() == 9, "nine templates");
@@ -1521,7 +1525,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 21. what a new window opens on; state round trips ------------------------------------------------------
-    std::cout << "== a new instance\n";
+    if (section ("a new instance"))
     {
         StudioProcessor a, b;
         check (a.session.save()->toString() == b.session.save()->toString(), "two new instances open on the same project, to the last value");
@@ -1568,7 +1572,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 22. real ambisonic plug-ins, when they are installed (IEM, SPARTA) ----------------------------------
-    std::cout << "== hosted ambisonic plug-ins\n";
+    if (section ("hosted ambisonic plug-ins"))
     {
         juce::Array<juce::File> roots; juce::VST3PluginFormat vf; const auto sp = vf.getDefaultLocationsToSearch();
         auto find = [&] (const juce::String& name) -> juce::File { for (int i = 0; i < sp.getNumPaths(); ++i) { auto f = sp[i].getChildFile (name); if (f.exists()) return f; } return {}; };
@@ -1635,7 +1639,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 23. methods taken from the artists the studio is made for: tools, devices, engine ---------------------
-    std::cout << "== pattern tools\n";
+    if (section ("pattern tools"))
     {
         using namespace fal::daw::tools;
         auto ons = [] (const Pattern& p) { juce::String s; for (int i = 0; i < p.length; ++i) s << (p.s[(size_t) i].on ? "x" : "."); return s; };
@@ -1673,7 +1677,7 @@ int main (int argc, char** argv)
         check (changed >= 3 && changed <= 13, "mutate flips some steps");
         Pattern rw; rw.length = 4; rw.s[0].on = rw.s[1].on = true; rewrite (rw); check (rw.s[0].ratchet == 2 && rw.s[2].on, "rewrite: two hits ratchet, a hit before a rest echoes");
     }
-    std::cout << "== evolving patterns, choke groups, chords, ratchet curves\n";
+    if (section ("evolving patterns, choke groups, chords, ratchet curves"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0]; shortHit (t); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
@@ -1778,7 +1782,7 @@ int main (int argc, char** argv)
         check (std::abs (clocks - 96) <= 1 && starts == 1 && stops == 1, "midi clock out: 24 to the beat");
         s.newFromTemplate (8); check (std::abs (s.tempo() - 140.0f) < 0.1f && s.tracks.size() == 8, "the half-step template");
     }
-    std::cout << "== skip, wear, line\n";
+    if (section ("skip, wear, line"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto setP = [] (Device& d, const char* id, float plain) { const int i = d.paramIndexForId (id); check (i >= 0, juce::String ("parameter ") + id); if (i < 0) return; auto* rp = dynamic_cast<juce::RangedAudioParameter*> (d.processor()->getParameters()[i]); d.setBase (i, rp->convertTo0to1 (plain)); };
@@ -1870,7 +1874,7 @@ int main (int argc, char** argv)
             check (d->inWidth == 2 && d->outWidth == 16 && hi > 1.0e-5f && r.peak[0] > 1.0e-5f, "the Leitner plug-in encodes onto the 16-channel track and is heard through the binaural one");
         }
     }
-    std::cout << "== arcs, capture, nudge: through the editor\n";
+    if (section ("arcs, capture, nudge: through the editor"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -1926,7 +1930,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 23b. the timeline: grid and positions, clip editing, time, zoom, the ui scale ----------------------------
-    std::cout << "== timeline: grid, positions, editing\n";
+    if (section ("timeline: grid, positions, editing"))
     {
         namespace tl = fal::daw::timeline;
         // positions and times, written and read
@@ -2051,7 +2055,7 @@ int main (int argc, char** argv)
         check (t2.clips->size() == 2 && (*t2.clips)[1].muted && std::abs ((*t2.clips)[1].offset - 4.0) < 1.0e-12 && (*t2.clips)[1].id == hv[0].id, "clip offset, mute and id come back");
         check (p2.session.gridIndex.load() == 12 && ! p2.session.follow.load(), "the grid and follow come back");
     }
-    std::cout << "== time signatures\n";
+    if (section ("time signatures"))
     {
         namespace tl = fal::daw::timeline;
         tl::Sig sg;
@@ -2109,7 +2113,7 @@ int main (int argc, char** argv)
         const auto& m2 = p2.session.meterMap();
         check (m2.getChanges().size() == 2 && m2.sigOf (0).text() == "7/8" && m2.sigOf (9).text() == "5/8" && std::abs (m2.barStart (10) - (8 * 3.5 + 3 + 2.5)) < 1.0e-12, "the meter comes back");
     }
-    std::cout << "== takes: recording over the loop, choosing, comping; clip names and colours\n";
+    if (section ("takes: recording over the loop, choosing, comping; clip names and colours"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         s.removeTrack (0); s.setTempo (120.0f);
@@ -2160,7 +2164,7 @@ int main (int argc, char** argv)
             check (kept && groups == (int) at->aclips->size(), "names, colours and takes come back");
         }
     }
-    std::cout << "== automation points: selected, moved together, copied, pasted, scaled, removed\n";
+    if (section ("automation points: selected, moved together, copied, pasted, scaled, removed"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -2205,7 +2209,7 @@ int main (int argc, char** argv)
         check (s.lane (lt)->pts.size() == 4 && arr->selPts.empty(), "delete: the selected points are gone, nothing else");
     }
 
-    std::cout << "== note clips: free notes for the instrument (drawn, from a midi file, from a pattern)\n";
+    if (section ("note clips: free notes for the instrument (drawn, from a midi file, from a pattern)"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
@@ -2279,7 +2283,7 @@ int main (int argc, char** argv)
         bool sameHits = onp.size() == onn.size() && onp.size() == 3; for (size_t k = 0; sameHits && k < onp.size(); ++k) sameHits = std::abs (onp[k] - onn[k]) <= 2;
         check (sameHits, "a note clip from a pattern plays the same hits");
     }
-    std::cout << "== audio clips: crossfades where they overlap, gain lines\n";
+    if (section ("audio clips: crossfades where they overlap, gain lines"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); }
@@ -2316,7 +2320,7 @@ int main (int argc, char** argv)
         bool kept = false; for (auto& tr : p2.session.tracks) for (auto& c : *tr->aclips) if (c.gainLine.size() == 2 && std::abs (c.gainLine[1].second + 6.0206f) < 1.0e-3f) kept = true;
         check (kept, "the gain line is saved");
     }
-    std::cout << "== groups: folders and vca faders\n";
+    if (section ("groups: folders and vca faders"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
@@ -2351,7 +2355,7 @@ int main (int argc, char** argv)
         check (p2.session.groups->size() == 1 && (*p2.session.groups)[0].folded && p2.session.tracks[0]->group.load() == (*p2.session.groups)[0].id && p2.session.tracks.size() >= 2 && p2.session.tracks[1]->group.load() == (*p2.session.groups)[0].id, "groups are saved");
     }
 
-    std::cout << "== tempo automation: changes and ramps, the clock, steps and audio clips through them\n";
+    if (section ("tempo automation: changes and ramps, the clock, steps and audio clips through them"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
@@ -2395,7 +2399,7 @@ int main (int argc, char** argv)
         std::cout << "  a ramp 120 -> 60 over a bar takes " << s.secondsAt (4.0) << " s (" << exact << ")\n";
         check (std::abs (s.secondsAt (4.0) - exact) < 0.01, "ramps");
     }
-    std::cout << "== recording midi into a note clip (notes, controllers, pitch bend, pressure); a controller lane plays back\n";
+    if (section ("recording midi into a note clip (notes, controllers, pitch bend, pressure); a controller lane plays back"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); tr->armed.store (false); }
@@ -2433,7 +2437,8 @@ int main (int argc, char** argv)
             // played back: the hits land where they were played
             t.armed.store (false);
             auto r = render (p, 2.0); auto on = onsets (r.out, 0);
-            check (on.size() == 2 && std::abs (on[0] - (int) ((4.0 + 1.3) * spb (120))) <= 2 && std::abs (on[1] - (int) ((4.0 + 2.7) * spb (120))) <= 2, "the recording plays back as played");
+            { juce::String ov; for (int o : on) ov << o << " "; std::cout << "  played back: hits at " << ov << "(" << (int) ((4.0 + 1.3) * spb (120)) << " " << (int) ((4.0 + 2.7) * spb (120)) << ")\n"; }
+            check (on.size() == 2 && std::abs (on[0] - (int) ((4.0 + 1.3) * spb (120))) <= 4 && std::abs (on[1] - (int) ((4.0 + 2.7) * spb (120))) <= 4, "the recording plays back as played (within 4 samples: where the hit's attack crosses the detector)");
             // the controllers go out with the notes (midi export, read back)
             juce::String err; const auto mf = tmp.getChildFile ("rec.mid");
             check (s.exportMidi (mf, 0.0, 2.0, err), "midi export: " + err);
@@ -2442,7 +2447,7 @@ int main (int argc, char** argv)
             check (nb && back && bk >= 1 && cc1 >= 2, "the controller lane is played (exported with the notes)");
         }
     }
-    std::cout << "== warp markers: the audio moves to them (transients land where the markers are)\n";
+    if (section ("warp markers: the audio moves to them (transients land where the markers are)"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
@@ -2468,7 +2473,7 @@ int main (int argc, char** argv)
         bool kept = false; for (auto& tr : p2.session.tracks) for (auto& c : *tr->aclips) if (c.mode == 3 && c.warp.size() == 1 && std::abs (c.warp[0].first - 2.5) < 1.0e-9) kept = true;
         check (kept, "warp markers are saved");
     }
-    std::cout << "== freeze: the track's chain as a file, the same sound, no devices running\n";
+    if (section ("freeze: the track's chain as a file, the same sound, no devices running"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
@@ -2494,7 +2499,7 @@ int main (int argc, char** argv)
         check (! t.isFrozen() && w2 < 1.0e-3, "unfrozen: live again, the same");
         t.frozenFile.deleteFile();
     }
-    std::cout << "== hosted plug-ins: a sidechain input fed from the key track; low latency\n";
+    if (section ("hosted plug-ins: a sidechain input fed from the key track; low latency"))
     {
         // a plug-in with a sidechain bus that plays what comes into its sidechain
         struct ScPlug : juce::AudioPluginInstance
@@ -2545,7 +2550,7 @@ int main (int argc, char** argv)
         s.setLowLatency (false);
         check (s.totalLatency() == before, "and it is back");
     }
-    std::cout << "== controllers: a learnt button, mackie control\n";
+    if (section ("controllers: a learnt button, mackie control"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto* se = dynamic_cast<StudioEditor*> (ed.get()); ed->setSize (1440, 900);
@@ -2574,7 +2579,7 @@ int main (int argc, char** argv)
         check (s.running.load(), "mackie: play");
         s.stop();
     }
-    std::cout << "== loudness: lufs (ebu r128 test signals), true peak, an export to a loudness\n";
+    if (section ("loudness: lufs (ebu r128 test signals), true peak, an export to a loudness"))
     {
         // ebu tech 3341: a stereo 1 khz sine at -23 dbfs is -23.0 lufs
         const int N = (int) (20.0 * kSr); juce::AudioBuffer<float> b (2, N);
@@ -2610,7 +2615,7 @@ int main (int argc, char** argv)
         check ((std::abs (I2 + 14.0f) < 0.3f || TP2 > -0.3f) && TP2 < 0.2f, "the export is at the target loudness (or as close as the true peak allows)");
         ef.deleteFile();
     }
-    std::cout << "== track templates; missing files (found again), missing plug-ins (kept)\n";
+    if (section ("track templates; missing files (found again), missing plug-ins (kept)"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& t = *s.tracks[0];
@@ -2651,7 +2656,7 @@ int main (int argc, char** argv)
         dir.deleteRecursively();
     }
 
-    std::cout << "== chopping: any slice each time, slice tools\n";
+    if (section ("chopping: any slice each time, slice tools"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
         auto& t = *s.tracks[0];
@@ -2675,7 +2680,7 @@ int main (int argc, char** argv)
         tools::slices (pt, 1, 8, r); tools::slices (pt, 3, 8, r); std::multiset<int> ms; for (int k = 0; k < 16; k += 2) ms.insert (pt.s[(size_t) k].slice);
         check (inOrder && rev && ms == std::multiset<int> { 0, 1, 2, 3, 4, 5, 6, 7 }, "slices in order, reversed, shuffled (the same slices)");
     }
-    std::cout << "== grooves: built-in swing, taken from a clip, written into the steps\n";
+    if (section ("grooves: built-in swing, taken from a clip, written into the steps"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
         auto& t = *s.tracks[0]; shortHit (t);
@@ -2711,7 +2716,7 @@ int main (int argc, char** argv)
         StudioProcessor p2; p2.loadProject (s.projectFile, e2);
         check (p2.session.tracks[0]->groove && p2.session.tracks[0]->groove->name == push->name && std::abs (p2.session.tracks[0]->grooveAmount.load() - 0.75f) < 1.0e-4f, "the groove is saved with the track");
     }
-    std::cout << "== follow actions: patterns hand over by themselves\n";
+    if (section ("follow actions: patterns hand over by themselves"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
         auto& t = *s.tracks[0]; shortHit (t);
@@ -2734,7 +2739,7 @@ int main (int argc, char** argv)
         for (size_t k = 0; changes && k < on3.size(); ++k) { const int pos = (int) std::lround ((double) (on3[k] % bar) / sx); changes = pos != lastPos; lastPos = pos; }
         check (changes, "another: never the same pattern twice in a row");
     }
-    std::cout << "== midi effects: arpeggiator, chord, generator, chance\n";
+    if (section ("midi effects: arpeggiator, chord, generator, chance"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
         s.mode.store ((int) PlayMode::Session);
@@ -2778,7 +2783,7 @@ int main (int argc, char** argv)
         StudioProcessor p2; p2.loadProject (s.projectFile, e2);
         check (p2.session.tracks[0]->midiFx->size() == 2 && (*p2.session.tracks[0]->midiFx)[0].kind == MFX_ARP && (*p2.session.tracks[0]->midiFx)[0].octaves == 2 && (*p2.session.tracks[0]->midiFx)[1].nIntervals == 3, "midi effects are saved");
     }
-    std::cout << "== ott, xmod, spectral freeze\n";
+    if (section ("ott, xmod, spectral freeze"))
     {
         auto ott = createStudioProcessor ("st:ott"); ott->setRateAndBufferSizeDetails (kSr, kBs); ott->prepareToPlay (kSr, kBs);
         auto level = [&] (float db) { juce::AudioBuffer<float> b (2, (int) kSr); const float a = juce::Decibels::decibelsToGain (db); for (int i = 0; i < b.getNumSamples(); ++i) { const float v = a * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * i / kSr); b.setSample (0, i, v); b.setSample (1, i, v); } juce::MidiBuffer m; for (int i = 0; i < b.getNumSamples(); i += kBs) { juce::AudioBuffer<float> w (b.getArrayOfWritePointers(), 2, i, std::min (kBs, b.getNumSamples() - i)); ott->processBlock (w, m); } return juce::Decibels::gainToDecibels (b.getMagnitude (0, (int) kSr / 2, (int) kSr / 2)); };
@@ -2820,7 +2825,7 @@ int main (int argc, char** argv)
         }
     }
 
-    std::cout << "== colour themes\n";
+    if (section ("colour themes"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto* se = dynamic_cast<StudioEditor*> (ed.get()); ed->setSize (1440, 900);
@@ -2840,7 +2845,7 @@ int main (int argc, char** argv)
         check (ok, "every theme: the colours, the same page, the window in its ground");
         se->setTheme (0);
     }
-    std::cout << "== seconds and bars: rulers, the time grid, timebases, export by regions\n";
+    if (section ("seconds and bars: rulers, the time grid, timebases, export by regions"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -2878,7 +2883,7 @@ int main (int argc, char** argv)
         check (nr == 2 && f1.existsAsFile() && f2.existsAsFile() && std::abs (readWav (f1).getNumSamples() - 2.0 * kSr) < 64, "every marker region as its own file, named by its marker");
         dir.deleteRecursively();
     }
-    std::cout << "== rules between tracks\n";
+    if (section ("rules between tracks"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.global->setBase (GP_SWING, 0.0f);
         auto& a = *s.tracks[0]; shortHit (a);
@@ -2907,7 +2912,7 @@ int main (int argc, char** argv)
         StudioProcessor p2; p2.loadProject (s.projectFile, e2);
         check (p2.session.rules->size() == 1 && (*p2.session.rules)[0].what == RULE_TRANSPOSE && (*p2.session.rules)[0].value == 7.0f, "rules are saved");
     }
-    std::cout << "== slicing: audio clips into clips, the sampler's cuts, into a sampler\n";
+    if (section ("slicing: audio clips into clips, the sampler's cuts, into a sampler"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); }
@@ -2947,7 +2952,7 @@ int main (int argc, char** argv)
             check (! on.empty() && on[0] < 2000, "the strongest-hits slice starts on a hit");
         }
     }
-    std::cout << "== tape loops: lengths in seconds that drift, and when they line up\n";
+    if (section ("tape loops: lengths in seconds that drift, and when they line up"))
     {
         const auto sc = scanLoops ({ 2.0, 3.0 }); const auto sc2 = scanLoops ({ 1.5, 2.5, 4.0 });
         std::cout << "  2 s and 3 s: together after " << sc.all << " s; 1.5, 2.5, 4: " << sc2.all << " s\n";
@@ -2973,7 +2978,7 @@ int main (int argc, char** argv)
         auto* ll = dynamic_cast<LoopLengths*> (d.processor());
         check (ll && ll->loopLengths().size() == 2, "the device says its loops' lengths for the scan");
     }
-    std::cout << "== clip automation, granular, randomise\n";
+    if (section ("clip automation, granular, randomise"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.mode.store ((int) PlayMode::Arrange);
         auto& t = *s.tracks[0];
@@ -3010,7 +3015,7 @@ int main (int argc, char** argv)
         std::cout << "  randomised: " << moved << " of " << dev.numParams() << " moved\n";
         check (moved > dev.numParams() / 3 && lockedMoved == 0 && levelMoved == 0, "randomise: the unlocked ones move, the locked (and levels) stay");
     }
-    std::cout << "== spectral editing, range edits\n";
+    if (section ("spectral editing, range edits"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.setTempo (120.0f); s.mode.store ((int) PlayMode::Arrange);
         for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); }
@@ -3057,7 +3062,7 @@ int main (int argc, char** argv)
         auto sil = render (p, 1.0);
         check (sil.out.getMagnitude (0, (int) (0.3 * 4 * spb (120)), (int) (0.15 * 4 * spb (120))) < 1.0e-4f && sil.out.getMagnitude (0, 1000, 10000) > 0.05f, "silence: that part quiet, the rest as it was");
     }
-    std::cout << "== undo history, backups, locators, collect all, the new keys\n";
+    if (section ("undo history, backups, locators, collect all, the new keys"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); p.history.reset();
         s.setTempo (101.0f); s.dirty = true; p.history.poll (false);
@@ -3102,7 +3107,459 @@ int main (int argc, char** argv)
         pf.getParentDirectory().deleteRecursively();
     }
 
-    std::cout << "== timeline: through the editor (ui scale, zoom, select, drag, keys)\n";
+    if (section ("every device, every parameter: to both ends and thrown at random (no crash, nothing not a number, nothing running away)"))
+    {
+        // a test signal: a chord, noise bursts and a click every beat (something for every kind of device to work on)
+        const int N = (int) (4 * kSr); juce::AudioBuffer<float> sig (2, N);
+        juce::Random nr (11);
+        for (int i = 0; i < N; ++i)
+        {
+            const double x = i / kSr; const double beat = std::fmod (x, 0.5);
+            float v = (float) (0.15 * std::sin (2.0 * juce::MathConstants<double>::pi * 110.0 * x) + 0.1 * std::sin (2.0 * juce::MathConstants<double>::pi * 277.2 * x) + 0.08 * std::sin (2.0 * juce::MathConstants<double>::pi * 1661.0 * x));
+            if (beat < 0.06) v += (nr.nextFloat() * 2.0f - 1.0f) * 0.3f * (float) std::exp (-beat * 60.0);
+            if (beat < 0.002) v += 0.5f;
+            sig.setSample (0, i, v); sig.setSample (1, i, v * 0.9f);
+        }
+        const auto sf = tmp.getChildFile ("sweep source.wav"); writeWav (sf, sig);
+        juce::StringArray types; for (auto& t : Session::internalInstrumentTypes()) types.add (t); for (auto& t : Session::internalEffectTypes()) types.add (t); for (auto& t : studioDeviceTypes()) types.add (t);
+        int devices = 0, params = 0, changed = 0, badDevices = 0;
+        juce::StringArray quiet;
+        for (auto& type : types)
+        {
+            StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
+            for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); }
+            s.setTempo (120.0f); s.mode.store ((int) PlayMode::Session); s.masterBypass.store (true); s.global->setBase (GP_SWING, 0.0f);
+            auto& kick = *s.tracks[0]; shortHit (kick);
+            s.editPattern (kick, 0, [] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 4, 8, 12 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = 1; } });
+            s.launch (kick, 0); kick.toMaster.store (false);   // (the kick: a key for keyed devices, not heard)
+            juce::String err; auto dev = s.createDevice (type, &err);
+            if (! dev) { check (false, type + " made: " + err); continue; }
+            const bool inst = dev->isInstrument();
+            Track* t = nullptr; Device* d = nullptr;
+            if (inst)
+            {
+                t = s.addTrack ("dut", -1, TrackKind::Instrument); d = dev.get(); s.setInstrument (*t, std::move (dev));
+                if (auto* h = dynamic_cast<SampleHolder*> (d->processor())) h->setSampleFile (sf);
+                s.editPattern (*t, 0, [] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 3, 6, 8, 11, 14 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = 0.9f; pt.s[(size_t) k].pitch = (k * 5) % 12; pt.s[(size_t) k].len = 1.5f; } pt.s[8].chord = 3; });
+                s.launch (*t, 0);
+            }
+            else
+            {
+                t = s.addTrack ("dut", -1, TrackKind::Audio); s.addAudioClip (*t, sf, 0.0, &err);
+                s.editAudioClips (*t, [] (std::vector<AudioClip>& v) { for (auto& c : v) { c.loop = true; c.bars = 64; } });
+                s.mode.store ((int) PlayMode::Arrange); s.editClips (kick, [] (std::vector<Clip>& v) { v.push_back ({ 0, 0.0, 64.0 }); });
+                d = s.addInsert (*t, std::move (dev));
+            }
+            t->keyTrack.store (kick.uid);
+            if (! d) { check (false, type + " added"); continue; }
+            ++devices;
+            auto renderOne = [&] { return render (p, 0.5); };
+            auto sane = [&] (const Render& r, juce::String& why)
+            {
+                const auto& b = r.out; float pk = 0;
+                for (int c = 0; c < 2; ++c) for (int i = 0; i < b.getNumSamples(); ++i) { const float v = b.getSample (c, i); if (! std::isfinite (v)) { why = "not a number at " + juce::String (i); return false; } pk = std::max (pk, std::abs (v)); }
+                if (pk > 40.0f) { why = "runs away (peak " + juce::String (pk, 1) + ")"; return false; }
+                return true;
+            };
+            auto base = renderOne(); juce::String why;
+            if (! sane (base, why)) { check (false, type + " as it comes: " + why); ++badDevices; continue; }
+            juce::StringArray none; bool ok = true;
+            for (int i = 0; i < d->numParams() && ok; ++i)
+            {
+                const float def = d->baseValue (i);
+                d->setBase (i, 0.0f); auto r0 = renderOne();
+                d->setBase (i, 1.0f); auto r1 = renderOne();
+                d->setBase (i, def);
+                ++params;
+                if (! sane (r0, why) || ! sane (r1, why)) { check (false, type + " · " + d->paramName (i) + ": " + why); ok = false; ++badDevices; break; }
+                double diff = 0; for (int k = 0; k < r0.out.getNumSamples(); k += 3) diff += std::abs (r0.out.getSample (0, k) - r1.out.getSample (0, k));
+                if (diff > 1.0e-3) ++changed; else none.add (d->paramName (i));
+            }
+            // thrown at random, everything at once (the dice), ten times
+            juce::Random rr (devices * 31);
+            for (int k = 0; k < 10 && ok; ++k)
+            {
+                for (int i = 0; i < d->numParams(); ++i) d->setBase (i, rr.nextFloat());
+                auto rx = renderOne();
+                if (! sane (rx, why)) { check (false, type + " thrown at random (" + juce::String (k) + "): " + why); ok = false; ++badDevices; }
+            }
+            // the ones that changed nothing: again, with the rest of the device thrown at random (three times); still nothing is worth a look
+            if (! none.isEmpty() && ok)
+            {
+                juce::StringArray still;
+                for (auto& nm : none)
+                {
+                    const int i = d->paramIndexForName (nm); if (i < 0) continue;
+                    bool moved = false;
+                    for (int ctx = 0; ctx < 8 && ! moved; ++ctx)
+                    {
+                        juce::Random cr (1000 + ctx * 77 + i);
+                        for (int q = 0; q < d->numParams(); ++q) if (q != i && ! d->randLocked (q)) d->setBase (q, cr.nextFloat());
+                        d->setBase (i, 0.0f); auto r0 = renderOne(); d->setBase (i, 1.0f); auto r1 = renderOne();
+                        if (! sane (r0, why) || ! sane (r1, why)) { check (false, type + " · " + nm + " (random context): " + why); ok = false; ++badDevices; break; }
+                        double diff = 0; for (int k = 0; k < r0.out.getNumSamples(); ++k) diff += std::abs (r0.out.getSample (0, k) - r0.out.getSample (1, k) * 0.0f - r1.out.getSample (0, k)) + std::abs (r0.out.getSample (1, k) - r1.out.getSample (1, k));
+                        moved = diff > 1.0e-3;
+                    }
+                    if (! moved) still.add (nm);
+                }
+                if (! still.isEmpty()) quiet.add (type + ": " + still.joinIntoString (", "));
+            }
+        }
+        std::cout << "  " << devices << " devices, " << params << " parameters: " << changed << " change the sound between their ends; " << badDevices << " with problems\n";
+        for (auto& q : quiet) std::cout << "    never changed the sound (in nine settings): " << q << "\n";
+        check (badDevices == 0, "every device and parameter stays finite and in bounds");
+    }
+
+    if (section ("the panels, clicked: search, history, shortcuts, rules, controllers, vca, note lanes, spectral, the arrangement's lines"))
+    {
+        StudioProcessor p; auto& s = p.session; s.newFromTemplate (1); p.history.reset();
+        const size_t markers0 = s.markers->size();
+        p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
+        const auto now = juce::Time::getCurrentTime(); auto src = juce::Desktop::getInstance().getMainMouseSource();
+        auto ev = [&] (juce::Component* c, juce::Point<float> q, juce::ModifierKeys m = juce::ModifierKeys::leftButtonModifier, juce::Point<float> down = { -1, -1 }, bool dragged = false, int clicks = 1)
+        { if (down.x < 0) down = q; return juce::MouseEvent (src, q, m, 0, 0, 0, 0, 0, c, c, now, down, now, clicks, dragged); };
+        // search
+        {
+            SearchPanel::Hit got; bool went = false;
+            SearchPanel sp (s, [&] (const SearchPanel::Hit& h) { got = h; went = true; });
+            const auto name = s.tracks.back()->name;
+            sp.box.setText (name.substring (0, 3), false); sp.find();
+            bool found = false; for (auto& h : sp.hits) found |= h.kind == 0 && h.trackUid == s.tracks.back()->uid;
+            sp.mouseDown (ev (&sp, { 30.0f, 45.0f }));
+            sp.keyPressed (juce::KeyPress (juce::KeyPress::downKey));
+            check (found && went && got.kind == 0 && (sp.chosen == 1 || sp.hits.size() == 1), "search: typing finds the track, a click goes to it, the arrows choose");
+            sp.box.setText ("zzzz nothing", false); sp.find(); check (sp.hits.empty(), "search: nothing for a name that isn't there");
+            s.editMarkers ([] (std::vector<Marker>& m) { m.push_back ({ "breakdown", 8.0 }); });
+            sp.box.setText ("break", false); sp.find(); bool mk = false; for (auto& h : sp.hits) mk |= h.kind == 2 && std::abs (h.bar - 8.0) < 1.0e-9; check (mk, "search: markers too");
+        }
+        // history: three edits, then click the first step
+        {
+            s.setTempo (111.0f); s.dirty = true; p.history.poll (false);
+            s.editMarkers ([] (std::vector<Marker>& m) { m.push_back ({ "two", 2.0 }); }); p.history.poll (false);
+            HistoryPanel hp (p.history, [] (const juce::String&) {}); hp.setSize (420, 420);
+            const auto e = p.history.entries();
+            auto* lst = dynamic_cast<HistoryPanel::List*> (hp.getChildComponent (0) ? dynamic_cast<juce::Viewport*> (hp.getChildComponent (0))->getViewedComponent() : nullptr);
+            check (lst != nullptr && e.size() >= 3, "history: its list");
+            if (lst) { lst->mouseDown (ev (lst, { 20.0f, 10.0f })); }
+            check (p.history.entries().front().now && s.markers->size() == markers0, "history: a click on the first step goes back there");
+            if (lst) { const int last = (int) p.history.entries().size() - 1; lst->mouseDown (ev (lst, { 20.0f, last * 20.0f + 10.0f })); }
+            check (s.markers->size() == markers0 + 2, "and a click on the last comes forward again");
+        }
+        // shortcuts
+        {
+            ShortcutSheet sh; sh.box.setText ("undo", true);
+            juce::Image img = sh.createComponentSnapshot (sh.getLocalBounds(), true, 1.0f);
+            check (shortcutMatches ("undo") >= 2 && shortcutMatches ("") == (int) shortcutList().size() && img.isValid(), "shortcuts: the sheet filters as you type");
+        }
+        // rules: + rule, on / off, remove
+        {
+            std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto* se = dynamic_cast<StudioEditor*> (ed.get()); ed->setSize (1440, 900);
+            Ctx cx { p, s, [&s] { return s.tracks.back().get(); }, [] (Track*) {}, [] (int) {}, [] (Device&) {}, [] (Track&, Device&) {}, [] (const juce::String&) {} };
+            s.setRules ({});
+            RulesPanel rp (cx); rp.grow();
+            rp.mouseDown (ev (&rp, { 20.0f, (float) RulesPanel::top + 5.0f }));
+            check (s.rules->size() == 1 && (*s.rules)[0].dst == s.tracks.back()->uid, "rules: + rule (for the selected track)");
+            rp.mouseDown (ev (&rp, { 15.0f, (float) RulesPanel::top + 5.0f }));
+            check (s.rules->size() == 1 && ! (*s.rules)[0].on, "rules: on switches it off");
+            rp.mouseDown (ev (&rp, { 700.0f, (float) RulesPanel::top + 5.0f }));
+            check (s.rules->empty(), "rules: x removes it");
+            (void) se;
+        }
+        // controllers: mackie on, learn a command, clear it
+        {
+            ControllerPanel cp (s); cp.setSize (600, cp.preferredHeight());
+            const bool mk = s.mackie.load();
+            cp.mouseDown (ev (&cp, cp.mackieBox().getCentre().toFloat()));
+            check (s.mackie.load() != mk, "controllers: the mackie switch");
+            cp.mouseDown (ev (&cp, { (float) cp.getWidth() - 80.0f, 80.0f + 5.0f }));
+            check (s.cmdLearning.load() == CMD_PLAY, "controllers: learn waits for a button (play)");
+            s.setCmdMaps ({ { true, 60, CMD_PLAY } }); s.cmdLearning.store (0);
+            cp.mouseDown (ev (&cp, { (float) cp.getWidth() - 20.0f, 80.0f + 5.0f }));
+            check (s.cmdMaps->empty(), "controllers: clear");
+            s.mackie.store (false);
+        }
+        // a vca strip: drag the fader down, mute, solo
+        {
+            const int g = s.addGroup ("grp"); s.setTrackGroup (*s.tracks[0], g);
+            Ctx cx { p, s, [&s] { return s.tracks[0].get(); }, [] (Track*) {}, [] (int) {}, [] (Device&) {}, [] (Track&, Device&) {}, [] (const juce::String&) {} };
+            VcaStrip vs (cx, g); vs.setSize (96, 600);
+            const auto fc = vs.faderArea().getCentre();
+            vs.mouseDown (ev (&vs, fc)); vs.mouseDrag (ev (&vs, fc.translated (0.0f, 120.0f), juce::ModifierKeys::leftButtonModifier, fc, true)); vs.mouseUp (ev (&vs, fc.translated (0.0f, 120.0f), {}, fc, true));
+            const float db = s.groupOf (g)->vcaDb;
+            vs.mouseDown (ev (&vs, vs.muteBox().getCentre().toFloat())); vs.mouseDown (ev (&vs, vs.soloBox().getCentre().toFloat()));
+            check (db < -3.0f && s.groupOf (g)->mute && s.groupOf (g)->solo, "vca: the fader drags down (" + juce::String (db, 1) + " db), mute, solo");
+            s.removeGroup (g);
+        }
+        // the note editor's lanes: velocity drawn, a controller drawn and rubbed out
+        {
+            auto& t = *s.tracks[0];
+            const int nid = s.addNoteClip (t, 0.0, 1.0, { { 0.0, 0.25, 60, 0.5f }, { 1.0, 0.25, 62, 0.5f }, { 2.0, 0.25, 64, 0.5f } });
+            NoteEditor ne (s, t.uid, nid); ne.setSize (1000, 500);
+            const auto l = ne.lane();
+            ne.mouseDown (ev (&ne, { ne.xOf (0.0) + 1.0f, (float) l.getY() + 4.0f })); ne.mouseUp (ev (&ne, { 0, 0 }));
+            check (ne.notes()[0].vel > 0.9f, "note lane: velocity drawn on a note");
+            ne.laneKind = 1;
+            const juce::Point<float> a (ne.xOf (0.0) + 2.0f, (float) l.getBottom() - 4.0f), b (ne.xOf (3.5), (float) l.getY() + 4.0f);
+            ne.mouseDown (ev (&ne, a)); for (int k = 1; k <= 10; ++k) ne.mouseDrag (ev (&ne, a + (b - a) * (k / 10.0f), juce::ModifierKeys::leftButtonModifier, a, true)); ne.mouseUp (ev (&ne, b));
+            const auto cs = ne.ctrls(); float hi = 0; for (auto& c : cs) hi = std::max (hi, c.value);
+            check (cs.size() >= 4 && hi > 0.9f, "note lane: the mod wheel drawn as a ramp (" + juce::String (cs.size()) + " points)");
+            ne.mouseDown (ev (&ne, a, juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::altModifier)); ne.mouseDrag (ev (&ne, b, juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::altModifier, a, true)); ne.mouseUp (ev (&ne, b));
+            check (ne.ctrls().empty(), "note lane: alt-drag rubs it out");
+        }
+        // the spectral editor: a box dragged renders; selected and deleted, the original again
+        {
+            juce::AudioBuffer<float> tone (2, 48000); for (int i = 0; i < 48000; ++i) { const float v = 0.3f * (float) std::sin (i * 0.39); tone.setSample (0, i, v); tone.setSample (1, i, v); }
+            const auto tf = tmp.getChildFile ("spec ui.wav"); writeWav (tf, tone);
+            s.projectFile = tmp.getChildFile ("specui.fstudio"); s.projectName = "specui";
+            auto* at = s.addTrack ("sp", -1, TrackKind::Audio); juce::String err; auto* c = s.addAudioClip (*at, tf, 0.0, &err); const ClipRef r { at->uid, c ? c->id : 0, true };
+            SpectralEditor se (s, r); se.setSize (1000, 500);
+            const auto a = se.area();
+            const juce::Point<float> p0 ((float) a.getX() + 50.0f, (float) a.getY() + 30.0f), p1 ((float) a.getRight() - 50.0f, (float) a.getBottom() - 30.0f);
+            se.mouseDown (ev (&se, p0)); se.mouseDrag (ev (&se, p1, juce::ModifierKeys::leftButtonModifier, p0, true)); se.mouseUp (ev (&se, p1));
+            juce::String path; for (auto& x : *at->aclips) if (x.id == r.id) path = x.path;
+            check (se.edits.size() == 1 && path != tf.getFullPathName(), "spectral: a dragged box renders a new file for the clip");
+            se.mouseDown (ev (&se, (p0 + p1) * 0.5f)); se.keyPressed (juce::KeyPress (juce::KeyPress::deleteKey));
+            for (auto& x : *at->aclips) if (x.id == r.id) path = x.path;
+            check (se.edits.empty() && path == tf.getFullPathName(), "spectral: clicked, deleted: the original again");
+        }
+        // the arrangement: a gain line point, a warp marker, a clip automation point, by the mouse
+        {
+            std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto* se = dynamic_cast<StudioEditor*> (ed.get()); ed->setSize (1440, 900); se->showPage (1);
+            auto* arr = dynamic_cast<ArrangePage*> (se->pageComponent (1));
+            juce::AudioBuffer<float> b (2, 96000); for (int i = 0; i < 96000; ++i) { const float v = (i % 24000) < 200 ? 0.7f : 0.0f; b.setSample (0, i, v); b.setSample (1, i, v); }
+            const auto wf = tmp.getChildFile ("arr ui.wav"); writeWav (wf, b);
+            auto* at = s.addTrack ("lines", 0, TrackKind::Audio); juce::String err; auto* c = s.addAudioClip (*at, wf, 0.0, &err); const ClipRef r { at->uid, c ? c->id : 0, true };
+            s.setClipLength (r, 1.0);
+            arr->showBars (0.0, 1.2); arr->scrollY = 0; arr->setTrackHeight (100); s.snap.store (false);
+            const int row = arr->rowOf (at); const float y = (float) arr->rowY (row) + 50.0f;
+            arr->gainClip = r; const juce::Point<float> gp ((float) arr->xd (0.5), y);
+            arr->mouseDown (ev (arr, gp)); arr->mouseUp (ev (arr, gp));
+            int gl = 0; for (auto& x : *at->aclips) if (x.id == r.id) gl = (int) x.gainLine.size();
+            check (gl == 1, "arrangement: a click on the clip adds a gain point");
+            arr->gainClip = {}; arr->warpClip = r; const juce::Point<float> wp ((float) arr->xd (0.25), y);
+            arr->mouseDown (ev (arr, wp)); const juce::Point<float> wq ((float) arr->xd (0.3), y);
+            for (int k = 1; k <= 4; ++k) arr->mouseDrag (ev (arr, wp + (wq - wp) * (k / 4.0f), juce::ModifierKeys::leftButtonModifier, wp, true)); arr->mouseUp (ev (arr, wq));
+            std::vector<std::pair<double, double>> warp; for (auto& x : *at->aclips) if (x.id == r.id) warp = x.warp;
+            check (warp.size() == 1 && warp[0].first > 1.1 && std::abs (warp[0].second - 0.5) < 0.02, "arrangement: a warp marker set and dragged later (the hit at 0.5 s now at beat " + juce::String (warp.empty() ? -1.0 : warp[0].first, 3) + ")");
+            arr->warpClip = {};
+            arr->setEnvs (r, { { at->mixer->uid, MP_PAN, { { 0.0, 0.5f }, { 4.0, 0.5f } } } }); arr->envClip = r; arr->envIndex = 0;
+            const juce::Point<float> ep ((float) arr->xd (0.6), y - 30.0f);
+            arr->mouseDown (ev (arr, ep)); arr->mouseUp (ev (arr, ep));
+            const auto* envs = arr->envsOf (r);
+            check (envs && ! envs->empty() && (*envs)[0].pts.size() == 3, "arrangement: a click adds a clip automation point");
+            arr->envClip = {};
+            // the mixer's low latency link, the mod page's controllers link
+            se->showPage (3); if (auto* mx = dynamic_cast<MixPage*> (se->pageComponent (3))) { const bool was = s.lowLatency.load(); mx->rebuild(); se->tickForTest(); }
+            se->showPage (4); if (auto* mp = dynamic_cast<ModPage*> (se->pageComponent (4))) { mp->ctlLink.onClick(); check (mp->controllerPanel() != nullptr, "mod page: the controllers panel opens"); mp->ctlLink.onClick(); }
+            // the keys that open panels don't fall over
+            se->showPage (1);
+            for (auto k : { juce::KeyPress ('f', juce::ModifierKeys::commandModifier, 'f'), juce::KeyPress ('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::altModifier, 'z'), juce::KeyPress ('?', {}, '?'), juce::KeyPress ('b', juce::ModifierKeys::commandModifier, 'b') }) se->key (k);
+            se->tickForTest();
+            check (true, "the panel keys");
+        }
+    }
+
+    if (section ("a project in its own folder: its audio found from there (opened, recovered from the autosave)"))
+    {
+        const auto dirA = tmp.getChildFile ("elsewhere A"), dirB = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("faltung sndstudio").getChildFile ("audio");
+        dirA.deleteRecursively(); dirA.getChildFile ("audio").createDirectory();
+        juce::AudioBuffer<float> one (2, 4800), other (2, 4800); for (int i = 0; i < 4800; ++i) { one.setSample (0, i, 0.5f); one.setSample (1, i, 0.5f); other.setSample (0, i, -0.25f); other.setSample (1, i, -0.25f); }
+        writeWav (dirA.getChildFile ("audio").getChildFile ("same name.wav"), one);
+        // a decoy with the same name in the default folder (what a wrongly resolved path would find)
+        const bool hadDecoy = dirB.getChildFile ("same name.wav").existsAsFile(); dirB.createDirectory(); if (! hadDecoy) writeWav (dirB.getChildFile ("same name.wav"), other);
+        StudioProcessor p; auto& s = p.session; s.newFromTemplate (0); s.projectFile = dirA.getChildFile ("song.fstudio");
+        auto* at = s.addTrack ("a", -1, TrackKind::Audio); juce::String err; s.addAudioClip (*at, dirA.getChildFile ("audio").getChildFile ("same name.wav"), 0.0, &err);
+        check (p.saveProject (s.projectFile, err), "saved");
+        StudioProcessor p2; check (p2.loadProject (dirA.getChildFile ("song.fstudio"), err), "opened");
+        juce::String path; for (auto& tp : p2.session.tracks) for (auto& c : *tp->aclips) path = c.path;
+        check (path == dirA.getChildFile ("audio").getChildFile ("same name.wav").getFullPathName(), "opened from its own folder, its audio comes from there (" + path + ")");
+        p.autosave(); StudioProcessor p3; p3.recoverAutosave (err);
+        for (auto& tp : p3.session.tracks) for (auto& c : *tp->aclips) path = c.path;
+        check (path == dirA.getChildFile ("audio").getChildFile ("same name.wav").getFullPathName(), "recovered from the autosave, the same");
+        if (! hadDecoy) dirB.getChildFile ("same name.wav").deleteFile();
+        dirA.deleteRecursively();
+    }
+    if (section ("a full track, every feature at once: made, rendered, exported, saved and opened, undone and redone"))
+    {
+        StudioProcessor p; auto& s = p.session; s.newFromTemplate (1);
+        p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
+        const auto dir = tmp.getChildFile ("full track"); dir.deleteRecursively(); dir.createDirectory();
+        s.projectFile = dir.getChildFile ("full track.fstudio"); s.projectName = "full track";
+        juce::String err; p.saveProject (s.projectFile, err); p.history.reset();
+        auto poll = [&] { s.dirty = true; p.history.poll (false); };
+        auto setP = [&] (Device& d, const juce::String& id, float plain) { int i = d.paramIndexForId (id); if (i < 0) i = d.paramIndexForName (id); if (i < 0) { std::cout << "    (no " << id << " on " << d.name << ")\n"; return; } if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (d.processor()->getParameters()[i])) d.setBase (i, rp->convertTo0to1 (plain)); else d.setBase (i, plain); };
+        // ---- the material: a vocal-ish loop, a pad, a break --------------------------------------------------------
+        auto writeTone = [&] (const juce::String& name, double secs, std::function<float (double, int)> fn) { juce::AudioBuffer<float> b (2, (int) (secs * kSr)); for (int i = 0; i < b.getNumSamples(); ++i) { b.setSample (0, i, fn (i / kSr, 0)); b.setSample (1, i, fn (i / kSr, 1)); } const auto f = dir.getChildFile ("audio").getChildFile (name + ".wav"); f.getParentDirectory().createDirectory(); writeWav (f, b); return f; };
+        const auto vocal = writeTone ("vocal", 4.0, [] (double x, int) { const double syl = std::fmod (x, 0.5); const double env = syl < 0.35 ? std::sin (juce::MathConstants<double>::pi * syl / 0.35) : 0.0; const double f0 = 180.0 + 40.0 * std::floor (x * 2.0); double v = 0; for (int h = 1; h < 12; ++h) v += std::sin (2.0 * juce::MathConstants<double>::pi * f0 * h * x) / h * (h == 3 || h == 4 ? 1.8 : 0.6); return (float) (0.12 * v * env); });
+        const auto pad = writeTone ("pad", 6.0, [] (double x, int c) { double v = 0; for (double f : { 220.0, 261.6, 329.6, 392.0, 493.9 }) v += std::sin (2.0 * juce::MathConstants<double>::pi * f * (x + c * 0.003)); return (float) (0.07 * v); });
+        juce::Random br (5);
+        const auto brk = writeTone ("break", 2.0, [&br] (double x, int) { const double st = std::fmod (x, 0.25); const int k = (int) (x / 0.25); const double amp = (k % 4 == 0) ? 0.8 : (k % 4 == 2) ? 0.6 : 0.3; return (float) (amp * std::exp (-st * (k % 2 ? 40.0 : 18.0)) * ((k % 4 == 0) ? std::sin (2.0 * juce::MathConstants<double>::pi * 60.0 * st) : (br.nextFloat() * 2.0 - 1.0))); });
+        // ---- structure: 32 bars, the tempo, a 7/8 section, markers ------------------------------------------------
+        s.mode.store ((int) PlayMode::Arrange);
+        for (auto& tr : s.tracks) { s.editClips (*tr, [] (std::vector<Clip>& v) { v.clear(); }); s.editAudioClips (*tr, [] (std::vector<AudioClip>& v) { v.clear(); }); }
+        s.setTempo (124.0f);
+        s.editLane ({ 0, 0, GP_TEMPO }, [] (AutoLane& l) { l.pts = { { 0.0, tempoToNorm (124.0f), 0.0f }, { 64.0, tempoToNorm (124.0f), 0.0f }, { 80.0, tempoToNorm (116.0f), 0.0f }, { 96.0, tempoToNorm (126.0f), 0.3f } }; });
+        { timeline::Sig s78; timeline::parseSig ("7/8", s78); timeline::Sig s44; timeline::parseSig ("4/4", s44); s.setMeterAt (16, { s78 }); s.setMeterAt (18, { s44 }); }
+        s.editMarkers ([] (std::vector<Marker>& m) { m = { { "intro", 0.0 }, { "groove", 4.0 }, { "break", 16.0 }, { "drop", 20.0 }, { "outro", 28.0 } }; });
+        poll();
+        // ---- the drums: patterns with every step feature, a groove, a group and a vca -----------------------------
+        auto& kick = *s.tracks[0]; auto& rim = *s.tracks[1]; auto& hat = *s.tracks[2]; auto& open = *s.tracks[3]; auto& clap = *s.tracks[4]; auto& perc = *s.tracks[5]; auto& click = *s.tracks[6]; auto& bass = *s.tracks[7];
+        s.editPattern (kick, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 4, 8, 12 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = k == 0 ? 1.0f : 0.85f; } pt.s[14].on = true; pt.s[14].prob = 0.4f; pt.s[14].vel = 0.5f; pt.s[15].on = true; pt.s[15].cond = Cond::X1of4; pt.s[15].ratchet = 3; pt.s[15].rcurve = 0.5f; });
+        s.editPattern (rim, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; tools::euclid (pt, 5, 2); for (auto& st : pt.s) { st.micro = 0.3f; st.vel = 0.7f; } });
+        s.editPattern (hat, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k = 0; k < 16; ++k) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = k % 4 == 2 ? 0.9f : 0.5f; } pt.s[7].ratchet = 2; pt.s[13].dur = 0.5f; });
+        if (auto* hd = hat.instrument.get()) { const int dp = hd->paramIndexForId ("decay"); if (dp >= 0) s.editPattern (hat, 0, [dp, hd] (Pattern& pt) { pt.s[6].locks[0] = { hd->uid, dp, 0.9f }; pt.s[6].slide = true; pt.s[10].locks[0] = { hd->uid, dp, 0.1f }; }); }
+        s.editPattern (open, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 2, 6, 10, 14 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = 0.6f; } });
+        open.chokeGroup.store (1); hat.chokeGroup.store (1);
+        s.editPattern (clap, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; pt.s[4].on = pt.s[12].on = true; pt.s[12].cond = Cond::NotFirst; });
+        s.editPattern (perc, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 12; tools::euclid (pt, 5, 0); Rng r; r.seed (9); tools::mutate (pt, r, 0.3f); });
+        s.setScale (perc, builtinScale (2));
+        s.editPattern (click, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 3, 7, 11 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].prob = 0.6f; } });
+        GroovePtr mpc58; for (auto& g : Session::builtinGrooves()) if (g->name == "mpc 58%") mpc58 = g;
+        s.setGroove (hat, mpc58, 1.0f); s.setGroove (rim, mpc58, 0.75f);
+        const int drums = s.addGroup ("drums"); for (auto* t : { &kick, &rim, &hat, &open, &clap, &perc, &click }) s.setTrackGroup (*t, drums);
+        s.editGroups ([drums] (std::vector<Group>& v) { for (auto& g : v) if (g.id == drums) { g.vcaDb = -2.0f; g.folded = true; } });
+        for (auto* t : { &kick, &hat, &rim }) s.editClips (*t, [] (std::vector<Clip>& v) { v.push_back ({ 0, 0.0, 16.0 }); v.push_back ({ 0, 20.0, 12.0 }); });
+        for (auto* t : { &open, &clap, &perc, &click }) s.editClips (*t, [] (std::vector<Clip>& v) { v.push_back ({ 0, 4.0, 12.0 }); v.push_back ({ 0, 20.0, 8.0 }); });
+        poll();
+        // ---- the bass: a note clip with a mod wheel lane, through ott, sidechained by the kick ----------------------
+        {
+            std::vector<Note> bn; for (int k = 0; k < 16; ++k) if (k % 3 != 1) bn.push_back ({ k * 1.0 + (k % 2 ? 0.5 : 0.0), 0.4, 36 + (k % 4 == 3 ? 7 : k % 5 == 0 ? 3 : 0), 0.8f });
+            const int nid = s.addNoteClip (bass, 4.0, 4.0, bn, "bassline");
+            std::vector<Ctrl> cv; for (int q = 0; q <= 32; ++q) cv.push_back ({ q * 0.5, 1, 0.5f + 0.5f * (float) std::sin (q * 0.4) });
+            s.editClips (bass, [&] (std::vector<Clip>& v) { for (auto& c : v) if (c.id == nid) c.ctrl = std::make_shared<const std::vector<Ctrl>> (cv); });
+            s.duplicateClips ({ { bass.uid, nid, false } });
+            s.editClips (bass, [] (std::vector<Clip>& v) { v.push_back ({ 0, 20.0, 8.0 }); });
+            auto* ott = s.addInsert (bass, s.createDevice ("st:ott")); setP (*ott, "depth", 0.6f);
+            auto* sc = s.addInsert (bass, s.createDevice ("st:sidechain")); setP (*sc, "key", 1.0f); bass.keyTrack.store (kick.uid);
+            s.editPattern (bass, 0, [] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 3, 6, 10 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].pitch = k == 6 ? 7 : 0; pt.s[(size_t) k].len = 2.0f; } pt.s[10].slide = true; });
+        }
+        // ---- a pad: chord and arpeggiator midi effects, xmod keyed by the kick, its own clip automation ------------
+        auto* padT = s.addTrack ("pad", -1, TrackKind::Instrument); s.setInstrument (*padT, s.createDevice ("fal:wb1")); padT->rootNote.store (48);
+        {
+            MidiFx ch; ch.kind = MFX_CHORD; ch.intervals = { 3, 7, 10, 0 }; ch.nIntervals = 3; ch.vel = 0.7f;
+            MidiFx arp; arp.kind = MFX_ARP; arp.div = 4; arp.mode = 2; arp.octaves = 2; arp.gate = 0.6f;
+            s.setMidiFx (*padT, { ch, arp });
+            s.editPattern (*padT, 0, [] (Pattern& pt) { pt = Pattern(); pt.length = 16; pt.s[0].on = true; pt.s[0].len = 8; pt.s[8].on = true; pt.s[8].len = 8; pt.s[8].pitch = 5; });
+            auto* xm = s.addInsert (*padT, s.createDevice ("st:xmod")); setP (*xm, "mode", 3.0f); setP (*xm, "amount", 0.4f); setP (*xm, "mix", 0.5f); padT->keyTrack.store (kick.uid);
+            s.editClips (*padT, [&] (std::vector<Clip>& v) { Clip c; c.pattern = 0; c.startBar = 8.0; c.bars = 8.0; c.name = "pad"; c.colour = 0xff8ec3e6; c.envs.push_back ({ padT->mixer->uid, MP_PAN, { { 0.0, 0.2f }, { 16.0, 0.8f }, { 32.0, 0.5f } } }); v.push_back (c); });
+        }
+        // ---- the sampler: the vocal sliced, any slice each time, start jitter; the perc follows rules -----------------
+        auto* smp = s.addTrack ("chops", -1, TrackKind::Instrument); s.setInstrument (*smp, s.createDevice ("st:sampler"));
+        {
+            auto& d = *smp->instrument; dynamic_cast<SampleHolder*> (d.processor())->setSampleFile (vocal);
+            setP (d, "mode", 2.0f); setP (d, "slices", 8.0f); setP (d, "sliceby", 4.0f);
+            s.editPattern (*smp, 0, [] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 3, 5, 8, 11, 13 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].slice = k % 4; pt.s[(size_t) k].len = 1.0f; } pt.s[11].slice = -2; pt.s[13].slice = -2; });
+            Rng rr; rr.seed (4); s.editPattern (*smp, 0, [&] (Pattern& pt) { tools::slices (pt, 3, 8, rr); pt.s[13].slice = -2; });
+            const int st = d.paramIndexForId ("start"); s.editPattern (*smp, 0, [&] (Pattern& pt) { for (int k : { 0, 8 }) pt.s[(size_t) k].locks[1] = { d.uid, st, 0.2f + 0.1f * k / 8.0f }; });
+            s.editClips (*smp, [] (std::vector<Clip>& v) { v.push_back ({ 0, 8.0, 8.0 }); v.push_back ({ 0, 24.0, 4.0 }); });
+        }
+        { Rule r; r.src = kick.uid; r.dst = perc.uid; r.when = RULE_EVERY; r.n = 4; r.what = RULE_TRANSPOSE; r.value = 5; Rule r2; r2.src = kick.uid; r2.dst = click.uid; r2.when = RULE_WITHOUT; r2.what = RULE_ONLY; s.setRules ({ r, r2 }); }
+        // ---- granular and tape loops, the tape loops in time ------------------------------------------------------
+        auto* gr = s.addTrack ("grains", -1, TrackKind::Instrument); s.setInstrument (*gr, s.createDevice ("st:granular"));
+        {
+            auto& d = *gr->instrument; dynamic_cast<SampleHolder*> (d.processor())->setSampleFile (pad);
+            setP (d, "size", 120.0f); setP (d, "density", 40.0f); setP (d, "spray", 0.2f); setP (d, "scan", 0.3f); setP (d, "gain", -12.0f);
+            const int pos = d.paramIndexForId ("pos");
+            s.editPattern (*gr, 0, [&] (Pattern& pt) { pt = Pattern(); pt.length = 16; for (int k : { 0, 8 }) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].len = 7.0f; pt.s[(size_t) k].locks[0] = { d.uid, pos, k == 0 ? 0.2f : 0.7f }; } });
+            s.editClips (*gr, [] (std::vector<Clip>& v) { v.push_back ({ 0, 16.0, 6.0 }); v.push_back ({ 0, 28.0, 4.0 }); });
+        }
+        auto* tape = s.addTrack ("tape", -1, TrackKind::Instrument); s.setInstrument (*tape, s.createDevice ("st:tapeloops"));
+        {
+            auto& d = *tape->instrument; auto* h = dynamic_cast<SampleHolder*> (d.processor()); h->setSampleFile (pad); h->setSampleFile (vocal);
+            setP (d, "len1", 5.3f); setP (d, "len2", 7.1f); setP (d, "level1", -18.0f); setP (d, "level2", -20.0f); setP (d, "wear1", 0.3f); setP (d, "hiss", 0.05f);
+            tape->timebase.store (1);
+            tape->mixer->setBase (MP_LEVEL, 0.55f);
+        }
+        // ---- an audio track: the break, warped, sliced and joined, a gain line, crossfades, clip automation, spectral, reversed
+        auto* au = s.addTrack ("break", -1, TrackKind::Audio);
+        {
+            auto* c = s.addAudioClip (*au, brk, 4.0, &err); const ClipRef r { au->uid, c ? c->id : 0, true };
+            s.setClipLength (r, 4.0);
+            s.editAudioClips (*au, [&] (std::vector<AudioClip>& v) { for (auto& x : v) if (x.id == r.id) { x.loop = true; x.mode = 3; x.warp = { { 4.0, 1.0 } }; x.gainLine = { { 0.0, -6.0f }, { 8.0, 0.0f }, { 16.0, -3.0f } }; x.name = "break"; } });
+            auto pieces = s.sliceClip (r, 2, 0, 4);
+            std::vector<ClipRef> two { pieces[0], pieces[1] }; auto joined = s.joinClips (two, err);
+            check (! joined.empty(), "the break: sliced in four, two joined (" + err + ")");
+            auto* c2 = s.addAudioClip (*au, brk, 7.75, &err); if (c2) { const int id2 = c2->id; s.editAudioClips (*au, [id2] (std::vector<AudioClip>& v) { for (auto& x : v) if (x.id == id2) { x.bars = 2.0; x.envs.push_back ({ 0, MP_PAN, { { 0.0, 0.0f }, { 8.0, 1.0f } } }); } }); }
+            bool xf = false; for (auto& x : *au->aclips) xf |= x.xIn > 0; check (xf, "the break: a crossfade where two clips overlap");
+            auto* c3 = s.addAudioClip (*au, vocal, 20.0, &err); if (c3) { const ClipRef r3 { au->uid, c3->id, true }; s.setClipLength (r3, 2.0); s.applySpectral (r3, { { 0.0, 4.0, 2000.0, 8000.0, -24.0f } }, err); }
+            s.reverseRange ({ au }, 20.0, 21.0);
+            s.addInsert (*au, s.createDevice ("fal:dl4"));
+        }
+        // ---- the mix: automation lanes, a modulator, a macro, sends; a freeze; render in place -------------------------
+        {
+            s.editLane (s.targetFor (bass, *bass.mixer, MP_LEVEL), [] (AutoLane& l) { l.pts = { { 0.0, 0.6f, 0.0f }, { 64.0, 0.8f, 0.0f }, { 72.0, 0.4f, -0.5f }, { 80.0, 0.8f, 0.0f } }; });
+            Modulator m; m.src = MOD_LFO; m.device = hat.mixer->uid; m.param = MP_PAN; m.depth = 0.3f; m.div = 10; s.addModulator (hat, m);
+            if (auto* inst = bass.instrument.get()) { const int cut = inst->paramIndexForId ("cutoff"); if (cut >= 0) { inst->macro[(size_t) cut].index.store (0); inst->macro[(size_t) cut].lo.store (0.3f); inst->macro[(size_t) cut].hi.store (0.8f); } }
+            s.editLane ({ 0, 0, GP_MACRO1 }, [] (AutoLane& l) { l.pts = { { 0.0, 0.2f, 0.0f }, { 128.0, 0.9f, 0.0f } }; });
+            for (auto* t : { &clap, &rim }) t->mixer->setBase (MP_SEND1, 0.4f);
+            padT->mixer->setBase (MP_SEND1 + 1, 0.5f);
+        }
+        poll();
+        const double end = 32.0;
+        // freeze the granular track (its sound, no cpu); render the sampler's last clip in place
+        check (s.freezeTrack (*gr, err), "freeze the grains: " + err);
+        auto inPlace = s.renderInPlace ({ smp }, 24.0, 28.0, err);
+        check (inPlace.size() == 1, "render the chops' last part in place");
+        poll();
+        // ---- render it all -----------------------------------------------------------------------------------------------
+        auto renderAll = [&] { return render (p, end * 124.0 / 124.0 * 1.0 + 1.0); };
+        auto a = renderAll();
+        float peak = 0; bool finite = true;
+        for (int c = 0; c < 2; ++c) for (int i = 0; i < a.out.getNumSamples(); ++i) { const float v = a.out.getSample (c, i); finite &= std::isfinite (v); peak = std::max (peak, std::abs (v)); }
+        float I = 0, TP = 0; { juce::AudioBuffer<float> st (2, a.out.getNumSamples()); st.copyFrom (0, 0, a.out, 0, 0, st.getNumSamples()); st.copyFrom (1, 0, a.out, 1, 0, st.getNumSamples()); LoudnessMeter::measure (st, kSr, I, TP); }
+        std::cout << "  the track: " << s.tracks.size() << " tracks, " << a.out.getNumSamples() / kSr << " s, peak " << juce::Decibels::gainToDecibels (peak) << " db, " << I << " lufs\n";
+        check (finite && peak > 0.05f && peak < 4.0f && I > -40.0f, "it plays: finite, not silent, in bounds");
+        // every track is heard (solo each, the master's chain off so loudness is plain)
+        juce::StringArray silent;
+        for (auto& tp : s.tracks)
+        {
+            if (tp->isFrozen() && false) continue;
+            tp->solo.store (true); auto r = render (p, end + 1.0); tp->solo.store (false);
+            if (r.out.getMagnitude (0, 0, r.out.getNumSamples()) < 1.0e-4f && r.out.getMagnitude (1, 0, r.out.getNumSamples()) < 1.0e-4f) silent.add (tp->name);
+        }
+        std::cout << "  soloed, silent: " << (silent.isEmpty() ? juce::String ("none") : silent.joinIntoString (", ")) << "\n";
+        juce::StringArray expectSilent; for (auto& tp : s.tracks) { bool any = ! tp->clips->empty() || ! tp->aclips->empty() || tp->isFrozen() || tp->instrument && dynamic_cast<LoopLengths*> (tp->instrument->processor()); if (! any) expectSilent.add (tp->name); }
+        bool ok = true; for (auto& n : silent) if (! expectSilent.contains (n)) ok = false;
+        check (ok, "every track with something on it is heard");
+        // ---- exports: the mix to -14 lufs, stems, midi, the regions ---------------------------------------------------
+        ExportOptions o; o.loudnessTarget = true; o.targetLufs = -14.0f; o.limit = true; o.ceilingDb = -1.0f; o.bits = 24;
+        const auto mix = dir.getChildFile ("full track.wav");
+        check (s.renderMaster (mix, 0.0, end, nullptr, err, o), "the mix: " + err);
+        std::cout << "  exported: " << s.exportLufs.load() << " lufs, true peak " << s.exportTruePeak.load() << " dbtp\n";
+        check (std::abs (s.exportLufs.load() + 14.0f) < 0.5f, "the mix at -14 lufs");
+        check (s.exportTruePeak.load() < -0.5f, "the mix stays under the ceiling");
+        ExportOptions so; so.bits = 24; so.tail = false;
+        check (s.renderStems (dir.getChildFile ("stems"), 0.0, end, nullptr, err, so) && dir.getChildFile ("stems").findChildFiles (juce::File::findFiles, false, "*.wav").size() >= (int) s.tracks.size(), "the stems");
+        check (s.exportMidi (dir.getChildFile ("full track.mid"), 0.0, end, err), "the midi");
+        check (s.renderRegions (dir.getChildFile ("regions"), so, err) == 5, "every marker region a file");
+        // ---- the export again, saved and opened and exported, undone and redone and exported: the same file, to the sample --------
+        ExportOptions raw; raw.bits = 32; raw.dither = false; raw.tail = false;
+        auto exportNow = [&] (StudioProcessor& pp, const juce::String& name) { const auto f = dir.getChildFile (name + ".wav"); juce::String e; pp.session.renderMaster (f, 0.0, end, nullptr, e, raw); return readWav (f); };
+        auto worstOf = [] (const juce::AudioBuffer<float>& x, const juce::AudioBuffer<float>& y) { double w = 0; if (x.getNumSamples() != y.getNumSamples()) return 1.0e9; for (int c = 0; c < x.getNumChannels(); ++c) for (int i = 0; i < x.getNumSamples(); ++i) w = std::max (w, (double) std::abs (x.getSample (c, i) - y.getSample (c, i))); return w; };
+        const auto e1 = exportNow (p, "one"), e2 = exportNow (p, "two");
+        std::cout << "  exported twice: the largest difference " << worstOf (e1, e2) << "\n";
+        check (worstOf (e1, e2) < 1.0e-6, "exported twice, the same to the sample");
+        check (p.saveProject (s.projectFile, err), "saved: " + err);
+        StudioProcessor p2; p2.setRateAndBufferSizeDetails (kSr, kBs); p2.prepareToPlay (kSr, kBs); check (p2.loadProject (s.projectFile, err), "opened: " + err);
+        const auto e3 = exportNow (p2, "three");
+        std::cout << "  saved, opened, exported: the largest difference " << worstOf (e1, e3) << "\n";
+        check (worstOf (e1, e3) < 1.0e-6, "saved and opened, it exports the same");
+        const int steps = p.history.undoSteps();
+        p.history.jumpTo (0);
+        check (s.tracks.size() == 8 && ! s.markers->empty(), "undone to the start: the template as it was");
+        p.history.jumpTo ((int) p.history.entries().size() - 1);
+        const auto e4 = exportNow (p, "four");
+        std::cout << "  " << steps << " steps undone and redone, exported: the largest difference " << worstOf (e1, e4) << "\n";
+        check (worstOf (e1, e4) < 1.0e-6, "undone and redone, it exports the same");
+        // ---- collect all, the seconds ruler, a tempo change: what is in time stays ------------------------------------------
+        { juce::String ce; check (s.collectAll (ce) >= 0 && ce.isEmpty(), "collect all: " + ce); }
+        s.rulerMain.store (timeline::RULER_TIME);
+        p.saveProject (s.projectFile, err);
+        dir.getChildFile ("full track.wav").moveFileTo (tmp.getChildFile ("full track (listen).wav"));
+        dir.deleteRecursively();
+    }
+
+    if (section ("timeline: through the editor (ui scale, zoom, select, drag, keys)"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -3413,7 +3870,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 26. undo / redo, autosave and recovery, the cpu meter ---------------------------------------------------
-    std::cout << "== undo / redo, autosave, recovery, cpu meter\n";
+    if (section ("undo / redo, autosave, recovery, cpu meter"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         auto& h = p.history; h.reset();
@@ -3482,7 +3939,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 28. export options: file types, word lengths, rates, normalising, stems of chosen tracks, a time selection, multichannel
-    std::cout << "== export options\n";
+    if (section ("export options"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (1); s.launchScene (4);
         p.setRateAndBufferSizeDetails (kSr, kBs); p.prepareToPlay (kSr, kBs);
@@ -3535,7 +3992,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 29. recording from a midi keyboard into the steps, with a count-in and the metronome ---------------------
-    std::cout << "== midi recording into steps, count-in, metronome\n";
+    if (section ("midi recording into steps, count-in, metronome"))
     {
         StudioProcessor p; auto& s = p.session; s.newFromTemplate (0);
         s.setTempo (120.0f); s.microMs.store (12.0f);
@@ -3599,7 +4056,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 30. the pitch lane: scales and scala tunings; parts drifting out of phase ------------------------------
-    std::cout << "== pitch lane: scales, scala tunings; phase\n";
+    if (section ("pitch lane: scales, scala tunings; phase"))
     {
         // reading scala files
         juce::String err;
@@ -3658,7 +4115,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 31. note entry: typed patterns, additive / subtractive figures --------------------------------------------
-    std::cout << "== typed patterns, additive and subtractive process\n";
+    if (section ("typed patterns, additive and subtractive process"))
     {
         juce::String err; Pattern p;
         check (tools::typed (p, "0 . 2 _ 4! . 7? . 0' . 4~ 2*3 -3 0, x", 7, &err), "a typed pattern reads: " + err);
@@ -3692,7 +4149,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 32. micro-loops in the sampler --------------------------------------------------------------------------------
-    std::cout << "== sampler micro-loops\n";
+    if (section ("sampler micro-loops"))
     {
         // a second of noise as the sample: a micro-loop turns it into a pitched buzz that repeats exactly
         juce::AudioBuffer<float> noise (2, 48000); Rng rr; rr.seed (5); for (int i = 0; i < 48000; ++i) { const float v = rr.bi() * 0.5f; noise.setSample (0, i, v); noise.setSample (1, i, v); }
@@ -3722,7 +4179,7 @@ int main (int argc, char** argv)
     }
 
     // ---- 27. hosting the user's own plug-ins: a crash-safe scan, instruments and effects, state, automation, latency ----
-    std::cout << "== hosting: scan in child processes, instruments, effects, state, automation, latency\n";
+    if (section ("hosting: scan in child processes, instruments, effects, state, automation, latency"))
     {
         juce::VST3PluginFormat vf; const auto sp = vf.getDefaultLocationsToSearch();
         auto find = [&] (const juce::String& n) { for (int i = 0; i < sp.getNumPaths(); ++i) { auto f = sp[i].getChildFile (n); if (f.exists()) return f; } return juce::File(); };

@@ -58,15 +58,15 @@ if [ "$SUITE" = "deep" ]; then
     for p in kt1 kt2 bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9 mc3 dl4 rv5 sw6 fl7 gl8 sb1; do
         product "faltung deep $p" "faltung_deep_$p" "faltung deep $p"
     done
-    app_only "faltung deep sndstudio" faltung_deep_sndstudio "faltung deep sndstudio"
+    if [ "$OS" = "macOS" ]; then app_only "faltung deep sndstudio" faltung_deep_sndstudio "faltung deep sndstudio"; fi   # (sndstudio: mac only)
     product "ballonwinkel deep" ballonwinkel_deep "ballonwinkel deep"
     product "ballonpaleis deep" ballonpaleis_deep "ballonpaleis deep"
-    cp "$ROOT/docs/manual-deep/faltung deep Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"
+    cp "$ROOT/docs/manual-deep/faltung deep Manual.pdf" "$OUT/"; if [ "$OS" = "macOS" ]; then cp "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"; fi
 else
     for p in kt1 kt2 bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9 mc3 dl4 rv5 sw6 fl7 gl8 wb1 ms0; do
         product "faltung $p" "faltung_$p" "faltung $p"
     done
-    app_only "faltung sndstudio" faltung_sndstudio "faltung sndstudio"
+    if [ "$OS" = "macOS" ]; then app_only "faltung sndstudio" faltung_sndstudio "faltung sndstudio"; fi   # (sndstudio: mac only)
     product Partials Partials Partials
     product Cloudfin Cloudfin Cloudfin
     product ConvoSolution ConvoSolution ConvoSolution
@@ -78,7 +78,7 @@ else
         product ObliqSonic ObliqSonic ObliqSonic
         cp "$ROOT/obliqsound/docs/manual/obliqsound Manual.pdf" "$OUT/"
     fi
-    cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"
+    cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$OUT/"; if [ "$OS" = "macOS" ]; then cp "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"; fi
     cp "$ROOT/partials/docs/manual/manual.pdf" "$OUT/Partials Manual.pdf"
     cp "$ROOT/cloudfin/docs/manual/Cloudfin Manual.pdf" "$OUT/"
     cp "$ROOT/convosolution/docs/manual/convosolution Manual.pdf" "$OUT/"

@@ -423,7 +423,34 @@ void Session::tempoChanged()
         t->tailBpm = std::max (1.0f, tempoFromNorm (l->valueAt (end + 1.0e6)));
         nt = t;
     }
-    { const juce::SpinLock::ScopedLockType sl (lock); tempoTable = nt; }
+    // the stretcher's per-grain caches are as long as each clip lasts in seconds: through the new tempo map they may need more
+    std::vector<std::vector<size_t>> sizes;
+    {
+        const juce::SpinLock::ScopedLockType sl (lock); tempoTable = nt;
+    }
+    for (auto& tp : tracks)
+    {
+        auto& t = *tp; std::vector<std::unique_ptr<ClipState>> grown;
+        bool need = false;
+        for (size_t i = 0; i < t.aclips->size() && i < t.clipState.size(); ++i)
+        {
+            const auto& c = (*t.aclips)[i];
+            const size_t g = (size_t) ((secondsAt ((c.startBar + c.bars) * 4.0) - secondsAt (c.startBar * 4.0)) * sr / kHop) + 64;
+            if (t.clipState[i] && t.clipState[i]->off.size() < g) need = true;
+        }
+        if (! need) continue;
+        for (size_t i = 0; i < t.clipState.size(); ++i)
+        {
+            auto ns = std::make_unique<ClipState>(); ns->id = t.clipState[i] ? t.clipState[i]->id : -1;
+            const auto& c = (*t.aclips)[std::min (i, t.aclips->size() - 1)];
+            const size_t g = (size_t) ((secondsAt ((c.startBar + c.bars) * 4.0) - secondsAt (c.startBar * 4.0)) * sr / kHop) + 64;
+            ns->off.assign (std::max (g, t.clipState[i] ? t.clipState[i]->off.size() : (size_t) 0), kUnknown);
+            grown.push_back (std::move (ns));
+        }
+        { const juce::SpinLock::ScopedLockType sl (lock); std::swap (t.clipState, grown); }
+        retiredClipStates.push_back (std::move (grown));   // (freed on the message thread later, never on the audio thread)
+    }
+    (void) sizes;
     tempoVersion.fetch_add (1);
     if (! inRetime) { inRetime = true; retime(); inRetime = false; }
 }

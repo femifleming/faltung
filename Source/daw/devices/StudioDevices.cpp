@@ -431,7 +431,8 @@ public:
                 else if (e < upThr[k] && e > -70.0f) gDb += up * std::min (maxUp, (upThr[k] - e) * (1.0f - 1.0f / upRatio));
                 gain[(size_t) k] = juce::Decibels::decibelsToGain (gDb * depth) * bandG[k];
             }
-            for (int c = 0; c < nc; ++c) buf.setSample (c, i, (band[0][c] * gain[0] + band[1][c] * gain[1] + band[2][c] * gain[2]) * outG);
+            // (a soft ceiling: hits faster than the bands' attack, pushed hard by the input gain, can't run away)
+            for (int c = 0; c < nc; ++c) { const float y = (band[0][c] * gain[0] + band[1][c] * gain[1] + band[2][c] * gain[2]) * outG; buf.setSample (c, i, std::abs (y) < 1.0f ? y : std::copysign (1.0f + std::tanh (std::abs (y) - 1.0f), y)); }
         }
     }
     juce::dsp::LinkwitzRileyFilter<float> lp1, hp1, lp2, hp2, ap;

@@ -172,7 +172,8 @@ struct ExportOptions
     int format = 0;                // 0 wav, 1 aiff, 2 flac
     double sampleRate = 0;         // 0: the project's rate
     bool normalise = false; float normaliseDb = -1.0f;   // the loudest sample of each file to this level
-    bool loudnessTarget = false; float targetLufs = -14.0f;   // the file's integrated loudness to this (gain only; with the ceiling, the peaks are limited after)
+    bool loudnessTarget = false; float targetLufs = -14.0f;
+    float preGainDb = 0.0f;        // (inside: the mix turned by this before the limiter)   // the file's integrated loudness to this (gain only; with the ceiling, the peaks are limited after)
     std::vector<int> only;         // stems: just these track uids (returns: negative uids, master: 0)
     static const char* extension (int format) { return format == 1 ? ".aif" : format == 2 ? ".flac" : ".wav"; }
 };
@@ -514,6 +515,7 @@ public:
     void retime();
     struct TempoKey { const void* table = nullptr; double bpm = 0; double secondsAt (double beat) const; std::shared_ptr<const TempoTable> keep; };
     TempoKey lastTempo; bool inRetime = false;
+    std::vector<std::vector<std::unique_ptr<ClipState>>> retiredClipStates;
     std::shared_ptr<const TempoTable> tempoTable; std::atomic<int> tempoVersion { 1 };
     /** an audio clip's source position (seconds from its offset) at an output time (samples since the clip started), and back */
     struct ClipTime
@@ -637,6 +639,10 @@ private:
     void sequence (Track&, double ppq0, double ppq1, double spb, double bpm, juce::MidiBuffer& out);
     void midiEffects (Track&, double ppq0, int n, double spb, juce::MidiBuffer& io, bool playing);
     void applyRules (int n, double ppq0, double spb, bool playing);
+public:
+    void releaseClipAutomation();
+    juce::File renderTrackFile (Track& src, double fromBar, double toBar, juce::String& error, bool sourcesOnly = false);
+private:
     void renderTrack (Track&, int n, double ppq0, double bpm, const float* macros, bool anySolo, const Outs& outs, juce::MidiBuffer& midi, const HostInfo& h, bool playing);
     void playClips (Track&, int n, double ppq0, double bpm, bool playing);
     void automate (double ppq);
@@ -647,7 +653,7 @@ private:
     juce::String uniqueTrackName (const juce::String& base) const;
     static juce::uint32 trackColour (int i);
     void finishRecordings();
-    juce::File renderTrackFile (Track& src, double fromBar, double toBar, juce::String& error, bool sourcesOnly = false);
+
     std::shared_ptr<Preview> previewNow, previewOld; std::atomic<bool> previewOn { false };
     void resetForOffline();
     void recomputeIds();

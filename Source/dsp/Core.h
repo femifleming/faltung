@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 // faltung — shared DSP building blocks. Header-only, no JUCE dependency, allocation-free.
 #include <algorithm>
 #include <cmath>
@@ -25,11 +26,20 @@ inline bool finite (float x) { return std::isfinite (x); }
 inline float flushDenorm (float x) { return std::abs (x) < 1.0e-20f ? 0.0f : x; }
 
 // -----------------------------------------------------------------------------------------------
+/** a random generator (xorshift). Every one remembers its seed: when the generation moves (a host's offline render, its
+    transport starting), each starts again from its seed on its next number, so the same render makes the same randomness.
+    (Nothing moves the generation in the plug-ins: there they simply run on.) */
 struct Rng
 {
-    uint32_t s = 0x9E3779B9u;
-    void seed (uint32_t v) { s = v ? v : 0x1234567u; }
-    uint32_t next() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
+    uint32_t s = 0x9E3779B9u, seeded = 0x9E3779B9u; uint32_t gen = 0;
+    static std::atomic<uint32_t>& generation() { static std::atomic<uint32_t> g { 0 }; return g; }
+    static void restartAll() { generation().fetch_add (1, std::memory_order_relaxed); }
+    void seed (uint32_t v) { s = seeded = v ? v : 0x1234567u; gen = generation().load (std::memory_order_relaxed); }
+    uint32_t next()
+    {
+        if (const auto g = generation().load (std::memory_order_relaxed); g != gen) { gen = g; s = seeded; }
+        s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s;
+    }
     float uni() { return (float) (next() >> 8) * (1.0f / 16777216.0f); }
     float bi() { return uni() * 2.0f - 1.0f; }
 };
