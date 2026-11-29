@@ -308,3 +308,9 @@ Partials' own earlier requests are in [partials/REQUESTS.md](partials/REQUESTS.m
 > i dont want two seperate daws, sndstudio and sndstudio deep need to be merged into one daw. fix and delete deep from here and github
 
 (1.4.8: one sndstudio for both suites: every faltung device ("fal:…") and every faltung deep device ("deep:…": the deep names, kit, presets and dark look, chosen per device at run time) in the same device list, ms0 for either; the deep house starter, dub house and long form (deep) templates join the list; projects of the former deep studio open on their deep devices. *faltung deep sndstudio* is gone: its target, its test, its CI job, its place in the faltung deep download and the faltung-deep cask.)
+
+## 2026-11-29 — umleitung leaves the suite
+
+> update manual, take this out of the faltung suite and give its own repo and readme and push
+
+umleitung now lives in its own repository, github.com/femifleming/umleitung (its history kept), from 1.1.0.
