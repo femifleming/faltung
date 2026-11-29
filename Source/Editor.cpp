@@ -160,7 +160,7 @@ public:
             foot = "latency " + juce::String (Swing::kMaxMs, 0) + ui::U (" ms (reported to the host) · drag bars: per-step offset · alt-click: reset");
         else
             foot = pi.blurb;
-        g.drawText ((kDeep ? "faltung deep " : "faltung ") + juce::String (pi.code) + " " + pi.name + ui::U ("  ·  ") + foot,
+        g.drawText ((p.deep ? "faltung deep " : "faltung ") + juce::String (pi.code) + " " + pi.name + ui::U ("  ·  ") + foot,
                     Rectangle<float> (36.0f, (float) getHeight() - 24.0f, (float) getWidth() - 72.0f, 14.0f), juce::Justification::centredLeft, true);
     }
 
@@ -219,7 +219,7 @@ public:
         hit.clear();
         for (int v = 0; v < 8; ++v)
         {
-            const Colour base (kitVoice (v).colour);
+            const Colour base (kitVoice (v, p.deep).colour);
             juce::Path all;
             for (int k = 0; k < 3; ++k)
             {
@@ -240,9 +240,9 @@ public:
             juce::Graphics::ScopedSaveState ss (g);
             const auto pt = juce::Point<float> (lab[v][0], lab[v][1]).transformedBy (tf);
             g.addTransform (juce::AffineTransform::rotation (juce::degreesToRadians (lab[v][2]), pt.x, pt.y));
-            g.setColour (ui::kDark ? ui::inkFor (base) : v == 3 ? Colour (0xfff4f6ff) : Colour (0xff1e2a20));
+            g.setColour (p.deep ? ui::inkFor (base) : v == 3 ? Colour (0xfff4f6ff) : Colour (0xff1e2a20));
             g.setFont (ui::sans (15.0f * s));
-            g.drawText (kitVoice (v).id, Rectangle<float> (pt.x, pt.y - 15 * s, 60 * s, 18 * s), juce::Justification::centredLeft);
+            g.drawText (kitVoice (v, p.deep).id, Rectangle<float> (pt.x, pt.y - 15 * s, 60 * s, 18 * s), juce::Justification::centredLeft);
         }
     }
     void mouseDown (const juce::MouseEvent& e) override
@@ -296,7 +296,7 @@ public:
     /** kt2: the clock curve, which spaces the cells like the steps' time */
     SeqCurve curve() const { return nRows > 1 ? SeqCurve {} : SeqCurve { (int) p.param ("curve"), p.param ("curveamt") }; }
     int stepPitch (int s) const { return nRows > 1 ? 0 : juce::roundToInt (p.param ("pitch" + juce::String (s + 1))); }
-    Colour rowColour (int row) const { return nRows > 1 ? Colour (kitVoice (row).colour) : ui::accent (Colour (0xff2f7fd1)); }
+    Colour rowColour (int row) const { return nRows > 1 ? Colour (kitVoice (row, p.deep).colour) : ui::accent (Colour (0xff2f7fd1), p.deep); }
 
     float labelW() const { return nRows > 1 ? 40.0f : 0.0f; }
     float rightW() const { return 52.0f; }
@@ -346,7 +346,7 @@ public:
             {
                 g.setColour (theme.ink);
                 g.setFont (ui::mono (10.0f, r == selected));
-                g.drawText (kitVoice (r).id, Rectangle<float> (0, cell (r, 0).getY() - 2, labelW(), rowH()), juce::Justification::centredLeft);
+                g.drawText (kitVoice (r, p.deep).id, Rectangle<float> (0, cell (r, 0).getY() - 2, labelW(), rowH()), juce::Justification::centredLeft);
             }
             const int playing = ppq >= 0 ? stepAtPpq (ppq, len, curve()) : -1;
             // the end of the loop: a thin mark after the last step
@@ -600,8 +600,8 @@ public:
         voice = v;
         panel.clear();
         const auto pre = kitPrefix (v);
-        const auto& vi = vtypeInfo (kitVoice (v).type);
-        ui::Theme t = theme; t.fill = Colour (kitVoice (v).colour);
+        const auto& vi = vtypeInfo (kitVoice (v, p.deep).type);
+        ui::Theme t = theme; t.fill = Colour (kitVoice (v, p.deep).colour);
         if (t.fill.getPerceivedBrightness() > 0.8f) t.fill = t.fill.darker (0.2f);
         panel.add (new ui::ChoiceBox (P (p, pre + "model"), t, "model"));
         for (int s = 0; s < kSlots; ++s) panel.add (new ui::ParamSlider (P (p, pre + vi.slot[(size_t) s]), t, vi.slot[(size_t) s]));
@@ -655,15 +655,15 @@ public:
         const Rectangle<float> box ((float) getWidth() - 186.0f, 30.0f, 150.0f, 100.0f);
         g.setColour (Colour (pi.accent));
         g.fillRect (box);
-        g.setColour (ui::kDark ? ui::inkFor (Colour (pi.accent)) : theme.ink);
+        g.setColour (p.deep ? ui::inkFor (Colour (pi.accent)) : theme.ink);
         g.setFont (ui::sans (17.0f, true)); g.drawText ("kt1", box.reduced (16, 12).removeFromTop (22), juce::Justification::topLeft);
         g.setFont (ui::sans (15.0f)); g.drawText ("kit", box.reduced (16, 12).withTrimmedTop (22).removeFromTop (20), juce::Justification::topLeft);
-        g.setFont (ui::mono (10.0f)); g.drawText (kDeep ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
+        g.setFont (ui::mono (10.0f)); g.drawText (p.deep ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
         // panel title
-        const auto& kv = kitVoice (voice);
+        const auto& kv = kitVoice (voice, p.deep);
         g.setColour (theme.ink);
         g.setFont (ui::mono (11.0f, true));
-        g.drawText (juce::String (kv.id) + ui::U (" · ") + kitVoiceName (voice), Rectangle<float> (604.0f, 128.0f, 200.0f, 16.0f), juce::Justification::centredLeft);
+        g.drawText (juce::String (kv.id) + ui::U (" · ") + kitVoiceName (voice, p.deep), Rectangle<float> (604.0f, 128.0f, 200.0f, 16.0f), juce::Justification::centredLeft);
         g.setFont (ui::mono (11.0f));
         g.drawText ("midi " + juce::MidiMessage::getMidiNoteName (kv.defaultNote, true, true, 3) + ui::U (" · out ") + juce::String (voice + 2),
                     Rectangle<float> (604.0f, 128.0f, (float) getWidth() - 640.0f, 16.0f), juce::Justification::centredRight);
@@ -671,7 +671,7 @@ public:
         g.setFont (ui::mono (10.0f));
         g.setColour (theme.ink.withAlpha (0.75f));
         // (two lines in the left column: one long line ran under the voice panel's last row)
-        g.drawText (ui::U ("click a strip or row name to select + play · midi c1–g1 plays ") + kitVoice (0).id + ui::U ("–") + kitVoice (7).id,
+        g.drawText (ui::U ("click a strip or row name to select + play · midi c1–g1 plays ") + kitVoice (0, p.deep).id + ui::U ("–") + kitVoice (7, p.deep).id,
                     Rectangle<float> (36.0f, 388.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
         g.drawText (ui::U ("multi-out: enable outputs 2–9 in your host (au / vst2: also switch on separate outs)"),
                     Rectangle<float> (36.0f, 402.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
@@ -712,7 +712,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         const auto b = getLocalBounds().toFloat();
-        const Colour ink = ui::paperInk();
+        const Colour ink = ui::paperInk (p.deep);
         g.fillAll (Colour (p.pinfo.ground));
         auto s = p.getSample();
         if (! s) return;
@@ -730,7 +730,7 @@ public:
                 const float y = mid + (k - 1.5f) * 9.0f - peaks[(size_t) i] * h * 0.45f * (k % 2 ? -1.0f : 1.0f) * (1.0f - 0.18f * k);
                 if (i == 0) line.startNewSubPath (x, y); else line.lineTo (x, y);
             }
-            g.setColour (ui::accent (Colour (cols[k])).withAlpha (k == 0 ? 0.95f : 0.7f));
+            g.setColour (ui::accent (Colour (cols[k]), p.deep).withAlpha (k == 0 ? 0.95f : 0.7f));
             g.strokePath (line, juce::PathStrokeType (k == 0 ? 2.5f : 1.3f));
         }
         // slices: black dots on the base line, ticks down, numbers
@@ -762,7 +762,7 @@ public:
         g.setFont (ui::mono (10.0f));
         g.drawText (s->name + ui::U ("  ·  ") + juce::String (s->buf.getNumSamples() / s->rate, 2) + ui::U (" s  ·  ") + juce::String ((int) s->onsets.size()) + ui::U (" onsets  ·  drop a file here"),
                     Rectangle<float> (44.0f, 42.0f, 600.0f, 14.0f), juce::Justification::centredLeft);
-        if (dropping) { g.setColour (ui::accent (Colour (0xff2f7fd1))); g.drawRect (b.reduced (6.0f), 2.0f); }
+        if (dropping) { g.setColour (ui::accent (Colour (0xff2f7fd1), p.deep)); g.drawRect (b.reduced (6.0f), 2.0f); }
     }
     void mouseDown (const juce::MouseEvent& e) override
     {
@@ -808,7 +808,7 @@ public:
     explicit LoopView (Processor& proc) : p (proc), pi (proc.pinfo), theme (themeFor (pi)), wave (proc),
         steps (proc, theme, 1), presetBar (proc, theme), patterns (proc, theme), load (ui::U ("load sample…"), theme)
     {
-        theme.fill = ui::accent (Colour (0xff2f7fd1));
+        theme.fill = ui::accent (Colour (0xff2f7fd1), p.deep);
         addAndMakeVisible (wave); addAndMakeVisible (steps); addAndMakeVisible (presetBar); addAndMakeVisible (patterns); addAndMakeVisible (load);
         load.onClick = [this]
         {

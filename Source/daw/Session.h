@@ -404,6 +404,8 @@ public:
     int trackLatency (const Track& t) const { return t.latency; }
     int trackAlignDelay (const Track& t) const { return t.alignDelay + t.inDelay; }
     void assignOutputs();                        // multi-out: master on 1 … w, then every track and return on its own channels
+    /** "fal:…" (faltung) or "deep:…" (faltung deep): the suite's own devices */
+    static bool isInternalType (const juce::String& typeId);
     static juce::StringArray internalInstrumentTypes();
     static juce::StringArray internalEffectTypes();
     static juce::String typeDisplayName (const juce::String& typeId);
@@ -610,6 +612,7 @@ public:
     void tempoSettled() { TempoKey k; k.keep = tempoTable; k.table = tempoTable.get(); k.bpm = tempo(); lastTempo = k; }
     static juce::StringArray templateNames();
     void loadTrackXml (Track&, const juce::XmlElement&, juce::StringArray& problems);
+    bool loadingDeepSuite = false;   // loading a project saved by the former faltung deep studio (its "fal:" ids were the deep devices)
 
 private:
     bool loadImpl (const juce::XmlElement&, juce::String* error);

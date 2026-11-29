@@ -125,14 +125,14 @@ Session::~Session()
 
 juce::File Session::dataDir()
 {
-    auto d = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile (kDeep ? "faltung deep sndstudio" : "faltung sndstudio");
+    auto d = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("faltung sndstudio");
     d.createDirectory();
     return d;
 }
 juce::File Session::projectDir() const
 {
     if (projectFile != juce::File()) return projectFile.getParentDirectory();
-    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (kDeep ? "faltung deep sndstudio" : "faltung sndstudio");
+    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("faltung sndstudio");
     d.createDirectory();
     return d;
 }
@@ -350,49 +350,74 @@ int Session::indexOf (const Track* t) const
     return -1;
 }
 
+// The suite in both flavours: "fal:…" the faltung devices, "deep:…" the faltung deep ones (the same engines with the
+// deep house names, kit, presets and dark look; ms0 is faltung's only, and masters either).
+static bool internalPrefix (const juce::String& typeId, bool& deep, juce::String& code)
+{
+    if (typeId.startsWith ("fal:")) { deep = false; code = typeId.substring (4); return true; }
+    if (typeId.startsWith ("deep:")) { deep = true; code = typeId.substring (5); return true; }
+    return false;
+}
+static int internalIndex (const juce::String& typeId, bool& deep)
+{
+    juce::String code;
+    if (! internalPrefix (typeId, deep, code)) return -1;
+    for (int i = 0; i < kNumProducts; ++i)
+        if (code == info (i, deep).code && ! (deep && (Pid) i == Pid::ms0)) return i;
+    return -1;
+}
+bool Session::isInternalType (const juce::String& typeId) { return typeId.startsWith ("fal:") || typeId.startsWith ("deep:"); }
 juce::StringArray Session::internalInstrumentTypes()
 {
     juce::StringArray a;
-    for (int i = 0; i < kNumProducts; ++i)
+    for (const bool deep : { false, true })
     {
-        const auto& pi = info (i);
-        if (pi.kind == fal::Kind::Module || pi.kind == fal::Kind::Synth) a.add ("fal:" + juce::String (pi.code));
+        const juce::String pre (deep ? "deep:" : "fal:");
+        for (int i = 0; i < kNumProducts; ++i)
+        {
+            const auto& pi = info (i, deep);
+            if (pi.kind == fal::Kind::Module || pi.kind == fal::Kind::Synth) a.add (pre + juce::String (pi.code));
+        }
+        // the two machines as well: the whole kit, or the loop slicer, on one track (their own sequencers follow the studio's clock,
+        // and the track's steps play their voices and slices by note)
+        for (int i = 0; i < kNumProducts; ++i) if (info (i, deep).kind == fal::Kind::Machine) a.add (pre + juce::String (info (i, deep).code));
     }
-    // the two machines as well: the whole kit, or the loop slicer, on one track (their own sequencers follow the studio's clock,
-    // and the track's steps play their voices and slices by note)
-    for (int i = 0; i < kNumProducts; ++i) if (info (i).kind == fal::Kind::Machine) a.add ("fal:" + juce::String (info (i).code));
     return a;
 }
 juce::StringArray Session::internalEffectTypes()
 {
     juce::StringArray a;
-    for (int i = 0; i < kNumProducts; ++i)
-    {
-        const auto& pi = info (i);
-        if (pi.kind == fal::Kind::Effect && ! (kDeep && pi.id == Pid::ms0)) a.add ("fal:" + juce::String (pi.code));
-    }
+    for (const bool deep : { false, true })
+        for (int i = 0; i < kNumProducts; ++i)
+        {
+            const auto& pi = info (i, deep);
+            if (pi.kind == fal::Kind::Effect && ! (deep && pi.id == Pid::ms0)) a.add ((deep ? "deep:" : "fal:") + juce::String (pi.code));
+        }
     return a;
 }
 juce::String Session::typeDisplayName (const juce::String& typeId)
 {
-    if (typeId.startsWith ("fal:"))
-    {
-        const auto code = typeId.substring (4);
-        for (int i = 0; i < kNumProducts; ++i) if (code == info (i).code) return code + " " + info (i).name;
-    }
+    bool deep = false;
+    const int i = internalIndex (typeId, deep);
+    if (i >= 0) return juce::String (info (i, deep).code) + " " + info (i, deep).name;
     if (typeId.startsWith ("st:")) return studioDeviceName (typeId);
     return typeId.fromFirstOccurrenceOf (":", false, false);
 }
 std::vector<Session::TypeEntry> Session::deviceTypes() const
 {
     std::vector<TypeEntry> v;
-    for (auto& t : internalInstrumentTypes()) v.push_back ({ t, typeDisplayName (t), kDeep ? "faltung deep" : "faltung", true });
-    for (auto& t : internalEffectTypes()) v.push_back ({ t, typeDisplayName (t), kDeep ? "faltung deep" : "faltung", false });
+    // faltung's devices, then faltung deep's (the browser heads each group once)
+    for (const char* pre : { "fal:", "deep:" })
+    {
+        const juce::String cat (juce::String (pre) == "deep:" ? "faltung deep" : "faltung");
+        for (auto& t : internalInstrumentTypes()) if (t.startsWith (pre)) v.push_back ({ t, typeDisplayName (t), cat, true });
+        for (auto& t : internalEffectTypes()) if (t.startsWith (pre)) v.push_back ({ t, typeDisplayName (t), cat, false });
+    }
     // the suite's own plug-ins that live next to it (hosted, but offered without a scan)
     for (auto& f : suitePlugins())
     {
         const auto n = f.getFileNameWithoutExtension();
-        v.push_back ({ "suite:" + f.getFullPathName(), n, kDeep ? "faltung deep" : "faltung", n == "Partials" || n == "ObliqSound" || n == "ObliqSonic" || n == "openfield" || n == "openprocess" });
+        v.push_back ({ "suite:" + f.getFullPathName(), n, "faltung plug-ins", n == "Partials" || n == "ObliqSound" || n == "ObliqSonic" || n == "openfield" || n == "openprocess" });
     }
     for (auto& t : studioDeviceTypes()) v.push_back ({ t, studioDeviceName (t), "studio", studioDeviceIsInstrument (t) });
     for (auto& d : known.getTypes()) v.push_back ({ d.pluginFormatName.toLowerCase() + ":" + d.createIdentifierString(), d.name + " (" + d.manufacturerName + ", " + d.pluginFormatName + ")", d.pluginFormatName, d.isInstrument });
@@ -401,11 +426,11 @@ std::vector<Session::TypeEntry> Session::deviceTypes() const
 
 std::unique_ptr<Device> Session::createDevice (const juce::String& typeId, juce::String* error)
 {
-    if (typeId.startsWith ("fal:"))
+    if (isInternalType (typeId))
     {
-        const auto code = typeId.substring (4);
-        for (int i = 0; i < kNumProducts; ++i)
-            if (code == info (i).code) return Device::makeInternal (nextUid++, (Pid) i);
+        bool deep = false;
+        const int i = internalIndex (typeId, deep);
+        if (i >= 0) return Device::makeInternal (nextUid++, (Pid) i, deep);
         if (error) *error = "unknown device " + typeId;
         return nullptr;
     }

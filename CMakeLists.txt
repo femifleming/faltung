@@ -7,7 +7,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS")
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
-project(Faltung VERSION 1.4.7 LANGUAGES C CXX)
+project(Faltung VERSION 1.4.8 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -134,27 +134,20 @@ faltung_plugin(wb1 16 Fwb1 module  "dubstep + neuro bass synth")
 faltung_plugin(ms0 17 Fms0 effect  "mastering bus")
 
 # sndstudio: the daw (Source/daw). A standalone application only (no plug-in formats): its own audio callback reaches
-# up to 128 outputs of the chosen interface, it hosts VST3 / AU plug-ins.
+# up to 128 outputs of the chosen interface, it hosts VST3 / AU plug-ins. One studio for both suites: it carries the
+# faltung and the faltung deep devices ("fal:…" / "deep:…", the deep flavour chosen per device at run time).
 set(FAL_DAW_SOURCES Source/daw/Device.cpp Source/daw/Session.cpp Source/daw/Engine.cpp Source/daw/Project.cpp Source/daw/Arrange.cpp
     Source/daw/StudioProcessor.cpp Source/daw/StudioEditor.cpp Source/daw/devices/StudioDevices.cpp)
 set(FAL_HOST_DEFS JUCE_PLUGINHOST_VST3=1)
 if(APPLE)
     list(APPEND FAL_HOST_DEFS JUCE_PLUGINHOST_AU=1)
 endif()
-function(faltung_studio DEEP)
-    if(DEEP)
-        set(T faltung_deep_sndstudio)
-        set(PNAME "faltung deep sndstudio")
-        set(BID "com.faltung.deep.sndstudio")
-        set(CODE Dsnd)
-        set(DESC "deep house studio (standalone daw): tracks, scenes, song, sends, 128 outputs")
-    else()
-        set(T faltung_sndstudio)
-        set(PNAME "faltung sndstudio")
-        set(BID "com.faltung.sndstudio")
-        set(CODE Fsnd)
-        set(DESC "microhouse studio (standalone daw): tracks, scenes, song, sends, 128 outputs")
-    endif()
+function(faltung_studio)
+    set(T faltung_sndstudio)
+    set(PNAME "faltung sndstudio")
+    set(BID "com.faltung.sndstudio")
+    set(CODE Fsnd)
+    set(DESC "microhouse and deep house studio (standalone daw): tracks, scenes, song, sends, 128 outputs")
     juce_add_plugin(${T}
         VERSION ${PROJECT_VERSION}
         COMPANY_NAME "faltung"
@@ -173,7 +166,7 @@ function(faltung_studio DEEP)
         MICROPHONE_PERMISSION_TEXT "sndstudio records from your audio inputs."
         COPY_PLUGIN_AFTER_BUILD FALSE)
     target_sources(${T} PRIVATE ${FAL_SOURCES} ${FAL_DAW_SOURCES} Source/daw/StudioApp.cpp Source/daw/StudioEntry.cpp)
-    target_compile_definitions(${T} PUBLIC ${FAL_DEFS} ${FAL_HOST_DEFS} FALTUNG_PRODUCT=18 FALTUNG_DEEP=${DEEP}
+    target_compile_definitions(${T} PUBLIC ${FAL_DEFS} ${FAL_HOST_DEFS} FALTUNG_PRODUCT=18 FALTUNG_DEEP=0
         JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
     target_include_directories(${T} PRIVATE Source)
     target_link_libraries(${T}
@@ -185,15 +178,11 @@ function(faltung_studio DEEP)
     if(FALTUNG_LTO)
         target_link_libraries(${T} PUBLIC juce::juce_recommended_lto_flags)
     endif()
-    if(DEEP)
-        set(FAL_DEEP_TARGETS ${FAL_DEEP_TARGETS} ${T}_All PARENT_SCOPE)
-    else()
-        set(FAL_ALL_TARGETS ${FAL_ALL_TARGETS} ${T}_All PARENT_SCOPE)
-    endif()
+    set(FAL_ALL_TARGETS ${FAL_ALL_TARGETS} ${T}_All PARENT_SCOPE)
 endfunction()
 # (sndstudio is a mac application: it is built and tested on macOS only)
 if(APPLE)
-    faltung_studio(0)
+    faltung_studio()
 endif()
 add_custom_target(faltung_all DEPENDS ${FAL_ALL_TARGETS})
 
@@ -217,9 +206,6 @@ if(FALTUNG_BUILD_DEEP)
     faltung_plugin(fl7 14 Dfl7 effect  "filter" DEEP)
     faltung_plugin(gl8 15 Dgl8 effect  "glue" DEEP)
     faltung_plugin(sb1 16 Dsb1 module  "chord stabs and bass" DEEP)
-    if(APPLE)
-        faltung_studio(1)
-    endif()
     add_custom_target(faltung_deep_all DEPENDS ${FAL_DEEP_TARGETS})
 endif()
 
@@ -252,7 +238,7 @@ if(FALTUNG_BUILD_TESTS)
     target_include_directories(faltungTest PRIVATE Source)
     target_compile_definitions(faltungTest PRIVATE ${FAL_DEFS} JucePlugin_Name="faltung" JucePlugin_Build_Standalone=1
         JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0
-        JucePlugin_ManufacturerCode=0x46726b70 JucePlugin_PluginCode=0x466b7431 JucePlugin_VersionString="1.4.7"
+        JucePlugin_ManufacturerCode=0x46726b70 JucePlugin_PluginCode=0x466b7431 JucePlugin_VersionString="1.4.8"
         JucePlugin_Manufacturer="faltung" JucePlugin_Desc="faltung" JucePlugin_VersionCode=0x10200 FALTUNG_TEST=1)
     target_link_libraries(faltungTest PRIVATE FaltungData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
 
@@ -274,13 +260,13 @@ if(FALTUNG_BUILD_TESTS)
     endif()
 
     # the studio's own tests: renders projects offline (timing, locks, sends, outputs, automation, save / load, hosting)
-    function(faltung_studio_test T DEEP)
+    function(faltung_studio_test T)
         juce_add_console_app(${T} PRODUCT_NAME "${T}")
         target_sources(${T} PRIVATE tests/StudioTest.cpp ${FAL_SOURCES} ${FAL_DAW_SOURCES})
         target_include_directories(${T} PRIVATE Source)
         get_target_property(FT_DEFS faltungTest COMPILE_DEFINITIONS)
         list(FILTER FT_DEFS EXCLUDE REGEX "^FALTUNG_DEEP=")
-        target_compile_definitions(${T} PRIVATE ${FT_DEFS} ${FAL_HOST_DEFS} FALTUNG_DEEP=${DEEP})
+        target_compile_definitions(${T} PRIVATE ${FT_DEFS} ${FAL_HOST_DEFS} FALTUNG_DEEP=0)
         if(APPLE)
             target_link_libraries(${T} PRIVATE "-framework CoreAudioKit")
         endif()
@@ -290,17 +276,14 @@ if(FALTUNG_BUILD_TESTS)
         target_link_libraries(${T} PRIVATE FaltungData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
     endfunction()
     if(APPLE)
-        faltung_studio_test(sndstudioTest 0)
-        if(FALTUNG_BUILD_DEEP)
-            faltung_studio_test(sndstudioDeepTest 1)
-        endif()
+        faltung_studio_test(sndstudioTest)   # (both flavours: the faltung and the faltung deep devices)
     endif()
 endif()
 
 # Windows gives a program's main thread 1 MB of stack (macOS / Linux: 8 MB). The tests keep whole processors as
 # locals of main(), which grew past it in 1.1.0: every test program gets the same 8 MB everywhere.
 if(MSVC)
-    foreach(T faltungTest faltungDeepTest faltungHostCheck sndstudioTest sndstudioDeepTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest
+    foreach(T faltungTest faltungDeepTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest
               ObliqSoundTest ObliqSonicTest obliq_smoke
               ballonwinkelTest ballonwinkelDspTest ballonpaleisTest ballonpaleisDspTest ballonpaleisSphereTest)
         if(TARGET ${T})
@@ -308,7 +291,7 @@ if(MSVC)
         endif()
     endforeach()
 elseif(MINGW)
-    foreach(T faltungTest faltungDeepTest faltungHostCheck sndstudioTest sndstudioDeepTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest
+    foreach(T faltungTest faltungDeepTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest
               ObliqSoundTest ObliqSonicTest obliq_smoke
               ballonwinkelTest ballonwinkelDspTest ballonpaleisTest ballonpaleisDspTest ballonpaleisSphereTest)
         if(TARGET ${T})

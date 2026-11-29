@@ -35,8 +35,8 @@ jobs:
             tests: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ballonwinkelTest ballonpaleisTest
             name: faltung
           - suite: deep
-            targets: faltung_deep_all faltungDeepTest sndstudioDeepTest
-            tests: faltungDeepTest sndstudioDeepTest
+            targets: faltung_deep_all faltungDeepTest
+            tests: faltungDeepTest
             name: faltung-deep
     name: ${{ matrix.suite }} · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}

@@ -12,7 +12,7 @@ using APB = juce::AudioParameterBool;
 using APFA = juce::AudioParameterFloatAttributes;
 using NR = juce::NormalisableRange<float>;
 
-const ProductInfo& info (Pid p)
+const ProductInfo& info (Pid p, bool deep)
 {
     static const ProductInfo t[kNumProducts] = {
         { Pid::kt1, "kt1", "kit",    "eight-voice drum synth + microtime sequencer", Kind::Machine, Style::Snd,   0xffc9b53b, 0xffd8c64e, VType::Kick,  1000, 640 },
@@ -34,7 +34,7 @@ const ProductInfo& info (Pid p)
         { Pid::wb1, "wb1", "wub",    "dubstep + neuro bass synth",                   Kind::Synth,   Style::Fell,  0xff2f4a52, 0xff7fd3c8, VType::Kick, 1100, 760 },
         { Pid::ms0, "ms0", "master", "mastering bus: linear-phase eq, mid / side, imaging, limiter", Kind::Effect, Style::Stdio, 0xff1a242c, 0xff5aaad8, VType::Kick, 1320, 880 },
     };
-   #if FALTUNG_DEEP
+    if (! deep) return t[(int) p];
     // faltung deep: the deep house suite, drawn as faltung's dark mode. Every product keeps the look (style),
     // the window and the layout of its faltung twin; its colour field and its second colour are the dark
     // counterparts of the twin's (ui::darkField / ui::darkAccent). Only the names and the one-liners differ.
@@ -71,14 +71,12 @@ const ProductInfo& info (Pid p)
         return a;
     }();
     return d[(size_t) p];
-   #else
-    return t[(int) p];
-   #endif
 }
 
-const KitVoiceInfo& kitVoice (int v)
+const KitVoiceInfo& kitVoice (int v, bool deep)
 {
-   #if FALTUNG_DEEP
+    if (deep)
+    {
     // (the same eight strip colours as faltung's kit, as they sit on the dark field)
     static const auto d = []
     {
@@ -89,7 +87,7 @@ const KitVoiceInfo& kitVoice (int v)
         return a;
     }();
     return d[(size_t) std::clamp (v, 0, kKitVoices - 1)];
-   #else
+    }
     static const KitVoiceInfo k[kKitVoices] = {
         { "bd1", VType::Kick,  0xff5e8f6a, 36 },
         { "sd2", VType::Snare, 0xff8dbb7a, 37 },
@@ -101,31 +99,23 @@ const KitVoiceInfo& kitVoice (int v)
         { "cl8", VType::Click, 0xffcfe6f0, 43 },
     };
     return k[std::clamp (v, 0, kKitVoices - 1)];
-   #endif
 }
 
 /** what a kit voice is called (the deep kit has three voices on the hat engine: closed, open, shaker) */
-const char* kitVoiceName (int v)
+const char* kitVoiceName (int v, bool deep)
 {
-   #if FALTUNG_DEEP
     static const char* n[kKitVoices] = { "kick", "rim", "clap", "closed hat", "open hat", "shaker", "conga", "tom" };
-    return n[std::clamp (v, 0, kKitVoices - 1)];
-   #else
-    return vtypeInfo (kitVoice (v).type).name;
-   #endif
+    if (deep) return n[std::clamp (v, 0, kKitVoices - 1)];
+    return vtypeInfo (kitVoice (v, false).type).name;
 }
 
 juce::String kitPrefix (int v) { return "v" + juce::String (v + 1) + "_"; }
 
 const StudioInfo& studioInfo()
 {
-   #if FALTUNG_DEEP
-    static const StudioInfo d { "sndstudio", "", "the deep house studio: tracks, scenes, song, sends, 128 outputs", 0xff151c2a, 0xff5b7aa3, 1440, 900 };
-    return d;
-   #else
-    static const StudioInfo s { "sndstudio", "", "the microhouse studio: tracks, scenes, song, sends, 128 outputs", 0xff2b3a40, 0xff8ec3e6, 1440, 900 };
+    // (one studio for both suites: faltung and faltung deep devices side by side)
+    static const StudioInfo s { "sndstudio", "", "the microhouse and deep house studio: tracks, scenes, song, sends, 128 outputs", 0xff2b3a40, 0xff8ec3e6, 1440, 900 };
     return s;
-   #endif
 }
 
 static juce::String num (float v, int dp) { return dp <= 0 ? juce::String (juce::roundToInt (v)) : juce::String (v, dp); }
@@ -165,10 +155,10 @@ juce::String slotText (VType t, int slot, float v)
     return juce::String (v, 2);
 }
 
-VoiceParams kitDefaultVoice (int v)
+VoiceParams kitDefaultVoice (int v, bool deep)
 {
-   #if FALTUNG_DEEP
-    VoiceParams p = defaultVoice (kitVoice (v).type);
+    if (! deep) return defaultVoice (kitVoice (v, false).type);
+    VoiceParams p = defaultVoice (kitVoice (v, true).type);
     auto set = [&] (int model, std::array<float, 8> sl, float level, float pan) { p.model = model; p.s = sl; p.level = level; p.pan = pan; p.vel = 0.5f; };
     switch (v)
     {
@@ -182,9 +172,6 @@ VoiceParams kitDefaultVoice (int v)
         default: set (0, { 0.25f, 0.50f, 0.30f, 0.70f, 0.10f, 0.25f, 0.45f, 0.05f }, 0.74f, 0.20f); break;  // tom
     }
     return p;
-   #else
-    return defaultVoice (kitVoice (v).type);
-   #endif
 }
 
 const VoiceParams& defaultVoice (VType t)
@@ -528,11 +515,11 @@ void trackCtl (L& l, const juce::String& pre, const juce::String& namePre, int l
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p)
+juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p, bool deep)
 {
     juce::AudioProcessorValueTreeState::ParameterLayout lay;
     L l { lay };
-    const auto& pi = info (p);
+    const auto& pi = info (p, deep);
     switch (pi.kind)
     {
         case Kind::Module:
@@ -552,10 +539,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p)
                 seqGlobals (l, true);
                 for (int v = 0; v < kKitVoices; ++v)
                 {
-                    const auto& kv = kitVoice (v);
+                    const auto& kv = kitVoice (v, deep);
                     const auto pre = kitPrefix (v);
                     const juce::String np = juce::String (kv.id) + " ";
-                    voiceParams (l, kv.type, pre, np, kitDefaultVoice (v));
+                    voiceParams (l, kv.type, pre, np, kitDefaultVoice (v, deep));
                     trackCtl (l, pre, np);
                 }
                 // AU / VST2 hosts keep every output bus switched on, so voices only leave the main pair when asked to
@@ -717,7 +704,6 @@ V voiceV (VType t, const juce::String& pre, int model, std::array<float, 8> s, f
 V cat (std::initializer_list<V> parts) { V r; for (auto& p : parts) r.insert (r.end(), p.begin(), p.end()); return r; }
 }
 
-#if FALTUNG_DEEP
 static const std::vector<Preset>& deepPresets (Pid p)
 {
     static std::vector<Preset> T[kNumProducts];
@@ -760,8 +746,8 @@ static const std::vector<Preset>& deepPresets (Pid p)
             Preset pr; pr.name = name; pr.pattern = pattern;
             for (int v = 0; v < kKitVoices; ++v)
             {
-                const auto d = kitDefaultVoice (v);
-                auto vv = voiceV (kitVoice (v).type, kitPrefix (v), d.model, d.s, d.level, d.pan);
+                const auto d = kitDefaultVoice (v, true);
+                auto vv = voiceV (kitVoice (v, true).type, kitPrefix (v), d.model, d.s, d.level, d.pan);
                 pr.values.insert (pr.values.end(), vv.begin(), vv.end());
             }
             pr.values.push_back ({ "swing", swing });
@@ -818,14 +804,11 @@ static const std::vector<Preset>& deepPresets (Pid p)
     }
     return T[(int) p];
 }
-#endif
 
-const std::vector<Preset>& presets (Pid p)
+const std::vector<Preset>& presets (Pid p, bool deep)
 {
     static std::vector<Preset> table[kNumProducts];
-   #if FALTUNG_DEEP
-    return deepPresets (p);
-   #endif
+    if (deep) return deepPresets (p);
     static bool built = false;
     if (! built)
     {
@@ -877,7 +860,7 @@ const std::vector<Preset>& presets (Pid p)
             Preset pr; pr.name = name; pr.pattern = pattern;
             for (int v = 0; v < kKitVoices; ++v)
             {
-                auto vv = voiceV (kitVoice (v).type, kitPrefix (v), models[(size_t) v], slots[(size_t) v]);
+                auto vv = voiceV (kitVoice (v, false).type, kitPrefix (v), models[(size_t) v], slots[(size_t) v]);
                 pr.values.insert (pr.values.end(), vv.begin(), vv.end());
             }
             pr.values.push_back ({ "swing", swing });

@@ -23,7 +23,8 @@ def chapter(sh=shot):
 <p class="lead">A whole studio made from the suite — tracks, a deep step sequencer, scenes and a song, a timeline with audio clips
 and automation, modulators on any control, sends and returns, a mixer with up to 128 output channels so every track can be
 sent to another program on its own channel, hosting of your plug-ins, recording of audio and of notes into the steps, undo, autosave,
-export of mixes, stems and multichannel files. A standalone application (no plug-in versions).</p>
+export of mixes, stems and multichannel files. One studio for both suites: the faltung and the faltung deep devices side by side.
+A standalone application (no plug-in versions).</p>
 {sh('sndstudio-0')}
 <p>Its own manual, <b>sndstudio Manual.pdf</b>, is in the download next to this one. In short: <b>session</b> is the scene grid
 (click a cell to launch a pattern, keys 1–8 launch scenes), <b>arrange</b> the timeline (pattern clips, audio clips dropped from the
@@ -59,8 +60,10 @@ scenes and a song, a timeline, automation on everything, modulators on everythin
 can leave through 128 outputs, hosted VST3 / AU plug-ins, audio tracks, recording of audio and of notes, resampling and stems.
 It is not a copy of other daws: there is no piano roll, notes go into steps — played in, typed, drawn as a contour on the pitch lane,
 grown and shrunk as additive figures, sieved and scattered — and everything else serves producing a finished track.</p>
-<p>It comes twice: <b>faltung sndstudio</b> (the microhouse devices and templates) and <b>faltung deep sndstudio</b> (the deep house
-twin, in faltung's dark mode). Both are standalone applications only: there are no VST3 / AU / VST2 versions. Projects from earlier versions open as they were.</p>
+<p>One studio for both suites: every faltung device (<i>fal:</i>) and every faltung deep device (<i>deep:</i>, the deep house sounds, kit, presets and
+dark look, with sb1 stabs) sits in the same device list, so a microhouse kit and a deep house kit, wb1 and sb1, play in one project. ms0 masters either.
+It is a standalone application only: there are no VST3 / AU / VST2 versions. Projects from earlier versions open as they were, those of the former
+<i>faltung deep sndstudio</i> on their deep devices.</p>
 <p>Two ways of working, switched in the header or the mixer: <b>produce</b> — everything is mixed inside, to a stereo master with the
 ms0 chain on it, and exported as a mastered wav and as stems; <b>multi-out</b> — every track, return and the master leave on their own
 output channels of the interface you chose (up to 128), or of a loopback device such as BlackHole, so another program can record them and the mixing and mastering happen there.</p>
@@ -74,7 +77,7 @@ output channels of the interface you chose (up to 128), or of a loopback device 
 <tr><td class="n">browse</td><td>every device (faltung, studio, plug-ins) to add to the selected track, a return or the master; scan plug-ins; a file browser whose files drag onto the timeline or onto a sampler; new from template.</td></tr></table></section>''')
 
 add('''<section class="page"><h2 id="start">first ten minutes</h2>
-<ol><li>Open the app. It starts on the <b>microhouse starter</b> (deep: <b>deep house starter</b>): eight tracks — kick, rim, hat, open hat, clap, perc, click, bass —
+<ol><li>Open the app. It starts on the <b>microhouse starter</b> (or pick the <b>deep house starter</b> in <i>file → new from template</i>): eight tracks — kick, rim, hat, open hat, clap, perc, click, bass —
 two returns (dub delay, room), a filter / glue / ms0 chain on the master, eight scenes, a song, two automation lanes, a few modulators and macros.</li>
 <li>Press <b>space</b>. Scene "full" is playing (the triangle at the left of a scene launches it, keys 1–8 too). Click cells to change patterns per track.</li>
 <li>Open <b>seq</b>. The rim is selected. Click steps, drag up and down for velocity, shift-drag to move a step early or late, alt-click for chance, right-click for ratchets. Press <b>+ lock</b> to lock a parameter on the selected step, or pick a slider below: it shows a white bracket where the lock sits.</li>
@@ -522,11 +525,11 @@ switch keeps the current rate. <b>depth</b> ±100%, <b>polarity</b> bipolar (aro
 <b>Midi</b>: right-click a control → <i>midi learn</i>, move a controller; the map is listed here (right-click to remove). Controllers also reach modulators of source <i>midi cc</i>.</p>
 <h2 id="browse">browse</h2>
 ''' + shot('sndstudio-5') + '''
-<p>Devices by family: the faltung (or faltung deep) instruments and effects, the studio devices, and every plug-in the scan found. Click one to add it to the selected
+<p>Devices by family: the faltung instruments and effects, the faltung deep ones, the studio devices, and every plug-in the scan found. Click one to add it to the selected
 track (instruments replace the instrument), right-click for a return, the master or a new track. <b>scan plug-ins</b> looks in the usual VST3 / AU folders; every file is opened in a separate
 process, so a plug-in that crashes or hangs while it is scanned cannot take sndstudio down — it is put on a blacklist and skipped from then on. Files: choose a folder, drag files onto the arrangement or onto an instrument track with a sampler; double-click a file to put it on
 the selected audio track at the playhead (or into the selected track's sampler). <b>new from template</b>: empty, microhouse / deep house starter, dub techno / dub house,
-long form (an eight-minute scaffold), multi-out (every track on its own outputs).</p></section>''')
+long form (an eight-minute scaffold, rominimal or deep), multi-out (every track on its own outputs).</p></section>''')
 
 add('''<section class="page"><h2 id="devices">the studio devices</h2>
 <p>Next to every faltung engine and effect, sndstudio adds its own devices. All have stable parameter ids (automation and locks keep working across versions),
@@ -610,7 +613,6 @@ the project's rate or 44.1 / 48 / 88.2 / 96 khz; normalised to -1, -0.3 or 0 dbf
 #  the later chapters: timing, the new tools, the new devices, templates, the device reference, install, artists
 import json as _json
 _P = _json.load(open(os.path.join(HERE, 'sndstudio-params.json')))
-_PD = _json.load(open(os.path.join(ROOT, 'docs', 'manual-deep', 'sndstudio-params.json')))
 
 add('''<section class="page"><h2 id="timing">on the grid and off it: sync and free</h2>
 <p>Everything in sndstudio that runs in time can follow the tempo or ignore it. The rule is the same everywhere: a <b>sync</b> setting
@@ -680,11 +682,11 @@ loop sings but cannot run away.</p>
 <tr><td class="n">capture</td><td>header</td><td>a new audio track records the master from now until you click again: a jam to cut up afterwards</td></tr>
 <tr><td class="n">bounce</td><td>a track's strip, or file → bounce</td><td>the track (offline, its whole arrangement or the loop) into a new audio track, or into a sampler on a new track, sliced</td></tr>
 <tr><td class="n">render</td><td>the master strip's bounce, or file → render the project into a new audio track</td><td>the whole project or the loop, through the master chain or before it, onto a new audio track</td></tr>
-<tr><td class="n">auto master</td><td>the master strip</td><td>puts ms0 on the master if it is not there, switches it (and the master chain) on, starts playback if stopped, listens to up to 20 s and sets ms0's starting point (click again to decide early). Not in faltung deep, which has no ms0</td></tr></table>
+<tr><td class="n">auto master</td><td>the master strip</td><td>puts ms0 on the master if it is not there, switches it (and the master chain) on, starts playback if stopped, listens to up to 20 s and sets ms0's starting point (click again to decide early)</td></tr></table>
 <h2 id="templates">templates</h2>
 <p><b>file → new from template</b> (or browse → new from template). Each is a full project to start from.</p>
-<table class="params"><tr><th>faltung sndstudio</th><th>faltung deep sndstudio</th></tr>''' +
-''.join(f'<tr><td>{e(a)}</td><td>{e(b)}</td></tr>' for a, b in zip(_P['templates'], _PD['templates'])) + '''</table>
+<table class="params"><tr><th>template</th><th>made of</th></tr>''' +
+''.join(f'<tr><td>{e(a)}</td><td>{"the faltung deep devices" if a in ("deep house starter", "dub house", "long form (deep)") else "the faltung devices" if i else "one kick"}</td></tr>' for i, a in enumerate(_P['templates'])) + '''</table>
 <p><i>bass first</i> starts from the bass at 172 in half time; <i>two-step</i> is a garage skeleton at 132 with mpc-style swing; <i>half-step</i> a 140 frame with wb1 in front;
 <i>spatial</i> builds the encoder → decoder (24 speakers) → master and encoder → binaural chain described in the spatial chapter, with the master 24 wide.</p></section>''')
 
@@ -705,11 +707,13 @@ def _devtable(dev):
 _ref = ['<section class="page"><h2 id="reference">every device, every parameter</h2>',
         '<p>Written from the devices themselves (<code>sndstudioTest --dump-params</code>), so names, ranges and defaults are exactly what the sliders show. '
         'The suite\'s engines (bd1 … ms0) are described control by control in <b>faltung Manual.pdf</b>; here is what each one offers inside the studio. '
-        'Every parameter takes locks, lanes, modulators, macros, midi and keys. In <i>faltung deep sndstudio</i> the list is the same except: sb1 stabs in place of wb1, and no ms0 '
-        '(the deep master chain is filter → glue). Deep-only device:</p>']
-for _d in _PD['devices']:
-    if _d['type'] not in {x['type'] for x in _P['devices']}: _ref.append(_devtable(_d))
-for _d in _P['devices']: _ref.append(_devtable(_d))
+        'Every parameter takes locks, lanes, modulators, macros, midi and keys. The faltung deep devices (<i>deep:…</i>) have the same parameters as their '
+        'faltung twins (the deep kit names its voices bd1 rm2 cp3 ch4 oh5 sh6 cg7 tm8), so they are listed once; the one of their own is sb1 stabs:</p>']
+_codes = {x['type'].split(':', 1)[1] for x in _P['devices'] if x['type'].startswith('fal:')}
+for _d in _P['devices']:
+    if _d['type'].startswith('deep:') and _d['type'].split(':', 1)[1] not in _codes: _ref.append(_devtable(_d))
+for _d in _P['devices']:
+    if not _d['type'].startswith('deep:'): _ref.append(_devtable(_d))
 _ref.append('</section>')
 add(''.join(_ref))
 
@@ -725,8 +729,8 @@ add('''<section class="page"><h2 id="blackhole">into another program (BlackHole)
 
 <h2 id="install">installing</h2>
 <table class="params"><tr><th>what</th><th>macOS</th></tr>
-<tr><td class="n">app</td><td>/Applications/faltung/faltung sndstudio.app (deep: /Applications/faltung deep/faltung deep sndstudio.app)</td></tr></table>
-<p>With Homebrew: <code>brew tap femifleming/tap &amp;&amp; brew install --cask femifleming/tap/faltung</code> (deep: <code>…/faltung-deep</code>); or from the release zips
+<tr><td class="n">app</td><td>/Applications/faltung/faltung sndstudio.app (one app for faltung and faltung deep)</td></tr></table>
+<p>With Homebrew: <code>brew tap femifleming/tap &amp;&amp; brew install --cask femifleming/tap/faltung</code>; or from the release zips
 (Windows: the .exe; Linux: the program). sndstudio is an application only; older installs of its plug-in versions can be deleted. Projects (<code>.fstudio</code>) and their audio folders go to <i>Documents/faltung sndstudio</i> by default; settings and the plug-in scan list live in the
 user's application data folder.</p></section>''')
 

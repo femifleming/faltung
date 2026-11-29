@@ -17,8 +17,9 @@ class Device : private juce::AudioProcessorListener
 public:
     enum class Kind { Mixer, Global, Internal, Studio, Hosted };
 
-    /** the suite's own processors: typeId "fal:bd1" … "fal:ms0" (deep: the same ids, the deep sounds) */
-    static std::unique_ptr<Device> makeInternal (int uid, Pid pid);
+    /** the suite's own processors: typeId "fal:bd1" … "fal:ms0" (faltung), "deep:bd1" … "deep:sb1" (faltung deep: the same
+        engines with the deep names, kit, presets and dark look) */
+    static std::unique_ptr<Device> makeInternal (int uid, Pid pid, bool deep = false);
     /** the studio's own devices (Source/daw/devices): typeId "st:…" */
     static std::unique_ptr<Device> makeStudio (int uid, const juce::String& typeId);
     /** any processor as a studio device (the registry and the tests use this) */
@@ -30,8 +31,9 @@ public:
 
     int uid = 0;
     Kind kind = Kind::Internal;
-    juce::String typeId, name;        // "fal:bd1", "st:strip", "vst3:…", "mixer", "global"
+    juce::String typeId, name;        // "fal:bd1", "deep:sb1", "st:strip", "vst3:…", "mixer", "global"
     Pid pid = Pid::bd1;               // internal devices
+    bool deep = false;                // internal devices: the faltung deep flavour
     juce::PluginDescription desc;     // hosted devices
     bool isInstrument() const;
     bool isEffect() const { return ! isInstrument() && kind != Kind::Mixer && kind != Kind::Global; }

@@ -1,5 +1,5 @@
 {
-  "suite": "faltung",
+  "suite": "faltung + faltung deep",
   "devices": [
     {
       "type": "fal:bd1",
@@ -3896,6 +3896,3889 @@
       ]
     },
     {
+      "type": "deep:bd1",
+      "name": "bd1 kick (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "deep round",
+        "lofi 909",
+        "soft sine",
+        "dusty tok",
+        "long thud"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "tok",
+          "max": "sine",
+          "default": "thud",
+          "choices": [
+            "tok",
+            "thud",
+            "909",
+            "sine"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "30.0 hz",
+          "max": "140 hz",
+          "default": "47.6 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "35 ms",
+          "max": "1.60 s",
+          "default": "286 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.22"
+        },
+        {
+          "id": "sub",
+          "name": "sub",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "tok",
+          "name": "tok",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+48.0 st",
+          "default": "+15.4 st"
+        },
+        {
+          "id": "bend",
+          "name": "bend",
+          "min": "2.0 ms",
+          "max": "140 ms",
+          "default": "12 ms"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.12"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-1.6 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "c"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:sd2",
+      "name": "sd2 snare (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "brush",
+        "soft tuned",
+        "808 warm"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "tuned",
+          "max": "808",
+          "default": "brush",
+          "choices": [
+            "tuned",
+            "fm",
+            "brush",
+            "808"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "110 hz",
+          "max": "420 hz",
+          "default": "188 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "40 ms",
+          "max": "900 ms",
+          "default": "222 ms"
+        },
+        {
+          "id": "snap",
+          "name": "snap",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.08"
+        },
+        {
+          "id": "body",
+          "name": "body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.15"
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.78"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+0.0 st"
+        },
+        {
+          "id": "tone",
+          "name": "tone",
+          "min": "1.80 khz",
+          "max": "13.0 khz",
+          "default": "3.39 khz"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-4.8 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "c"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:rm3",
+      "name": "rm3 rim (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "wooden rim",
+        "deep tok",
+        "soft rimshot",
+        "stick"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "rim",
+          "max": "metal",
+          "default": "wood",
+          "choices": [
+            "rim",
+            "wood",
+            "tok",
+            "metal"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "180 hz",
+          "max": "2.40 khz",
+          "default": "692 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "8.0 ms",
+          "max": "600 ms",
+          "default": "19 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "body",
+          "name": "body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.62"
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+1.2 st"
+        },
+        {
+          "id": "hard",
+          "name": "hard",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-4.8 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "l 6"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:hh4",
+      "name": "hh4 hats (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "warm hats",
+        "shaker",
+        "noise hats",
+        "tick hats"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "808",
+          "max": "tick",
+          "default": "808",
+          "choices": [
+            "808",
+            "noise",
+            "ring",
+            "tick"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "x0.50",
+          "max": "x2.00",
+          "default": "x0.93"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "6.0 ms",
+          "max": "1.40 s",
+          "default": "20 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.18"
+        },
+        {
+          "id": "metal",
+          "name": "metal",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.55"
+        },
+        {
+          "id": "air",
+          "name": "air",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "chirp",
+          "name": "chirp",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+0.6 st"
+        },
+        {
+          "id": "tone",
+          "name": "tone",
+          "min": "5.00 khz",
+          "max": "15.0 khz",
+          "default": "7.93 khz"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-8.0 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 7"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "open",
+          "name": "open decay",
+          "min": "6.0 ms",
+          "max": "1.40 s",
+          "default": "176 ms"
+        }
+      ]
+    },
+    {
+      "type": "deep:cp6",
+      "name": "cp6 clap (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "soft room clap",
+        "snap",
+        "tight clap"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "clap",
+          "max": "tight",
+          "default": "room",
+          "choices": [
+            "clap",
+            "snap",
+            "room",
+            "tight"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "500 hz",
+          "max": "3.20 khz",
+          "default": "957 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "30 ms",
+          "max": "1.00 s",
+          "default": "145 ms"
+        },
+        {
+          "id": "snap",
+          "name": "snap",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.35"
+        },
+        {
+          "id": "claps",
+          "name": "claps",
+          "min": "2 claps",
+          "max": "6 claps",
+          "default": "5 claps"
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.35"
+        },
+        {
+          "id": "spread",
+          "name": "spread",
+          "min": "4.0 ms",
+          "max": "26 ms",
+          "default": "11 ms"
+        },
+        {
+          "id": "tone",
+          "name": "tone",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.22"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-4.8 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "c"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:pc7",
+      "name": "pc7 perc (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "conga low",
+        "conga high",
+        "bongo",
+        "soft bell"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "conga",
+          "max": "glass",
+          "default": "conga",
+          "choices": [
+            "conga",
+            "bongo",
+            "bell",
+            "glass"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "60.0 hz",
+          "max": "1.40 khz",
+          "default": "154 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "20 ms",
+          "max": "2.50 s",
+          "default": "114 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "body",
+          "name": "body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.65"
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.08"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+2.4 st"
+        },
+        {
+          "id": "hard",
+          "name": "hard",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.40"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-4.8 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 2"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:cl8",
+      "name": "cl8 dust (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "vinyl dust",
+        "soft tick",
+        "pop"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "tick",
+          "max": "blip",
+          "default": "dust",
+          "choices": [
+            "tick",
+            "pop",
+            "dust",
+            "blip"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "300 hz",
+          "max": "14.0 khz",
+          "default": "2.48 khz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "0.8 ms",
+          "max": "80 ms",
+          "default": "25 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "res",
+          "name": "res",
+          "min": "0.8 ms",
+          "max": "40 ms",
+          "default": "2.1 ms"
+        },
+        {
+          "id": "dust",
+          "name": "dust",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.40"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+48.0 st",
+          "default": "+0.0 st"
+        },
+        {
+          "id": "tone",
+          "name": "tone",
+          "min": "30.0 hz",
+          "max": "4.00 khz",
+          "default": "271 hz"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-4.8 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "l 15"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:tm9",
+      "name": "tm9 tom (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "deep tom",
+        "low tom",
+        "blip"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "tom",
+          "max": "low",
+          "default": "tom",
+          "choices": [
+            "tom",
+            "blip",
+            "fm",
+            "low"
+          ]
+        },
+        {
+          "id": "tune",
+          "name": "tune",
+          "min": "45.0 hz",
+          "max": "420 hz",
+          "default": "78.7 hz"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "50 ms",
+          "max": "1.60 s",
+          "default": "283 ms"
+        },
+        {
+          "id": "click",
+          "name": "click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "body",
+          "name": "body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.70"
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "sweep",
+          "name": "sweep",
+          "min": "+0.0 st",
+          "max": "+36.0 st",
+          "default": "+9.0 st"
+        },
+        {
+          "id": "bend",
+          "name": "bend",
+          "min": "3.0 ms",
+          "max": "220 ms",
+          "default": "21 ms"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-10.2 db"
+        },
+        {
+          "id": "pan",
+          "name": "pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 18"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "keytrack",
+          "name": "key tracking",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "choke",
+          "name": "choke (mono)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:sb1",
+      "name": "sb1 stabs (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "minor 9 stab",
+        "organ stab",
+        "electric piano",
+        "dub chord",
+        "warm pad",
+        "deep sub",
+        "round bass",
+        "plucked chord"
+      ],
+      "params": [
+        {
+          "id": "a_shape",
+          "name": "a wave",
+          "min": "sine",
+          "max": "hard",
+          "default": "saw>square 30%"
+        },
+        {
+          "id": "a_pw",
+          "name": "a width",
+          "min": "5%",
+          "max": "95%",
+          "default": "50%"
+        },
+        {
+          "id": "a_oct",
+          "name": "a octave",
+          "min": "-3",
+          "max": "+3",
+          "default": "0",
+          "choices": [
+            "-3",
+            "-2",
+            "-1",
+            "0",
+            "+1",
+            "+2",
+            "+3"
+          ]
+        },
+        {
+          "id": "a_semi",
+          "name": "a semi",
+          "min": "-12 st",
+          "max": "+12 st",
+          "default": "0 st"
+        },
+        {
+          "id": "a_fine",
+          "name": "a fine",
+          "min": "-100 ct",
+          "max": "100 ct",
+          "default": "0 ct"
+        },
+        {
+          "id": "a_level",
+          "name": "a level",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "a_uni",
+          "name": "a unison",
+          "min": "1",
+          "max": "7",
+          "default": "1",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ]
+        },
+        {
+          "id": "a_detune",
+          "name": "a detune",
+          "min": "0%",
+          "max": "100%",
+          "default": "25%"
+        },
+        {
+          "id": "a_spread",
+          "name": "a spread",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "b_shape",
+          "name": "b wave",
+          "min": "sine",
+          "max": "hard",
+          "default": "square"
+        },
+        {
+          "id": "b_pw",
+          "name": "b width",
+          "min": "5%",
+          "max": "95%",
+          "default": "50%"
+        },
+        {
+          "id": "b_oct",
+          "name": "b octave",
+          "min": "-3",
+          "max": "+3",
+          "default": "0",
+          "choices": [
+            "-3",
+            "-2",
+            "-1",
+            "0",
+            "+1",
+            "+2",
+            "+3"
+          ]
+        },
+        {
+          "id": "b_semi",
+          "name": "b semi",
+          "min": "-12 st",
+          "max": "+12 st",
+          "default": "0 st"
+        },
+        {
+          "id": "b_fine",
+          "name": "b fine",
+          "min": "-100 ct",
+          "max": "100 ct",
+          "default": "0 ct"
+        },
+        {
+          "id": "b_level",
+          "name": "b level",
+          "min": "0%",
+          "max": "100%",
+          "default": "35%"
+        },
+        {
+          "id": "b_uni",
+          "name": "b unison",
+          "min": "1",
+          "max": "7",
+          "default": "1",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ]
+        },
+        {
+          "id": "b_detune",
+          "name": "b detune",
+          "min": "0%",
+          "max": "100%",
+          "default": "25%"
+        },
+        {
+          "id": "b_spread",
+          "name": "b spread",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "fm",
+          "name": "fm b>a",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "sub",
+          "name": "sub",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "subwave",
+          "name": "sub wave",
+          "min": "sine",
+          "max": "round",
+          "default": "sine",
+          "choices": [
+            "sine",
+            "round"
+          ]
+        },
+        {
+          "id": "suboct",
+          "name": "sub octave",
+          "min": "-2",
+          "max": "0",
+          "default": "-1",
+          "choices": [
+            "-2",
+            "-1",
+            "0"
+          ]
+        },
+        {
+          "id": "noise",
+          "name": "noise",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "ftype",
+          "name": "filter",
+          "min": "lp24",
+          "max": "notch",
+          "default": "lp12",
+          "choices": [
+            "lp24",
+            "lp12",
+            "bp",
+            "hp",
+            "notch"
+          ]
+        },
+        {
+          "id": "cutoff",
+          "name": "cutoff",
+          "min": "20.0 hz",
+          "max": "20.0 khz",
+          "default": "900 hz"
+        },
+        {
+          "id": "res",
+          "name": "resonance",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "fdrive",
+          "name": "filter drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "keytrack",
+          "name": "key track",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "vowel",
+          "name": "vowel",
+          "min": "a",
+          "max": "u",
+          "default": "a"
+        },
+        {
+          "id": "fmtq",
+          "name": "formant q",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "fmtshift",
+          "name": "formant shift",
+          "min": "-12 st",
+          "max": "+12 st",
+          "default": "0 st"
+        },
+        {
+          "id": "fmtmix",
+          "name": "formant mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "combtune",
+          "name": "comb tune",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "combfb",
+          "name": "comb feedback",
+          "min": "-95%",
+          "max": "+95%",
+          "default": "+60%"
+        },
+        {
+          "id": "combmix",
+          "name": "comb mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "dmode",
+          "name": "distortion",
+          "min": "soft",
+          "max": "smooth",
+          "default": "soft",
+          "choices": [
+            "soft",
+            "fold",
+            "hard",
+            "tube",
+            "crush",
+            "smooth"
+          ]
+        },
+        {
+          "id": "ddrive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.25"
+        },
+        {
+          "id": "dtone",
+          "name": "dist tone",
+          "min": "1.20 khz",
+          "max": "20.0 khz",
+          "default": "11.4 khz"
+        },
+        {
+          "id": "dmix",
+          "name": "dist mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "order",
+          "name": "order",
+          "min": "filter > dist",
+          "max": "dist > filter",
+          "default": "filter > dist",
+          "choices": [
+            "filter > dist",
+            "dist > filter"
+          ]
+        },
+        {
+          "id": "wdiv",
+          "name": "wobble rate",
+          "min": "1/64",
+          "max": "free",
+          "default": "1/8",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars",
+            "free"
+          ]
+        },
+        {
+          "id": "wshape",
+          "name": "wobble shape",
+          "min": "sine",
+          "max": "random",
+          "default": "sine",
+          "choices": [
+            "sine",
+            "triangle",
+            "ramp down",
+            "ramp up",
+            "square",
+            "wow",
+            "yoy",
+            "random"
+          ]
+        },
+        {
+          "id": "wretrig",
+          "name": "wobble retrigger",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "wphase",
+          "name": "wobble phase",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wcut",
+          "name": "wob > cutoff",
+          "min": "-6.0 oct",
+          "max": "+6.0 oct",
+          "default": "0.0 oct"
+        },
+        {
+          "id": "wvowel",
+          "name": "wob > vowel",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "wfm",
+          "name": "wob > fm",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wdrive",
+          "name": "wob > drive",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wpitch",
+          "name": "wob > pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "wamp",
+          "name": "wob > volume",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wcomb",
+          "name": "wob > comb",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "ma",
+          "name": "env attack",
+          "min": "0 ms",
+          "max": "2.00 s",
+          "default": "1 ms"
+        },
+        {
+          "id": "md",
+          "name": "env decay",
+          "min": "5 ms",
+          "max": "4.00 s",
+          "default": "260 ms"
+        },
+        {
+          "id": "ms",
+          "name": "env sustain",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "mr",
+          "name": "env release",
+          "min": "5 ms",
+          "max": "4.00 s",
+          "default": "200 ms"
+        },
+        {
+          "id": "mcut",
+          "name": "env > cutoff",
+          "min": "-6.0 oct",
+          "max": "+6.0 oct",
+          "default": "+2.2 oct"
+        },
+        {
+          "id": "mpitch",
+          "name": "env > pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "mfm",
+          "name": "env > fm",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "mvowel",
+          "name": "env > vowel",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "aa",
+          "name": "amp attack",
+          "min": "0 ms",
+          "max": "2.00 s",
+          "default": "2 ms"
+        },
+        {
+          "id": "ad",
+          "name": "amp decay",
+          "min": "5 ms",
+          "max": "4.00 s",
+          "default": "600 ms"
+        },
+        {
+          "id": "as",
+          "name": "amp sustain",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "ar",
+          "name": "amp release",
+          "min": "5 ms",
+          "max": "4.00 s",
+          "default": "300 ms"
+        },
+        {
+          "id": "ott",
+          "name": "ott",
+          "min": "0%",
+          "max": "100%",
+          "default": "15%"
+        },
+        {
+          "id": "otttime",
+          "name": "ott time",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.40"
+        },
+        {
+          "id": "voices",
+          "name": "voices",
+          "min": "mono",
+          "max": "poly",
+          "default": "poly",
+          "choices": [
+            "mono",
+            "poly"
+          ]
+        },
+        {
+          "id": "legato",
+          "name": "legato",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "glide",
+          "name": "glide",
+          "min": "0 ms",
+          "max": "1.00 s",
+          "default": "0 ms"
+        },
+        {
+          "id": "bend",
+          "name": "bend range",
+          "min": "0 st",
+          "max": "+24 st",
+          "default": "+2 st"
+        },
+        {
+          "id": "wheel",
+          "name": "mod wheel",
+          "min": "off",
+          "max": "wobble rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble depth",
+            "wobble rate"
+          ]
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "width",
+          "name": "width",
+          "min": "0%",
+          "max": "100%",
+          "default": "80%"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "-24.0 db",
+          "max": "+6.0 db",
+          "default": "-6.0 db"
+        },
+        {
+          "id": "chord",
+          "name": "chord",
+          "min": "off",
+          "max": "deep stack",
+          "default": "minor 9",
+          "choices": [
+            "off",
+            "fifth",
+            "octave",
+            "major",
+            "minor",
+            "major 7",
+            "minor 7",
+            "dominant 7",
+            "major 9",
+            "minor 9",
+            "minor 11",
+            "sus 4",
+            "6 / 9",
+            "minor 9 (no 5th)",
+            "deep stack"
+          ]
+        },
+        {
+          "id": "voicing",
+          "name": "chord voicing",
+          "min": "close",
+          "max": "drop 2",
+          "default": "close",
+          "choices": [
+            "close",
+            "open",
+            "drop 2"
+          ]
+        },
+        {
+          "id": "l2div",
+          "name": "lfo 2 rate",
+          "min": "1/64",
+          "max": "16 bars",
+          "default": "4 bars",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars"
+          ]
+        },
+        {
+          "id": "l2sync",
+          "name": "lfo 2 sync",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "l2hz",
+          "name": "lfo 2 free rate",
+          "min": "0.01 hz",
+          "max": "40.0 hz",
+          "default": "1.00 hz"
+        },
+        {
+          "id": "l2shape",
+          "name": "lfo 2 shape",
+          "min": "sine",
+          "max": "smooth random",
+          "default": "ramp up",
+          "choices": [
+            "sine",
+            "triangle",
+            "ramp down",
+            "ramp up",
+            "square",
+            "wow",
+            "yoy",
+            "random",
+            "smooth random"
+          ]
+        },
+        {
+          "id": "l2retrig",
+          "name": "lfo 2 retrigger",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "l2phase",
+          "name": "lfo 2 phase",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "l2mode",
+          "name": "lfo 2 mode",
+          "min": "loop",
+          "max": "one-shot",
+          "default": "loop",
+          "choices": [
+            "loop",
+            "one-shot"
+          ]
+        },
+        {
+          "id": "l2skew",
+          "name": "lfo 2 skew",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "l2smooth",
+          "name": "lfo 2 smooth",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "l3div",
+          "name": "lfo 3 rate",
+          "min": "1/64",
+          "max": "16 bars",
+          "default": "1/4",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars"
+          ]
+        },
+        {
+          "id": "l3sync",
+          "name": "lfo 3 sync",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "l3hz",
+          "name": "lfo 3 free rate",
+          "min": "0.01 hz",
+          "max": "40.0 hz",
+          "default": "1.00 hz"
+        },
+        {
+          "id": "l3shape",
+          "name": "lfo 3 shape",
+          "min": "sine",
+          "max": "smooth random",
+          "default": "sine",
+          "choices": [
+            "sine",
+            "triangle",
+            "ramp down",
+            "ramp up",
+            "square",
+            "wow",
+            "yoy",
+            "random",
+            "smooth random"
+          ]
+        },
+        {
+          "id": "l3retrig",
+          "name": "lfo 3 retrigger",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "l3phase",
+          "name": "lfo 3 phase",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "l3mode",
+          "name": "lfo 3 mode",
+          "min": "loop",
+          "max": "one-shot",
+          "default": "loop",
+          "choices": [
+            "loop",
+            "one-shot"
+          ]
+        },
+        {
+          "id": "l3skew",
+          "name": "lfo 3 skew",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "l3smooth",
+          "name": "lfo 3 smooth",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "stp1",
+          "name": "step 1",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "stp2",
+          "name": "step 2",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "stp3",
+          "name": "step 3",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "stp4",
+          "name": "step 4",
+          "min": "0%",
+          "max": "100%",
+          "default": "10%"
+        },
+        {
+          "id": "stp5",
+          "name": "step 5",
+          "min": "0%",
+          "max": "100%",
+          "default": "90%"
+        },
+        {
+          "id": "stp6",
+          "name": "step 6",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "stp7",
+          "name": "step 7",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "stp8",
+          "name": "step 8",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "stp9",
+          "name": "step 9",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "stp10",
+          "name": "step 10",
+          "min": "0%",
+          "max": "100%",
+          "default": "40%"
+        },
+        {
+          "id": "stp11",
+          "name": "step 11",
+          "min": "0%",
+          "max": "100%",
+          "default": "70%"
+        },
+        {
+          "id": "stp12",
+          "name": "step 12",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "stp13",
+          "name": "step 13",
+          "min": "0%",
+          "max": "100%",
+          "default": "80%"
+        },
+        {
+          "id": "stp14",
+          "name": "step 14",
+          "min": "0%",
+          "max": "100%",
+          "default": "10%"
+        },
+        {
+          "id": "stp15",
+          "name": "step 15",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "stp16",
+          "name": "step 16",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "steplen",
+          "name": "steps length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "stepdiv",
+          "name": "steps rate",
+          "min": "1/64",
+          "max": "free",
+          "default": "1/16",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars",
+            "free"
+          ]
+        },
+        {
+          "id": "stepglide",
+          "name": "steps glide",
+          "min": "0%",
+          "max": "100%",
+          "default": "15%"
+        },
+        {
+          "id": "stepretrig",
+          "name": "steps retrigger",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "m1src",
+          "name": "mod 1 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m1dst",
+          "name": "mod 1 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m1amt",
+          "name": "mod 1 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m2src",
+          "name": "mod 2 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m2dst",
+          "name": "mod 2 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m2amt",
+          "name": "mod 2 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m3src",
+          "name": "mod 3 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m3dst",
+          "name": "mod 3 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m3amt",
+          "name": "mod 3 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m4src",
+          "name": "mod 4 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m4dst",
+          "name": "mod 4 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m4amt",
+          "name": "mod 4 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m5src",
+          "name": "mod 5 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m5dst",
+          "name": "mod 5 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m5amt",
+          "name": "mod 5 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m6src",
+          "name": "mod 6 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m6dst",
+          "name": "mod 6 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m6amt",
+          "name": "mod 6 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m7src",
+          "name": "mod 7 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m7dst",
+          "name": "mod 7 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m7amt",
+          "name": "mod 7 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "m8src",
+          "name": "mod 8 source",
+          "min": "off",
+          "max": "aftertouch",
+          "default": "off",
+          "choices": [
+            "off",
+            "wobble",
+            "lfo 2",
+            "lfo 3",
+            "steps",
+            "mod env",
+            "amp env",
+            "velocity",
+            "mod wheel",
+            "note",
+            "random",
+            "aftertouch"
+          ]
+        },
+        {
+          "id": "m8dst",
+          "name": "mod 8 destination",
+          "min": "off",
+          "max": "steps rate",
+          "default": "off",
+          "choices": [
+            "off",
+            "cutoff",
+            "resonance",
+            "vowel",
+            "formant shift",
+            "fm",
+            "drive",
+            "pitch",
+            "volume",
+            "comb tune",
+            "comb feedback",
+            "osc a wave",
+            "osc b wave",
+            "pulse width",
+            "detune",
+            "noise",
+            "sub",
+            "dist mix",
+            "wobble rate",
+            "lfo 2 rate",
+            "lfo 3 rate",
+            "fine pitch",
+            "formant mix",
+            "steps rate"
+          ]
+        },
+        {
+          "id": "m8amt",
+          "name": "mod 8 amount",
+          "min": "-100%",
+          "max": "+100%",
+          "default": "0%"
+        },
+        {
+          "id": "wfree",
+          "name": "wobble free rate",
+          "min": "0.020 hz",
+          "max": "40.00 hz",
+          "default": "2.00 hz"
+        },
+        {
+          "id": "stepfree",
+          "name": "steps free time",
+          "min": "5.0 ms",
+          "max": "4.00 s",
+          "default": "125 ms"
+        }
+      ]
+    },
+    {
+      "type": "deep:kt1",
+      "name": "kt1 kit (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "warehouse",
+        "jazzy",
+        "minimal deep",
+        "broken",
+        "empty"
+      ],
+      "params": [
+        {
+          "id": "run",
+          "name": "run (internal clock)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "bpm",
+          "name": "internal bpm",
+          "min": "60.00 bpm",
+          "max": "180.00 bpm",
+          "default": "124.00 bpm"
+        },
+        {
+          "id": "swing",
+          "name": "swing",
+          "min": "50%",
+          "max": "75%",
+          "default": "56%"
+        },
+        {
+          "id": "micro",
+          "name": "micro range",
+          "min": "±0.0 ms",
+          "max": "±40.0 ms",
+          "default": "±12.0 ms"
+        },
+        {
+          "id": "pattern",
+          "name": "pattern",
+          "min": "a1",
+          "max": "a8",
+          "default": "a1",
+          "choices": [
+            "a1",
+            "a2",
+            "a3",
+            "a4",
+            "a5",
+            "a6",
+            "a7",
+            "a8"
+          ]
+        },
+        {
+          "id": "master",
+          "name": "master",
+          "min": "-24.0 db",
+          "max": "+6.0 db",
+          "default": "-4.0 db"
+        },
+        {
+          "id": "v1_model",
+          "name": "bd1 model",
+          "min": "tok",
+          "max": "sine",
+          "default": "thud",
+          "choices": [
+            "tok",
+            "thud",
+            "909",
+            "sine"
+          ]
+        },
+        {
+          "id": "v1_tune",
+          "name": "bd1 tune",
+          "min": "30.0 hz",
+          "max": "140 hz",
+          "default": "47.6 hz"
+        },
+        {
+          "id": "v1_decay",
+          "name": "bd1 decay",
+          "min": "35 ms",
+          "max": "1.60 s",
+          "default": "286 ms"
+        },
+        {
+          "id": "v1_click",
+          "name": "bd1 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.22"
+        },
+        {
+          "id": "v1_sub",
+          "name": "bd1 sub",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "v1_tok",
+          "name": "bd1 tok",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "v1_sweep",
+          "name": "bd1 sweep",
+          "min": "+0.0 st",
+          "max": "+48.0 st",
+          "default": "+15.4 st"
+        },
+        {
+          "id": "v1_bend",
+          "name": "bd1 bend",
+          "min": "2.0 ms",
+          "max": "140 ms",
+          "default": "12 ms"
+        },
+        {
+          "id": "v1_drive",
+          "name": "bd1 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.12"
+        },
+        {
+          "id": "v1_level",
+          "name": "bd1 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-1.6 db"
+        },
+        {
+          "id": "v1_pan",
+          "name": "bd1 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "c"
+        },
+        {
+          "id": "v1_vel",
+          "name": "bd1 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v1_len",
+          "name": "bd1 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v1_prob",
+          "name": "bd1 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v1_shift",
+          "name": "bd1 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v1_mute",
+          "name": "bd1 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v2_model",
+          "name": "rm2 model",
+          "min": "rim",
+          "max": "metal",
+          "default": "wood",
+          "choices": [
+            "rim",
+            "wood",
+            "tok",
+            "metal"
+          ]
+        },
+        {
+          "id": "v2_tune",
+          "name": "rm2 tune",
+          "min": "180 hz",
+          "max": "2.40 khz",
+          "default": "692 hz"
+        },
+        {
+          "id": "v2_decay",
+          "name": "rm2 decay",
+          "min": "8.0 ms",
+          "max": "600 ms",
+          "default": "19 ms"
+        },
+        {
+          "id": "v2_click",
+          "name": "rm2 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "v2_body",
+          "name": "rm2 body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.62"
+        },
+        {
+          "id": "v2_noise",
+          "name": "rm2 noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "v2_sweep",
+          "name": "rm2 sweep",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+1.2 st"
+        },
+        {
+          "id": "v2_hard",
+          "name": "rm2 hard",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "v2_drive",
+          "name": "rm2 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v2_level",
+          "name": "rm2 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-9.1 db"
+        },
+        {
+          "id": "v2_pan",
+          "name": "rm2 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "l 9"
+        },
+        {
+          "id": "v2_vel",
+          "name": "rm2 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v2_len",
+          "name": "rm2 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v2_prob",
+          "name": "rm2 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v2_shift",
+          "name": "rm2 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v2_mute",
+          "name": "rm2 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v3_model",
+          "name": "cp3 model",
+          "min": "clap",
+          "max": "tight",
+          "default": "room",
+          "choices": [
+            "clap",
+            "snap",
+            "room",
+            "tight"
+          ]
+        },
+        {
+          "id": "v3_tune",
+          "name": "cp3 tune",
+          "min": "500 hz",
+          "max": "3.20 khz",
+          "default": "957 hz"
+        },
+        {
+          "id": "v3_decay",
+          "name": "cp3 decay",
+          "min": "30 ms",
+          "max": "1.00 s",
+          "default": "145 ms"
+        },
+        {
+          "id": "v3_snap",
+          "name": "cp3 snap",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.35"
+        },
+        {
+          "id": "v3_claps",
+          "name": "cp3 claps",
+          "min": "2 claps",
+          "max": "6 claps",
+          "default": "5 claps"
+        },
+        {
+          "id": "v3_noise",
+          "name": "cp3 noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.35"
+        },
+        {
+          "id": "v3_spread",
+          "name": "cp3 spread",
+          "min": "4.0 ms",
+          "max": "26 ms",
+          "default": "11 ms"
+        },
+        {
+          "id": "v3_tone",
+          "name": "cp3 tone",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.22"
+        },
+        {
+          "id": "v3_drive",
+          "name": "cp3 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "v3_level",
+          "name": "cp3 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-7.0 db"
+        },
+        {
+          "id": "v3_pan",
+          "name": "cp3 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 2"
+        },
+        {
+          "id": "v3_vel",
+          "name": "cp3 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v3_len",
+          "name": "cp3 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v3_prob",
+          "name": "cp3 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v3_shift",
+          "name": "cp3 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v3_mute",
+          "name": "cp3 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v4_model",
+          "name": "ch4 model",
+          "min": "808",
+          "max": "tick",
+          "default": "808",
+          "choices": [
+            "808",
+            "noise",
+            "ring",
+            "tick"
+          ]
+        },
+        {
+          "id": "v4_tune",
+          "name": "ch4 tune",
+          "min": "x0.50",
+          "max": "x2.00",
+          "default": "x0.93"
+        },
+        {
+          "id": "v4_decay",
+          "name": "ch4 decay",
+          "min": "6.0 ms",
+          "max": "1.40 s",
+          "default": "20 ms"
+        },
+        {
+          "id": "v4_click",
+          "name": "ch4 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.18"
+        },
+        {
+          "id": "v4_metal",
+          "name": "ch4 metal",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.55"
+        },
+        {
+          "id": "v4_air",
+          "name": "ch4 air",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "v4_chirp",
+          "name": "ch4 chirp",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+0.6 st"
+        },
+        {
+          "id": "v4_tone",
+          "name": "ch4 tone",
+          "min": "5.00 khz",
+          "max": "15.0 khz",
+          "default": "7.93 khz"
+        },
+        {
+          "id": "v4_drive",
+          "name": "ch4 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v4_level",
+          "name": "ch4 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-13.4 db"
+        },
+        {
+          "id": "v4_pan",
+          "name": "ch4 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 6"
+        },
+        {
+          "id": "v4_vel",
+          "name": "ch4 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v4_len",
+          "name": "ch4 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v4_prob",
+          "name": "ch4 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v4_shift",
+          "name": "ch4 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v4_mute",
+          "name": "ch4 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v5_model",
+          "name": "oh5 model",
+          "min": "808",
+          "max": "tick",
+          "default": "808",
+          "choices": [
+            "808",
+            "noise",
+            "ring",
+            "tick"
+          ]
+        },
+        {
+          "id": "v5_tune",
+          "name": "oh5 tune",
+          "min": "x0.50",
+          "max": "x2.00",
+          "default": "x0.90"
+        },
+        {
+          "id": "v5_decay",
+          "name": "oh5 decay",
+          "min": "6.0 ms",
+          "max": "1.40 s",
+          "default": "120 ms"
+        },
+        {
+          "id": "v5_click",
+          "name": "oh5 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.15"
+        },
+        {
+          "id": "v5_metal",
+          "name": "oh5 metal",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.50"
+        },
+        {
+          "id": "v5_air",
+          "name": "oh5 air",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.50"
+        },
+        {
+          "id": "v5_chirp",
+          "name": "oh5 chirp",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+0.6 st"
+        },
+        {
+          "id": "v5_tone",
+          "name": "oh5 tone",
+          "min": "5.00 khz",
+          "max": "15.0 khz",
+          "default": "7.76 khz"
+        },
+        {
+          "id": "v5_drive",
+          "name": "oh5 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v5_level",
+          "name": "oh5 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-12.4 db"
+        },
+        {
+          "id": "v5_pan",
+          "name": "oh5 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "l 4"
+        },
+        {
+          "id": "v5_vel",
+          "name": "oh5 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v5_len",
+          "name": "oh5 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v5_prob",
+          "name": "oh5 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v5_shift",
+          "name": "oh5 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v5_mute",
+          "name": "oh5 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v6_model",
+          "name": "sh6 model",
+          "min": "808",
+          "max": "tick",
+          "default": "noise",
+          "choices": [
+            "808",
+            "noise",
+            "ring",
+            "tick"
+          ]
+        },
+        {
+          "id": "v6_tune",
+          "name": "sh6 tune",
+          "min": "x0.50",
+          "max": "x2.00",
+          "default": "x1.18"
+        },
+        {
+          "id": "v6_decay",
+          "name": "sh6 decay",
+          "min": "6.0 ms",
+          "max": "1.40 s",
+          "default": "18 ms"
+        },
+        {
+          "id": "v6_click",
+          "name": "sh6 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "v6_metal",
+          "name": "sh6 metal",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v6_air",
+          "name": "sh6 air",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.95"
+        },
+        {
+          "id": "v6_chirp",
+          "name": "sh6 chirp",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+0.0 st"
+        },
+        {
+          "id": "v6_tone",
+          "name": "sh6 tone",
+          "min": "5.00 khz",
+          "max": "15.0 khz",
+          "default": "7.76 khz"
+        },
+        {
+          "id": "v6_drive",
+          "name": "sh6 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v6_level",
+          "name": "sh6 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-17.8 db"
+        },
+        {
+          "id": "v6_pan",
+          "name": "sh6 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 12"
+        },
+        {
+          "id": "v6_vel",
+          "name": "sh6 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v6_len",
+          "name": "sh6 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v6_prob",
+          "name": "sh6 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v6_shift",
+          "name": "sh6 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v6_mute",
+          "name": "sh6 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v7_model",
+          "name": "cg7 model",
+          "min": "conga",
+          "max": "glass",
+          "default": "conga",
+          "choices": [
+            "conga",
+            "bongo",
+            "bell",
+            "glass"
+          ]
+        },
+        {
+          "id": "v7_tune",
+          "name": "cg7 tune",
+          "min": "60.0 hz",
+          "max": "1.40 khz",
+          "default": "154 hz"
+        },
+        {
+          "id": "v7_decay",
+          "name": "cg7 decay",
+          "min": "20 ms",
+          "max": "2.50 s",
+          "default": "114 ms"
+        },
+        {
+          "id": "v7_click",
+          "name": "cg7 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.45"
+        },
+        {
+          "id": "v7_body",
+          "name": "cg7 body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.65"
+        },
+        {
+          "id": "v7_noise",
+          "name": "cg7 noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.08"
+        },
+        {
+          "id": "v7_sweep",
+          "name": "cg7 sweep",
+          "min": "+0.0 st",
+          "max": "+12.0 st",
+          "default": "+2.4 st"
+        },
+        {
+          "id": "v7_hard",
+          "name": "cg7 hard",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.40"
+        },
+        {
+          "id": "v7_drive",
+          "name": "cg7 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.00"
+        },
+        {
+          "id": "v7_level",
+          "name": "cg7 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-8.0 db"
+        },
+        {
+          "id": "v7_pan",
+          "name": "cg7 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "l 14"
+        },
+        {
+          "id": "v7_vel",
+          "name": "cg7 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v7_len",
+          "name": "cg7 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v7_prob",
+          "name": "cg7 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v7_shift",
+          "name": "cg7 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v7_mute",
+          "name": "cg7 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "v8_model",
+          "name": "tm8 model",
+          "min": "tom",
+          "max": "low",
+          "default": "tom",
+          "choices": [
+            "tom",
+            "blip",
+            "fm",
+            "low"
+          ]
+        },
+        {
+          "id": "v8_tune",
+          "name": "tm8 tune",
+          "min": "45.0 hz",
+          "max": "420 hz",
+          "default": "78.7 hz"
+        },
+        {
+          "id": "v8_decay",
+          "name": "tm8 decay",
+          "min": "50 ms",
+          "max": "1.60 s",
+          "default": "283 ms"
+        },
+        {
+          "id": "v8_click",
+          "name": "tm8 click",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "v8_body",
+          "name": "tm8 body",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.70"
+        },
+        {
+          "id": "v8_noise",
+          "name": "tm8 noise",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "v8_sweep",
+          "name": "tm8 sweep",
+          "min": "+0.0 st",
+          "max": "+36.0 st",
+          "default": "+9.0 st"
+        },
+        {
+          "id": "v8_bend",
+          "name": "tm8 bend",
+          "min": "3.0 ms",
+          "max": "220 ms",
+          "default": "21 ms"
+        },
+        {
+          "id": "v8_drive",
+          "name": "tm8 drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.05"
+        },
+        {
+          "id": "v8_level",
+          "name": "tm8 level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-8.0 db"
+        },
+        {
+          "id": "v8_pan",
+          "name": "tm8 pan",
+          "min": "l 50",
+          "max": "r 50",
+          "default": "r 10"
+        },
+        {
+          "id": "v8_vel",
+          "name": "tm8 velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "v8_len",
+          "name": "tm8 length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "v8_prob",
+          "name": "tm8 probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "v8_shift",
+          "name": "tm8 shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "v8_mute",
+          "name": "tm8 mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "outs",
+          "name": "separate outputs",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "deep:kt2",
+      "name": "kt2 loop (deep)",
+      "family": "instrument",
+      "instrument": true,
+      "blurb": "",
+      "presets": [
+        "straight",
+        "chopped",
+        "half",
+        "sparse",
+        "pitched roll"
+      ],
+      "params": [
+        {
+          "id": "run",
+          "name": "run (internal clock)",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "bpm",
+          "name": "internal bpm",
+          "min": "60.00 bpm",
+          "max": "180.00 bpm",
+          "default": "124.00 bpm"
+        },
+        {
+          "id": "swing",
+          "name": "swing",
+          "min": "50%",
+          "max": "75%",
+          "default": "54%"
+        },
+        {
+          "id": "micro",
+          "name": "micro range",
+          "min": "±0.0 ms",
+          "max": "±40.0 ms",
+          "default": "±12.0 ms"
+        },
+        {
+          "id": "pattern",
+          "name": "pattern",
+          "min": "a1",
+          "max": "a8",
+          "default": "a1",
+          "choices": [
+            "a1",
+            "a2",
+            "a3",
+            "a4",
+            "a5",
+            "a6",
+            "a7",
+            "a8"
+          ]
+        },
+        {
+          "id": "master",
+          "name": "master",
+          "min": "-24.0 db",
+          "max": "+6.0 db",
+          "default": "+0.0 db"
+        },
+        {
+          "id": "slices",
+          "name": "slices",
+          "min": "4",
+          "max": "32",
+          "default": "16",
+          "choices": [
+            "4",
+            "8",
+            "16",
+            "32"
+          ]
+        },
+        {
+          "id": "slicemode",
+          "name": "slice mode",
+          "min": "grid",
+          "max": "onsets",
+          "default": "grid",
+          "choices": [
+            "grid",
+            "onsets"
+          ]
+        },
+        {
+          "id": "start",
+          "name": "start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "pitch",
+          "name": "pitch",
+          "min": "-24.00 st",
+          "max": "+24.00 st",
+          "default": "-0.00 st"
+        },
+        {
+          "id": "gate",
+          "name": "gate",
+          "min": "2%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "attack",
+          "name": "attack",
+          "min": "0.0 ms",
+          "max": "30.0 ms",
+          "default": "0.5 ms"
+        },
+        {
+          "id": "release",
+          "name": "release",
+          "min": "0.5 ms",
+          "max": "200.0 ms",
+          "default": "8.0 ms"
+        },
+        {
+          "id": "tone",
+          "name": "tone",
+          "min": "300 hz",
+          "max": "20.0 khz",
+          "default": "20.0 khz"
+        },
+        {
+          "id": "revprob",
+          "name": "reverse chance",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "spread",
+          "name": "spread",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "level",
+          "name": "level",
+          "min": "off",
+          "max": "6.0 db",
+          "default": "-2.1 db"
+        },
+        {
+          "id": "vel",
+          "name": "velocity",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "fit",
+          "name": "fit loop to tempo",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "loopbeats",
+          "name": "loop length",
+          "min": "1 beats",
+          "max": "16 beats",
+          "default": "4 beats"
+        },
+        {
+          "id": "len",
+          "name": "length",
+          "min": "1",
+          "max": "16",
+          "default": "16"
+        },
+        {
+          "id": "prob",
+          "name": "probability",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "shift",
+          "name": "shift",
+          "min": "-30.0 ms",
+          "max": "+30.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "mute",
+          "name": "mute",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "curve",
+          "name": "clock curve",
+          "min": "off",
+          "max": "rand",
+          "default": "off",
+          "choices": [
+            "off",
+            "accel",
+            "decel",
+            "arch",
+            "bulge",
+            "wave",
+            "rand"
+          ]
+        },
+        {
+          "id": "curveamt",
+          "name": "curve amount",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "pitch1",
+          "name": "step 1 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch2",
+          "name": "step 2 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch3",
+          "name": "step 3 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch4",
+          "name": "step 4 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch5",
+          "name": "step 5 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch6",
+          "name": "step 6 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch7",
+          "name": "step 7 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch8",
+          "name": "step 8 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch9",
+          "name": "step 9 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch10",
+          "name": "step 10 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch11",
+          "name": "step 11 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch12",
+          "name": "step 12 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch13",
+          "name": "step 13 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch14",
+          "name": "step 14 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch15",
+          "name": "step 15 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        },
+        {
+          "id": "pitch16",
+          "name": "step 16 pitch",
+          "min": "-24 st",
+          "max": "+24 st",
+          "default": "0 st"
+        }
+      ]
+    },
+    {
       "type": "fal:mc3",
       "name": "mc3 micro",
       "family": "effect",
@@ -5942,6 +9825,778 @@
       ]
     },
     {
+      "type": "deep:mc3",
+      "name": "mc3 micro (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "soft grains",
+        "stutter fill",
+        "dust from audio"
+      ],
+      "params": [
+        {
+          "id": "mode",
+          "name": "mode",
+          "min": "cut",
+          "max": "click",
+          "default": "grain",
+          "choices": [
+            "cut",
+            "grain",
+            "click"
+          ]
+        },
+        {
+          "id": "division",
+          "name": "rate",
+          "min": "1/64",
+          "max": "free",
+          "default": "1/16",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars",
+            "free"
+          ]
+        },
+        {
+          "id": "freerate",
+          "name": "free rate",
+          "min": "0.50 hz",
+          "max": "200.0 hz",
+          "default": "8.00 hz"
+        },
+        {
+          "id": "density",
+          "name": "density",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "size",
+          "name": "size",
+          "min": "2.0 ms",
+          "max": "250.0 ms",
+          "default": "80.0 ms"
+        },
+        {
+          "id": "pitch",
+          "name": "pitch",
+          "min": "-24.00 st",
+          "max": "+24.00 st",
+          "default": "-0.00 st"
+        },
+        {
+          "id": "scatter",
+          "name": "scatter",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "reverse",
+          "name": "reverse",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "shape",
+          "name": "shape",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.50"
+        },
+        {
+          "id": "hold",
+          "name": "hold",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        }
+      ]
+    },
+    {
+      "type": "deep:dl4",
+      "name": "dl4 dub (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "chord echo 1/8 d",
+        "tape space 3/16",
+        "dub throw"
+      ],
+      "params": [
+        {
+          "id": "sync",
+          "name": "sync",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "division",
+          "name": "division",
+          "min": "1/64",
+          "max": "16 bars",
+          "default": "1/8 d",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars"
+          ]
+        },
+        {
+          "id": "time",
+          "name": "time",
+          "min": "2.0 ms",
+          "max": "2000 ms",
+          "default": "375 ms"
+        },
+        {
+          "id": "feedback",
+          "name": "feedback",
+          "min": "0%",
+          "max": "110%",
+          "default": "45%"
+        },
+        {
+          "id": "age",
+          "name": "age",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "wow",
+          "name": "wow",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.20"
+        },
+        {
+          "id": "hp",
+          "name": "loop hp",
+          "min": "20.0 hz",
+          "max": "2.00 khz",
+          "default": "300 hz"
+        },
+        {
+          "id": "lp",
+          "name": "loop lp",
+          "min": "500 hz",
+          "max": "20.0 khz",
+          "default": "4.50 khz"
+        },
+        {
+          "id": "spread",
+          "name": "spread",
+          "min": "0%",
+          "max": "100%",
+          "default": "80%"
+        },
+        {
+          "id": "mode",
+          "name": "mode",
+          "min": "tape",
+          "max": "clean",
+          "default": "tape",
+          "choices": [
+            "tape",
+            "bbd",
+            "clean"
+          ]
+        },
+        {
+          "id": "freeze",
+          "name": "freeze",
+          "min": "off",
+          "max": "on",
+          "default": "off",
+          "switch": true
+        },
+        {
+          "id": "input",
+          "name": "send",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        }
+      ]
+    },
+    {
+      "type": "deep:rv5",
+      "name": "rv5 room (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "warm room",
+        "plate",
+        "big chamber"
+      ],
+      "params": [
+        {
+          "id": "model",
+          "name": "model",
+          "min": "room",
+          "max": "chamber",
+          "default": "room",
+          "choices": [
+            "room",
+            "plate",
+            "air",
+            "chamber"
+          ]
+        },
+        {
+          "id": "size",
+          "name": "size",
+          "min": "0%",
+          "max": "100%",
+          "default": "40%"
+        },
+        {
+          "id": "decay",
+          "name": "decay",
+          "min": "0.10 s",
+          "max": "8.00 s",
+          "default": "0.90 s"
+        },
+        {
+          "id": "predelay",
+          "name": "predelay",
+          "min": "0.0 ms",
+          "max": "120.0 ms",
+          "default": "6.0 ms"
+        },
+        {
+          "id": "damp",
+          "name": "damp",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.60"
+        },
+        {
+          "id": "lowcut",
+          "name": "low cut",
+          "min": "20.0 hz",
+          "max": "1.00 khz",
+          "default": "160 hz"
+        },
+        {
+          "id": "diffusion",
+          "name": "diffusion",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.70"
+        },
+        {
+          "id": "mod",
+          "name": "modulation",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.25"
+        },
+        {
+          "id": "gate",
+          "name": "gate",
+          "min": "off",
+          "max": "-12 db",
+          "default": "off"
+        },
+        {
+          "id": "width",
+          "name": "width",
+          "min": "0%",
+          "max": "150%",
+          "default": "100%"
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "22%"
+        }
+      ]
+    },
+    {
+      "type": "deep:sw6",
+      "name": "sw6 swing (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "deep swing 56",
+        "mpc 58",
+        "shuffle",
+        "loose"
+      ],
+      "params": [
+        {
+          "id": "template",
+          "name": "template",
+          "min": "straight",
+          "max": "drunk",
+          "default": "mpc",
+          "choices": [
+            "straight",
+            "mpc",
+            "shuffle",
+            "push",
+            "drag",
+            "drunk"
+          ]
+        },
+        {
+          "id": "swing",
+          "name": "swing",
+          "min": "50%",
+          "max": "75%",
+          "default": "56%"
+        },
+        {
+          "id": "amount",
+          "name": "amount",
+          "min": "0%",
+          "max": "200%",
+          "default": "100%"
+        },
+        {
+          "id": "humanize",
+          "name": "humanize",
+          "min": "0.0 ms",
+          "max": "15.0 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "accent",
+          "name": "accent",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "xfade",
+          "name": "crossfade",
+          "min": "1.0 ms",
+          "max": "12.0 ms",
+          "default": "4.0 ms"
+        },
+        {
+          "id": "step1",
+          "name": "step 1",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step2",
+          "name": "step 2",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step3",
+          "name": "step 3",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step4",
+          "name": "step 4",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step5",
+          "name": "step 5",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step6",
+          "name": "step 6",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step7",
+          "name": "step 7",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step8",
+          "name": "step 8",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step9",
+          "name": "step 9",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step10",
+          "name": "step 10",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step11",
+          "name": "step 11",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step12",
+          "name": "step 12",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step13",
+          "name": "step 13",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step14",
+          "name": "step 14",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step15",
+          "name": "step 15",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        },
+        {
+          "id": "step16",
+          "name": "step 16",
+          "min": "-50%",
+          "max": "+50%",
+          "default": "0%"
+        }
+      ]
+    },
+    {
+      "type": "deep:fl7",
+      "name": "fl7 filter (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "flat",
+        "warm lowpass",
+        "dj sweep 4 bars",
+        "low kill"
+      ],
+      "params": [
+        {
+          "id": "low",
+          "name": "low",
+          "min": "kill",
+          "max": "+6.0 db",
+          "default": "-0.0 db"
+        },
+        {
+          "id": "mid",
+          "name": "mid",
+          "min": "kill",
+          "max": "+6.0 db",
+          "default": "-0.0 db"
+        },
+        {
+          "id": "high",
+          "name": "high",
+          "min": "kill",
+          "max": "+6.0 db",
+          "default": "-0.0 db"
+        },
+        {
+          "id": "xlow",
+          "name": "low / mid",
+          "min": "40.0 hz",
+          "max": "1.20 khz",
+          "default": "250 hz"
+        },
+        {
+          "id": "xhigh",
+          "name": "mid / high",
+          "min": "600 hz",
+          "max": "14.0 khz",
+          "default": "2.50 khz"
+        },
+        {
+          "id": "sweep",
+          "name": "filter",
+          "min": "lp 45.0 hz",
+          "max": "hp 12.0 khz",
+          "default": "off"
+        },
+        {
+          "id": "res",
+          "name": "resonance",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "drive",
+          "name": "drive",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.10"
+        },
+        {
+          "id": "lfodiv",
+          "name": "lfo rate",
+          "min": "1/64",
+          "max": "free",
+          "default": "1/2",
+          "choices": [
+            "1/64",
+            "1/32",
+            "1/32 d",
+            "1/16 t",
+            "1/16",
+            "3/32",
+            "1/16 d",
+            "1/8 t",
+            "1/8",
+            "1/8 d",
+            "1/4 t",
+            "1/4",
+            "1/4 d",
+            "1/2",
+            "1 bar",
+            "2 bars",
+            "4 bars",
+            "8 bars",
+            "16 bars",
+            "free"
+          ]
+        },
+        {
+          "id": "lfodepth",
+          "name": "lfo depth",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "lfoshape",
+          "name": "lfo shape",
+          "min": "sine",
+          "max": "s&h",
+          "default": "sine",
+          "choices": [
+            "sine",
+            "triangle",
+            "square",
+            "s&h"
+          ]
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "lfofree",
+          "name": "lfo free rate",
+          "min": "0.010 hz",
+          "max": "40.00 hz",
+          "default": "0.250 hz"
+        }
+      ]
+    },
+    {
+      "type": "deep:gl8",
+      "name": "gl8 glue (deep)",
+      "family": "effect",
+      "instrument": false,
+      "blurb": "",
+      "presets": [
+        "warm glue",
+        "tape only",
+        "pumping"
+      ],
+      "params": [
+        {
+          "id": "threshold",
+          "name": "threshold",
+          "min": "-40.0 db",
+          "max": "0.0 db",
+          "default": "-16.0 db"
+        },
+        {
+          "id": "ratio",
+          "name": "ratio",
+          "min": "1.5",
+          "max": "10",
+          "default": "2",
+          "choices": [
+            "1.5",
+            "2",
+            "4",
+            "10"
+          ]
+        },
+        {
+          "id": "attack",
+          "name": "attack",
+          "min": "0.10 ms",
+          "max": "30.0 ms",
+          "default": "15.0 ms"
+        },
+        {
+          "id": "release",
+          "name": "release",
+          "min": "50 ms",
+          "max": "1200 ms",
+          "default": "200 ms"
+        },
+        {
+          "id": "auto",
+          "name": "auto release",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        },
+        {
+          "id": "schp",
+          "name": "sidechain hp",
+          "min": "20.0 hz",
+          "max": "300 hz",
+          "default": "90.0 hz"
+        },
+        {
+          "id": "makeup",
+          "name": "makeup",
+          "min": "-6.0 db",
+          "max": "+18.0 db",
+          "default": "0.0 db"
+        },
+        {
+          "id": "tape",
+          "name": "tape",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "bump",
+          "name": "head bump",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.60"
+        },
+        {
+          "id": "hf",
+          "name": "hf loss",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.30"
+        },
+        {
+          "id": "bias",
+          "name": "bias",
+          "min": "0.00",
+          "max": "1.00",
+          "default": "0.20"
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "out",
+          "name": "output",
+          "min": "-18.0 db",
+          "max": "+6.0 db",
+          "default": "0.0 db"
+        }
+      ]
+    },
+    {
       "type": "st:strip",
       "name": "strip",
       "family": "studio",
@@ -7162,6 +11817,171 @@
       ]
     },
     {
+      "type": "st:ott",
+      "name": "ott",
+      "family": "studio",
+      "instrument": false,
+      "blurb": "three-band upward and downward compression: the over-the-top sound (basses, risers, whole mixes)",
+      "presets": [
+        "init"
+      ],
+      "params": [
+        {
+          "id": "depth",
+          "name": "depth",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "time",
+          "name": "time",
+          "min": "10%",
+          "max": "400%",
+          "default": "100%"
+        },
+        {
+          "id": "in",
+          "name": "in gain",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        },
+        {
+          "id": "out",
+          "name": "out gain",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        },
+        {
+          "id": "upward",
+          "name": "upward",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "downward",
+          "name": "downward",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "xlo",
+          "name": "low / mid",
+          "min": "40.0 hz",
+          "max": "1.00 khz",
+          "default": "120 hz"
+        },
+        {
+          "id": "xhi",
+          "name": "mid / high",
+          "min": "800 hz",
+          "max": "12.0 khz",
+          "default": "2.50 khz"
+        },
+        {
+          "id": "low",
+          "name": "low",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        },
+        {
+          "id": "mid",
+          "name": "mid",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        },
+        {
+          "id": "high",
+          "name": "high",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        }
+      ]
+    },
+    {
+      "type": "st:xmod",
+      "name": "xmod",
+      "family": "studio",
+      "instrument": false,
+      "blurb": "the key track's audio modulates this one sample by sample: ring, amplitude, phase, filter, fold, sample & hold",
+      "presets": [
+        "init"
+      ],
+      "params": [
+        {
+          "id": "mode",
+          "name": "mode",
+          "min": "ring",
+          "max": "sample & hold",
+          "default": "ring",
+          "choices": [
+            "ring",
+            "amplitude",
+            "phase (delay)",
+            "filter",
+            "fold",
+            "sample & hold"
+          ]
+        },
+        {
+          "id": "amount",
+          "name": "amount",
+          "min": "0%",
+          "max": "100%",
+          "default": "50%"
+        },
+        {
+          "id": "smooth",
+          "name": "smooth",
+          "min": "0.0 ms",
+          "max": "50 ms",
+          "default": "0.0 ms"
+        },
+        {
+          "id": "basems",
+          "name": "delay",
+          "min": "0.1 ms",
+          "max": "20 ms",
+          "default": "2.0 ms"
+        },
+        {
+          "id": "cutoff",
+          "name": "cutoff",
+          "min": "40.0 hz",
+          "max": "16.0 khz",
+          "default": "800 hz"
+        },
+        {
+          "id": "res",
+          "name": "resonance",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "mix",
+          "name": "mix",
+          "min": "0%",
+          "max": "100%",
+          "default": "100%"
+        },
+        {
+          "id": "keygain",
+          "name": "key gain",
+          "min": "-24.0 db",
+          "max": "+24.0 db",
+          "default": "0.0 db"
+        }
+      ]
+    },
+    {
       "type": "st:noise",
       "name": "noise bed",
       "family": "studio",
@@ -8069,11 +12889,420 @@
       ]
     },
     {
+      "type": "st:granular",
+      "name": "granular",
+      "family": "studio",
+      "instrument": true,
+      "blurb": "a sample as a cloud of grains a note: position, spray, size, density, pitch and its spray, scan, reverse, width",
+      "presets": [
+        "init"
+      ],
+      "params": [
+        {
+          "id": "pos",
+          "name": "position",
+          "min": "0%",
+          "max": "100%",
+          "default": "30%"
+        },
+        {
+          "id": "spray",
+          "name": "spray",
+          "min": "0%",
+          "max": "100%",
+          "default": "5%"
+        },
+        {
+          "id": "size",
+          "name": "grain size",
+          "min": "2.0 ms",
+          "max": "1.00 s",
+          "default": "80 ms"
+        },
+        {
+          "id": "density",
+          "name": "density",
+          "min": "0.5 /s",
+          "max": "400 /s",
+          "default": "30 /s"
+        },
+        {
+          "id": "pitch",
+          "name": "pitch",
+          "min": "-48.0 st",
+          "max": "+48.0 st",
+          "default": "0.0 st"
+        },
+        {
+          "id": "pspray",
+          "name": "pitch spray",
+          "min": "0.0 st",
+          "max": "+24.0 st",
+          "default": "0.0 st"
+        },
+        {
+          "id": "scan",
+          "name": "scan",
+          "min": "x-2.00",
+          "max": "x2.00",
+          "default": "still"
+        },
+        {
+          "id": "reverse",
+          "name": "reverse grains",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "width",
+          "name": "width",
+          "min": "0%",
+          "max": "100%",
+          "default": "60%"
+        },
+        {
+          "id": "attack",
+          "name": "attack",
+          "min": "0.0 ms",
+          "max": "5.00 s",
+          "default": "20 ms"
+        },
+        {
+          "id": "release",
+          "name": "release",
+          "min": "1.0 ms",
+          "max": "10.00 s",
+          "default": "400 ms"
+        },
+        {
+          "id": "gain",
+          "name": "gain",
+          "min": "-36.0 db",
+          "max": "+12.0 db",
+          "default": "-6.0 db"
+        },
+        {
+          "id": "root",
+          "name": "root note",
+          "min": "C-2",
+          "max": "G8",
+          "default": "C3"
+        },
+        {
+          "id": "shape",
+          "name": "grain shape",
+          "min": "hann",
+          "max": "percussive",
+          "default": "hann",
+          "choices": [
+            "hann",
+            "triangle",
+            "tukey (flat)",
+            "percussive"
+          ]
+        },
+        {
+          "id": "follow",
+          "name": "notes set the pitch",
+          "min": "off",
+          "max": "on",
+          "default": "on",
+          "switch": true
+        }
+      ]
+    },
+    {
+      "type": "st:tapeloops",
+      "name": "tape loops",
+      "family": "studio",
+      "instrument": true,
+      "blurb": "six tape loops of their own lengths in seconds, drifting against each other and wearing as they pass (eno, basinski)",
+      "presets": [
+        "init"
+      ],
+      "params": [
+        {
+          "id": "len1",
+          "name": "loop 1 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "17.3 s"
+        },
+        {
+          "id": "start1",
+          "name": "loop 1 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level1",
+          "name": "loop 1 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "-6.0 db"
+        },
+        {
+          "id": "pan1",
+          "name": "loop 1 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear1",
+          "name": "loop 1 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed1",
+          "name": "loop 1 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "len2",
+          "name": "loop 2 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "23.1 s"
+        },
+        {
+          "id": "start2",
+          "name": "loop 2 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level2",
+          "name": "loop 2 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "off"
+        },
+        {
+          "id": "pan2",
+          "name": "loop 2 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear2",
+          "name": "loop 2 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed2",
+          "name": "loop 2 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "len3",
+          "name": "loop 3 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "31.7 s"
+        },
+        {
+          "id": "start3",
+          "name": "loop 3 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level3",
+          "name": "loop 3 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "off"
+        },
+        {
+          "id": "pan3",
+          "name": "loop 3 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear3",
+          "name": "loop 3 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed3",
+          "name": "loop 3 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "len4",
+          "name": "loop 4 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "11.9 s"
+        },
+        {
+          "id": "start4",
+          "name": "loop 4 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level4",
+          "name": "loop 4 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "off"
+        },
+        {
+          "id": "pan4",
+          "name": "loop 4 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear4",
+          "name": "loop 4 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed4",
+          "name": "loop 4 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "len5",
+          "name": "loop 5 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "41.3 s"
+        },
+        {
+          "id": "start5",
+          "name": "loop 5 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level5",
+          "name": "loop 5 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "off"
+        },
+        {
+          "id": "pan5",
+          "name": "loop 5 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear5",
+          "name": "loop 5 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed5",
+          "name": "loop 5 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "len6",
+          "name": "loop 6 length",
+          "min": "0.20 s",
+          "max": "180.0 s",
+          "default": "7.70 s"
+        },
+        {
+          "id": "start6",
+          "name": "loop 6 start",
+          "min": "0%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "level6",
+          "name": "loop 6 level",
+          "min": "off",
+          "max": "+6.0 db",
+          "default": "off"
+        },
+        {
+          "id": "pan6",
+          "name": "loop 6 pan",
+          "min": "-100%",
+          "max": "100%",
+          "default": "0%"
+        },
+        {
+          "id": "wear6",
+          "name": "loop 6 wear",
+          "min": "0%",
+          "max": "100%",
+          "default": "20%"
+        },
+        {
+          "id": "speed6",
+          "name": "loop 6 speed",
+          "min": "x0.250",
+          "max": "x2.000",
+          "default": "x1.000"
+        },
+        {
+          "id": "target",
+          "name": "files go to loop",
+          "min": "1",
+          "max": "6",
+          "default": "1"
+        },
+        {
+          "id": "hiss",
+          "name": "tape hiss",
+          "min": "0%",
+          "max": "100%",
+          "default": "10%"
+        },
+        {
+          "id": "xfade",
+          "name": "seam",
+          "min": "1.0 ms",
+          "max": "200 ms",
+          "default": "20 ms"
+        }
+      ]
+    },
+    {
       "type": "st:sampler",
       "name": "sampler",
       "family": "studio",
       "instrument": true,
-      "blurb": "one-shots, loops and slices to steps",
+      "blurb": "one-shots, loops, slices to steps, micro-loops shorter than a beat",
       "presets": [
         "init"
       ],
@@ -8215,6 +13444,49 @@
           "max": "on",
           "default": "off",
           "switch": true
+        },
+        {
+          "id": "microloop",
+          "name": "micro-loop",
+          "min": "off",
+          "max": "1000.0 ms",
+          "default": "off"
+        },
+        {
+          "id": "microgrid",
+          "name": "micro-loop length",
+          "min": "in ms",
+          "max": "1/256 note",
+          "default": "in ms",
+          "choices": [
+            "in ms",
+            "1/16 note",
+            "1/32 note",
+            "1/64 note",
+            "1/128 note",
+            "1/256 note"
+          ]
+        },
+        {
+          "id": "sliceby",
+          "name": "cut at",
+          "min": "as slice mode says",
+          "max": "the grid, on zero crossings",
+          "default": "as slice mode says",
+          "choices": [
+            "as slice mode says",
+            "the strongest hits",
+            "after silences",
+            "random lengths",
+            "the grid, on zero crossings"
+          ]
+        },
+        {
+          "id": "seed",
+          "name": "random cuts",
+          "min": "0",
+          "max": "99",
+          "default": "1"
         }
       ]
     }
@@ -8228,7 +13500,10 @@
     "bass first (half time, 172)",
     "two-step (garage, 132)",
     "spatial (encoder, 24 speakers, binaural)",
-    "half-step (140)"
+    "half-step (140)",
+    "deep house starter",
+    "dub house",
+    "long form (deep)"
   ],
   "divisions": [
     "1/64",

@@ -1938,7 +1938,7 @@ std::vector<GroovePtr> Session::builtinGrooves()
 }
 juce::File Session::groovesDir()
 {
-    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (kDeep ? "faltung deep sndstudio" : "faltung sndstudio").getChildFile ("grooves");
+    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("faltung sndstudio").getChildFile ("grooves");
     d.createDirectory(); return d;
 }
 static juce::String grooveText (const std::vector<float>& v) { juce::StringArray a; for (float x : v) a.add (juce::String (x, 4)); return a.joinIntoString (" "); }

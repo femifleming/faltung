@@ -3,15 +3,15 @@
 
 namespace fal
 {
-juce::AudioProcessor::BusesProperties Processor::busesFor (Pid p)
+juce::AudioProcessor::BusesProperties Processor::busesFor (Pid p, bool deep)
 {
-    const auto& i = info (p);
+    const auto& i = info (p, deep);
     const auto st = juce::AudioChannelSet::stereo();
     BusesProperties b;
     if (i.kind == Kind::Effect) return b.withInput ("in", st, true).withOutput ("out", st, true);
     b = b.withOutput ("main", st, true);
     if (p == Pid::kt1)
-        for (int v = 0; v < kKitVoices; ++v) b = b.withOutput (kitVoice (v).id, st, false);
+        for (int v = 0; v < kKitVoices; ++v) b = b.withOutput (kitVoice (v, deep).id, st, false);
     return b;
 }
 
@@ -29,7 +29,7 @@ static void stepFromChar (Step& s, juce::juce_wchar c)
         default: break;
     }
 }
-static void parseKit (const juce::String& text, Pattern<8>& pat)
+static void parseKit (const juce::String& text, Pattern<8>& pat, bool deep)
 {
     pat = Pattern<8>();
     for (auto line : juce::StringArray::fromLines (text))
@@ -38,7 +38,7 @@ static void parseKit (const juce::String& text, Pattern<8>& pat)
         const auto id = line.upToFirstOccurrenceOf (" ", false, false);
         const auto steps = line.fromFirstOccurrenceOf (" ", false, false).trim();
         for (int v = 0; v < kKitVoices; ++v)
-            if (id == kitVoice (v).id)
+            if (id == kitVoice (v, deep).id)
                 for (int s = 0; s < kSteps && s < steps.length(); ++s)
                     stepFromChar (pat.t[(size_t) v][(size_t) s], steps[s]);
     }
@@ -77,9 +77,9 @@ static void parseLoop (const juce::String& text, Pattern<1>& pat)
 }
 
 // -------------------------------------------------------------------------------------------------
-Processor::Processor (Pid product)
-    : AudioProcessor (busesFor (product)), pid (product), pinfo (info (product)),
-      apvts (*this, nullptr, "faltung", makeLayout (product))
+Processor::Processor (Pid product, bool deepFlavour)
+    : AudioProcessor (busesFor (product, deepFlavour)), pid (product), deep (deepFlavour), pinfo (info (product, deepFlavour)),
+      apvts (*this, nullptr, "faltung", makeLayout (product, deepFlavour))
 {
     rng.seed ((uint32_t) juce::Time::getMillisecondCounter() | 1u);
     switch (pid)
@@ -96,18 +96,18 @@ Processor::Processor (Pid product)
     }
     if (pid == Pid::kt1)
     {
-        const auto& pr = presets (pid);
-        for (int i = 0; i < 3 && i < (int) pr.size(); ++i) parseKit (pr[(size_t) i].pattern, kitBank.p[(size_t) i]);
+        const auto& pr = presets (pid, deep);
+        for (int i = 0; i < 3 && i < (int) pr.size(); ++i) parseKit (pr[(size_t) i].pattern, kitBank.p[(size_t) i], deep);
     }
     if (pid == Pid::kt2)
     {
-        const auto& pr = presets (pid);
+        const auto& pr = presets (pid, deep);
         for (int i = 0; i < 4 && i < (int) pr.size(); ++i) parseLoop (pr[(size_t) i].pattern, loopBank.p[(size_t) i]);
         auto s = renderDefaultLoop();
         sample = s;
     }
     // faltung deep: every plug-in opens on its first (deep house) preset
-    if (kDeep && pid != Pid::ms0 && ! presets (pid).empty()) loadProgram (0);
+    if (deep && pid != Pid::ms0 && ! presets (pid, deep).empty()) loadProgram (0);
 }
 
 Processor::~Processor() { if (designer) designer->stopThread (2000); }
@@ -214,7 +214,7 @@ int Processor::currentPattern() const { return std::clamp ((int) param ("pattern
 void Processor::applyPatternText (const juce::String& text, int pi)
 {
     const juce::SpinLock::ScopedLockType sl (bankLock);
-    if (pid == Pid::kt1) parseKit (text, kitBank.p[(size_t) pi]);
+    if (pid == Pid::kt1) parseKit (text, kitBank.p[(size_t) pi], deep);
     else parseLoop (text, loopBank.p[(size_t) pi]);
 }
 
@@ -244,7 +244,7 @@ void Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer
 // ---- kt1 kit --------------------------------------------------------------------------------------
 void Processor::triggerKit (int v, float vel)
 {
-    const auto& kv = kitVoice (v);
+    const auto& kv = kitVoice (v, deep);
     const VoiceParams vp = readVoice (kitPrefix (v), kv.type);
     auto& pair = kitVoices[(size_t) v];
     const int cur = kitNext[(size_t) v], nxt = cur ^ 1;
@@ -275,7 +275,7 @@ void Processor::processKit (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& 
         {
             const int note = msg.getNoteNumber();
             for (int v = 0; v < kKitVoices; ++v)
-                if (note == kitVoice (v).defaultNote) push (m.samplePosition, v, msg.getFloatVelocity());
+                if (note == kitVoice (v, deep).defaultNote) push (m.samplePosition, v, msg.getFloatVelocity());
         }
     }
 
@@ -582,7 +582,7 @@ std::shared_ptr<LoopSample> Processor::renderDefaultLoop()
     const double bpm = 124.0, spb = 60.0 / bpm * s->rate;
     const int len = (int) (4 * spb);
     s->buf.setSize (2, len); s->buf.clear();
-    Pattern<8> pat; parseKit (presets (Pid::kt1)[0].pattern, pat);
+    Pattern<8> pat; parseKit (presets (Pid::kt1, deep)[0].pattern, pat, deep);
     std::array<Voice, 8> vs;
     for (int v = 0; v < 8; ++v) vs[(size_t) v].prepare ((float) s->rate, 99u + (uint32_t) v * 31u);
     struct E { int at; int v; float vel; };
@@ -602,7 +602,7 @@ std::shared_ptr<LoopSample> Processor::renderDefaultLoop()
     {
         for (auto& v : vs) v.render (L + pos, R + pos, e.at - pos);
         pos = e.at;
-        vs[(size_t) e.v].trigger (kitVoice (e.v).type, defaultVoice (kitVoice (e.v).type), e.vel, 0.0f);
+        vs[(size_t) e.v].trigger (kitVoice (e.v, deep).type, defaultVoice (kitVoice (e.v, deep).type), e.vel, 0.0f);
     }
     for (auto& v : vs) v.render (L + pos, R + pos, len - pos);
     s->buf.applyGain (0.8f / std::max (0.1f, s->buf.getMagnitude (0, len)));
@@ -763,7 +763,7 @@ void Processor::swingLearn (bool start)
 // ---- programs + state -----------------------------------------------------------------------------
 const juce::String Processor::getProgramName (int i)
 {
-    const auto& pr = presets (pid);
+    const auto& pr = presets (pid, deep);
     return i >= 0 && i < (int) pr.size() ? pr[(size_t) i].name : juce::String ("init");
 }
 
@@ -779,7 +779,7 @@ void Processor::setCurrentProgram (int i)
 
 void Processor::loadProgram (int i)
 {
-    const auto& pr = presets (pid);
+    const auto& pr = presets (pid, deep);
     if (i < 0 || i >= (int) pr.size()) return;
     currentProgram = i;
     // a preset is complete: everything it does not mention goes back to its default

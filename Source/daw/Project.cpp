@@ -198,8 +198,10 @@ void Session::loadTrackXml (Track& t, const juce::XmlElement& e, juce::StringArr
     {
         juce::String err;
         std::unique_ptr<Device> d;
-        const auto type = x.getStringAttribute ("type");
-        if (type.startsWith ("fal:") || type.startsWith ("st:")) d = createDevice (type, &err);
+        const auto raw = x.getStringAttribute ("type");
+        // a project of the former faltung deep studio named its deep devices "fal:…": they open as the deep ones
+        const auto type = loadingDeepSuite && raw.startsWith ("fal:") && raw != "fal:ms0" ? "deep:" + raw.substring (4) : raw;
+        if (isInternalType (type) || type.startsWith ("st:")) d = createDevice (type, &err);
         else if (auto* px = x.getChildByName ("PLUGIN"))
         {
             juce::PluginDescription desc;
@@ -292,7 +294,7 @@ std::unique_ptr<juce::XmlElement> Session::save() const
     const_cast<Session*> (this)->recomputeIds();
     auto e = std::make_unique<juce::XmlElement> ("studio");
     e->setAttribute ("version", kFormatVersion);
-    e->setAttribute ("suite", kDeep ? "deep" : "faltung");
+    e->setAttribute ("suite", "faltung");   // (both flavours: "fal:…" and "deep:…" devices; "deep" marked a project of the former deep studio)
     e->setAttribute ("name", projectName);
     e->setAttribute ("mode", mode.load()); e->setAttribute ("loop", loopOn.load() ? 1 : 0); e->setAttribute ("loopStart", exact (loopStart.load())); e->setAttribute ("loopEnd", exact (loopEnd.load()));
     e->setAttribute ("micro", microMs.load()); e->setAttribute ("masterOut", masterOut.load()); e->setAttribute ("quant", launchQuant.load()); e->setAttribute ("selected", selectedTrack.load());
@@ -372,6 +374,8 @@ bool Session::loadImpl (const juce::XmlElement& e, juce::String* error)
     clear();
     projectFile = keepFile;
     juce::StringArray problems;
+    loadingDeepSuite = e.getStringAttribute ("suite") == "deep";
+    const juce::ScopedValueSetter<bool> deepDone (loadingDeepSuite, loadingDeepSuite, false);
     projectName = e.getStringAttribute ("name", "untitled");
     mode.store (e.getIntAttribute ("mode", 0)); loopOn.store (e.getIntAttribute ("loop", 0) != 0);
     loopStart.store (e.getDoubleAttribute ("loopStart", 0.0)); loopEnd.store (e.getDoubleAttribute ("loopEnd", 8.0));
@@ -462,8 +466,10 @@ bool Session::loadImpl (const juce::XmlElement& e, juce::String* error)
 // ---- templates ------------------------------------------------------------------------------------
 juce::StringArray Session::templateNames()
 {
-    return { "empty", kDeep ? "deep house starter" : "microhouse starter", kDeep ? "dub house" : "dub techno", kDeep ? "long form (deep)" : "long form (rominimal)", "multi-out to ableton",
-             "bass first (half time, 172)", "two-step (garage, 132)", "spatial (encoder, 24 speakers, binaural)", "half-step (140)" };
+    // (9-11: the faltung deep twins of 1-3, made of the deep devices; they used to be the separate deep studio's own)
+    return { "empty", "microhouse starter", "dub techno", "long form (rominimal)", "multi-out to ableton",
+             "bass first (half time, 172)", "two-step (garage, 132)", "spatial (encoder, 24 speakers, binaural)", "half-step (140)",
+             "deep house starter", "dub house", "long form (deep)" };
 }
 
 namespace
@@ -535,8 +541,8 @@ void Session::newFromTemplateImpl (int which)
         newFromTemplate (0);
         projectName = templateNames()[7];
         struct Src { const char* name; const char* type; const char* preset; float az; const char* steps; int root; };
-        const Src src[3] = { { "kick", "fal:bd1", kDeep ? "deep round" : "tok", 0.0f, "X...x...X...x...", 60 }, { "hat", "fal:hh4", kDeep ? "warm hats" : "808 hats", 90.0f, "x.o.x.o.x.o.x.o?", 60 },
-                             { "perc", "fal:pc7", kDeep ? "conga low" : "conga", -120.0f, ".x..?.x....x.?..", 60 } };
+        const Src src[3] = { { "kick", "fal:bd1", "tok", 0.0f, "X...x...X...x...", 60 }, { "hat", "fal:hh4", "808 hats", 90.0f, "x.o.x.o.x.o.x.o?", 60 },
+                             { "perc", "fal:pc7", "conga", -120.0f, ".x..?.x....x.?..", 60 } };
         removeTrack (0);
         auto* dec = addTrack ("speakers 24"); setWidth (*dec, 24);
         if (auto d = createDevice ("st:decoder")) { d->setBase (d->paramIndexForId ("layout"), 0.5f); addInsert (*dec, std::move (d)); }
@@ -564,17 +570,21 @@ void Session::newFromTemplateImpl (int which)
         dirty = false;
         return;
     }
-    const bool dub = which == 2, longForm = which == 3, half = which == 5, garage = which == 6, halfStep = which == 8;
+    // 9-11: the deep house starter, dub house and long form (deep), on the faltung deep devices
+    const bool deep = which >= 9 && which <= 11;
+    const int kind = deep ? which - 8 : which;
+    const juce::String F (deep ? "deep:" : "fal:");
+    const bool dub = kind == 2, longForm = kind == 3, half = kind == 5, garage = kind == 6, halfStep = kind == 8;
     projectName = templateNames()[which];
     std::vector<Def> defs;
-    if (kDeep)
-        defs = { { "kick", "fal:bd1", "deep round", 60 }, { "rim", "fal:rm3", "wooden rim", 60 }, { "hat", "fal:hh4", "warm hats", 60 }, { "open hat", "fal:hh4", "warm hats", 70 },
-                 { "clap", "fal:cp6", "soft room clap", 60 }, { "shaker", "fal:hh4", "shaker", 60 }, { "conga", "fal:pc7", "conga low", 60 }, { "stabs", "fal:sb1", "", 48 } };
+    if (deep)
+        defs = { { "kick", "deep:bd1", "deep round", 60 }, { "rim", "deep:rm3", "wooden rim", 60 }, { "hat", "deep:hh4", "warm hats", 60 }, { "open hat", "deep:hh4", "warm hats", 70 },
+                 { "clap", "deep:cp6", "soft room clap", 60 }, { "shaker", "deep:hh4", "shaker", 60 }, { "conga", "deep:pc7", "conga low", 60 }, { "stabs", "deep:sb1", "", 48 } };
     else
         defs = { { "kick", "fal:bd1", dub ? "perlon thud" : "tok", 60 }, { "rim", "fal:rm3", "tok", 60 }, { "hat", "fal:hh4", "808 hats", 60 }, { "open hat", "fal:hh4", "808 hats", 70 },
                  { "clap", "fal:cp6", "tight", 60 }, { "perc", "fal:pc7", "conga", 60 }, { "click", "fal:cl8", "tick", 60 },
                  { dub ? "chords" : "bass", "fal:wb1", dub ? "neuro stab" : half ? "reese" : garage ? "square pump" : halfStep ? "sub wob" : "sub pressure", dub ? 48 : 36 } };
-    if (dub) defs.push_back ({ "sub", "fal:wb1", "sub pressure", 36 });
+    if (dub) defs.push_back (deep ? Def { "sub", "deep:sb1", "deep sub", 36 } : Def { "sub", "fal:wb1", "sub pressure", 36 });
     std::vector<Track*> tr;
     for (auto& d : defs)
     {
@@ -639,12 +649,12 @@ void Session::newFromTemplateImpl (int which)
     tr[2]->chokeGroup.store (1); tr[3]->chokeGroup.store (1);   // the closed hat cuts the open one, as on a drum machine
     // returns: dub on 1, room on 2
     returns[0]->name = "dub"; returns[1]->name = "room";
-    { auto d = createDevice ("fal:dl4"); if (d) { d->setBase (d->paramIndexForId ("division"), 9.0f / 18.0f); d->setBase (d->paramIndexForId ("feedback"), dub ? 0.62f : 0.5f); d->setBase (d->paramIndexForId ("mix"), 1.0f); addInsert (*returns[0], std::move (d)); } }
-    { auto d = createDevice ("fal:rv5"); if (d) { d->setBase (d->paramIndexForId ("model"), dub ? 1.0f : 2.0f / 3.0f); d->setBase (d->paramIndexForId ("mix"), 1.0f); d->setBase (d->paramIndexForId ("gate"), dub ? 0.0f : 0.45f); d->setBase (d->paramIndexForId ("decay"), dub ? 0.55f : 0.3f); addInsert (*returns[1], std::move (d)); } }
+    { auto d = createDevice (F + "dl4"); if (d) { d->setBase (d->paramIndexForId ("division"), 9.0f / 18.0f); d->setBase (d->paramIndexForId ("feedback"), dub ? 0.62f : 0.5f); d->setBase (d->paramIndexForId ("mix"), 1.0f); addInsert (*returns[0], std::move (d)); } }
+    { auto d = createDevice (F + "rv5"); if (d) { d->setBase (d->paramIndexForId ("model"), dub ? 1.0f : 2.0f / 3.0f); d->setBase (d->paramIndexForId ("mix"), 1.0f); d->setBase (d->paramIndexForId ("gate"), dub ? 0.0f : 0.45f); d->setBase (d->paramIndexForId ("decay"), dub ? 0.55f : 0.3f); addInsert (*returns[1], std::move (d)); } }
     // master: filter (macro) → glue, and the mastering bus bypassed (Ableton masters) — in produce mode it is on
-    { auto d = createDevice ("fal:fl7"); if (d) { d->macro[(size_t) d->paramIndexForId ("sweep")].index.store (2); d->macro[(size_t) d->paramIndexForId ("sweep")].lo.store (0.5f); d->macro[(size_t) d->paramIndexForId ("sweep")].hi.store (0.95f); addInsert (*master, std::move (d)); } }
-    { auto d = createDevice ("fal:gl8"); if (d) addInsert (*master, std::move (d)); }
-    if (! kDeep) { auto d = createDevice ("fal:ms0"); if (d) { d->bypass.store (true); addInsert (*master, std::move (d)); } }
+    { auto d = createDevice (F + "fl7"); if (d) { d->macro[(size_t) d->paramIndexForId ("sweep")].index.store (2); d->macro[(size_t) d->paramIndexForId ("sweep")].lo.store (0.5f); d->macro[(size_t) d->paramIndexForId ("sweep")].hi.store (0.95f); addInsert (*master, std::move (d)); } }
+    { auto d = createDevice (F + "gl8"); if (d) addInsert (*master, std::move (d)); }
+    { auto d = createDevice ("fal:ms0"); if (d) { d->bypass.store (true); addInsert (*master, std::move (d)); } }
     // sends
     tr[1]->mixer->setBase (MP_SEND1, dub ? 0.75f : 0.6f); tr[4]->mixer->setBase (MP_SEND1 + 1, 0.65f); tr[6]->mixer->setBase (MP_SEND1, 0.45f); tr[5]->mixer->setBase (MP_SEND1 + 1, 0.5f);
     if (dub) { tr[7]->mixer->setBase (MP_SEND1, 0.8f); tr[7]->mixer->setBase (MP_SEND1 + 1, 0.5f); }
@@ -760,7 +770,7 @@ int Session::findMissing (const juce::File& folder)
 // ---- track templates ----------------------------------------------------------------------------------------------------
 juce::File Session::trackTemplatesDir()
 {
-    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (kDeep ? "faltung deep sndstudio" : "faltung sndstudio").getChildFile ("track templates");
+    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("faltung sndstudio").getChildFile ("track templates");
     d.createDirectory(); return d;
 }
 bool Session::saveTrackTemplate (const Track& t, const juce::String& name, juce::String& error)

@@ -5,8 +5,8 @@
 namespace fal
 {
 /** The picture at the top of every module and effect. It is drawn from the parameters, flashes on
-    hits and can be clicked to audition (modules). Four looks: Fell, Snd, Oval, Stdio; in the faltung deep builds
-    the same four on their dark fields (ui::kDark). */
+    hits and can be clicked to audition (modules). Four looks: Fell, Snd, Oval, Stdio; for faltung deep devices
+    the same four on their dark fields (the processor's deep flag). */
 class Art : public juce::Component
 {
 public:
@@ -36,7 +36,7 @@ private:
 /** the snd-style folded strip chain, shared with the kit's voice selector */
 struct Fold
 {
-    static juce::Colour palette (int i);
+    static juce::Colour palette (int i, bool dark);
     /** draws one folded segment: a front face + a darker fold, returns the end point */
     static juce::Point<float> segment (juce::Graphics&, juce::Point<float> start, float len, float depth, bool up,
                                        juce::Colour c, const juce::String& label, juce::Colour ink, bool outline, float glow);

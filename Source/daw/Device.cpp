@@ -75,13 +75,14 @@ static void mirrorsFromProcessor (Device& d, juce::AudioProcessor* raw, std::uni
     juce::ignoreUnused (out);
 }
 
-std::unique_ptr<Device> Device::makeInternal (int uid, Pid pid)
+std::unique_ptr<Device> Device::makeInternal (int uid, Pid pid, bool deep)
 {
     std::unique_ptr<Device> d (new Device());
-    d->uid = uid; d->kind = Kind::Internal; d->pid = pid;
-    d->typeId = "fal:" + juce::String (info (pid).code);
-    d->name = juce::String (info (pid).code) + " " + info (pid).name;
-    auto p = std::make_unique<fal::Processor> (pid);
+    d->uid = uid; d->kind = Kind::Internal; d->pid = pid; d->deep = deep;
+    const auto& pi = info (pid, deep);
+    d->typeId = (deep ? "deep:" : "fal:") + juce::String (pi.code);
+    d->name = juce::String (pi.code) + " " + pi.name + (deep ? " (deep)" : "");
+    auto p = std::make_unique<fal::Processor> (pid, deep);
     mirrorsFromProcessor (*d, p.get(), d, &Device::buildMirrors);
     d->proc = std::move (p);
     d->proc->addListener (d.get());

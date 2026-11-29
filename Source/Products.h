@@ -32,27 +32,29 @@ struct ProductInfo
     int w, h;
 };
 
-const ProductInfo& info (Pid p);
-inline const ProductInfo& info (int i) { return info ((Pid) i); }
+/** deep: the faltung deep flavour of the product (its names, kit, presets and dark colours); the plug-ins pass their
+    build's kDeep, sndstudio chooses per device */
+const ProductInfo& info (Pid p, bool deep = kDeep);
+inline const ProductInfo& info (int i, bool deep = kDeep) { return info ((Pid) i, deep); }
 
 // kit voices --------------------------------------------------------------------------------------
 constexpr int kKitVoices = 8;
 struct KitVoiceInfo { const char* id; VType type; juce::uint32 colour; int defaultNote; };
-const KitVoiceInfo& kitVoice (int v);
+const KitVoiceInfo& kitVoice (int v, bool deep = kDeep);
 /** what a kit voice is called, e.g. "kick", "closed hat" */
-const char* kitVoiceName (int v);
+const char* kitVoiceName (int v, bool deep = kDeep);
 /** the starting sound of a kit voice (differs per voice in the deep kit, where three voices share the hat engine) */
-VoiceParams kitDefaultVoice (int v);
+VoiceParams kitDefaultVoice (int v, bool deep = kDeep);
 
 /** parameter layout for a product */
-juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p);
+juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p, bool deep = kDeep);
 
 /** text for a voice slot value, e.g. "412 hz" */
 juce::String slotText (VType t, int slot, float v);
 
 /** factory presets: name + (param id → plain value) */
 struct Preset { juce::String name; std::vector<std::pair<juce::String, float>> values; juce::String pattern; };
-const std::vector<Preset>& presets (Pid p);
+const std::vector<Preset>& presets (Pid p, bool deep = kDeep);
 
 /** default slot values for each type (the "init" sound) */
 const VoiceParams& defaultVoice (VType t);

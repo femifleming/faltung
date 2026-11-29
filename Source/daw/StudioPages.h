@@ -2645,15 +2645,17 @@ public:
     {
         auto* t = ctx.selected(); if (! t) return;
         juce::PopupMenu m; auto types = ctx.s.deviceTypes();
-        juce::PopupMenu inst, fx, st, plug;
+        juce::PopupMenu inst, fx, deepInst, deepFx, st, plug;
         for (int i = 0; i < (int) types.size(); ++i)
         {
             auto& e = types[(size_t) i];
             if (e.typeId.startsWith ("fal:")) (e.instrument ? inst : fx).addItem (i + 1, e.name);
+            else if (e.typeId.startsWith ("deep:")) (e.instrument ? deepInst : deepFx).addItem (i + 1, e.name);
             else if (e.typeId.startsWith ("st:")) st.addItem (i + 1, e.name + (e.instrument ? " (instrument)" : ""));
             else plug.addItem (i + 1, e.name);
         }
-        m.addSubMenu (kDeep ? "faltung deep instruments" : "faltung instruments", inst); m.addSubMenu ("faltung effects", fx); m.addSubMenu ("studio devices", st); m.addSubMenu ("plug-ins", plug);
+        m.addSubMenu ("faltung instruments", inst); m.addSubMenu ("faltung effects", fx);
+        m.addSubMenu ("faltung deep instruments", deepInst); m.addSubMenu ("faltung deep effects", deepFx); m.addSubMenu ("studio devices", st); m.addSubMenu ("plug-ins", plug);
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (tAddDevice), [this, types] (int r)
         {
             if (r <= 0 || r > (int) types.size()) return;
@@ -3148,7 +3150,7 @@ public:
         y += 6;
         const bool master = track.isMaster(), ret = track.isReturn();
         mute.setVisible (! master); solo.setVisible (! master && ! ret); arm.setVisible (track.isAudio()); input.setVisible (track.isAudio());
-        toMaster.setVisible (! master); route.setVisible (! master && ! ret); key.setVisible (! master); autoMaster.setVisible (master && ! kDeep);
+        toMaster.setVisible (! master); route.setVisible (! master && ! ret); key.setVisible (! master); autoMaster.setVisible (master);
         if (! master) { mute.setBounds (in, y, half, 20); solo.setBounds (in + half, y, half, 20); y += 22; }
         if (track.isAudio()) { arm.setBounds (in, y, half, 20); input.setBounds (in + half, y, half, 20); y += 22; }
         if (! master) { toMaster.setBounds (in, y, cw, 20); y += 22; }

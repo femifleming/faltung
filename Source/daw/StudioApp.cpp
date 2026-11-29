@@ -11,7 +11,7 @@ namespace fal::daw
 class StudioApp : public juce::JUCEApplication, private juce::AudioIODeviceCallback, private juce::MenuBarModel
 {
 public:
-    const juce::String getApplicationName() override { return juce::String (kDeep ? "faltung deep " : "faltung ") + studioInfo().code; }
+    const juce::String getApplicationName() override { return juce::String ("faltung ") + studioInfo().code; }
     const juce::String getApplicationVersion() override { return JucePlugin_VersionString; }
     bool moreThanOneInstanceAllowed() override { return true; }
 

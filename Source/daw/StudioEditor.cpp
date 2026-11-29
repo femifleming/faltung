@@ -503,7 +503,6 @@ public:
     /** one click: ms0 on the master listens for twenty seconds of the track and sets itself once */
     bool autoMaster()
     {
-        if (kDeep) { say ("ms0 is not part of faltung deep"); return false; }
         Device* ms = nullptr;
         for (auto& d : s.master->inserts) if (d->typeId == "fal:ms0") ms = d.get();
         if (! ms) ms = s.addInsert (*s.master, s.createDevice ("fal:ms0"));

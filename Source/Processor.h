@@ -20,10 +20,12 @@ struct LoopSample
 class Processor : public juce::AudioProcessor, public ui::ProgramLoader
 {
 public:
-    explicit Processor (Pid product);
+    /** deep: the faltung deep flavour (names, kit, presets, dark look); the plug-ins take their build's, sndstudio picks per device */
+    explicit Processor (Pid product, bool deep = kDeep);
     ~Processor() override;
 
     const Pid pid;
+    const bool deep;
     const ProductInfo& pinfo;
     juce::AudioProcessorValueTreeState apvts;
 
@@ -39,7 +41,7 @@ public:
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override;
-    int getNumPrograms() override { return std::max (1, (int) presets (pid).size()); }
+    int getNumPrograms() override { return std::max (1, (int) presets (pid, deep).size()); }
     int getCurrentProgram() override { return currentProgram; }
     void setCurrentProgram (int) override;      // from the host: re-selecting the current program is a no-op
     void loadProgram (int) override;            // from the plug-in's own window: always applies the preset
@@ -171,7 +173,7 @@ private:
     void processSynth (juce::AudioBuffer<float>&, juce::MidiBuffer&, const Transport&);
     Smooth masterSm;
 
-    static BusesProperties busesFor (Pid);
+    static BusesProperties busesFor (Pid, bool deep);
     Transport readTransport();
     VoiceParams readVoice (const juce::String& pre, VType t) const;
     void triggerKit (int v, float vel);

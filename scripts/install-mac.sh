@@ -21,6 +21,7 @@ for d in "$B"/faltung_*_artefacts/Release; do
     if [ -d "$d/Standalone/$n.app" ]; then rm -rf "$apps/$n.app"; cp -R "$d/Standalone/$n.app" "$apps/"; fi
     echo "installed $n"
 done
+rm -rf "/Applications/faltung deep/faltung deep sndstudio.app"   # (gone: one sndstudio carries both suites now)
 # Partials, Cloudfin, ConvoSolution, ObliqSound and ObliqSonic: their apps go straight into /Applications
 for n in Partials Cloudfin ConvoSolution ObliqSound ObliqSonic; do
     for d in "$B/partials/${n}_artefacts/Release" "$B/cloudfin/${n}_artefacts/Release" "$B/convosolution/${n}_artefacts/Release" "$B/obliqsound/${n}_artefacts/Release"; do

@@ -11,7 +11,7 @@
 #include <iostream>
 
 using namespace fal::daw;
-using fal::kDeep; using fal::Rng; using fal::kTwoPi;   // (not all of fal: its kit Pattern would collide with the studio's)
+using fal::Rng; using fal::kTwoPi;   // (not all of fal: its kit Pattern would collide with the studio's)
 
 static int failures = 0;
 static void check (bool ok, const juce::String& what) { if (! ok) { ++failures; std::cout << "  FAIL " << what << "\n"; } }
@@ -177,7 +177,7 @@ int main (int argc, char** argv)
             for (auto& t : Session::internalInstrumentTypes()) add (t, "instrument");
             for (auto& t : Session::internalEffectTypes()) add (t, "effect");
             for (auto& t : studioDeviceTypes()) add (t, "studio");
-            auto* root = new juce::DynamicObject(); root->setProperty ("suite", kDeep ? "faltung deep" : "faltung"); root->setProperty ("devices", devs);
+            auto* root = new juce::DynamicObject(); root->setProperty ("suite", "faltung + faltung deep"); root->setProperty ("devices", devs);
             juce::Array<juce::var> tn; for (auto& n : Session::templateNames()) tn.add (n); root->setProperty ("templates", tn);
             juce::Array<juce::var> dn; for (auto& n : divisionNames()) dn.add (n); root->setProperty ("divisions", dn);
             out.replaceWithText (juce::JSON::toString (juce::var (root)));
@@ -236,7 +236,7 @@ int main (int argc, char** argv)
         s.tracks[2]->solo.store (false);
 
         bool ms0 = false; for (auto& d : s.master->inserts) if (d->typeId == "fal:ms0") { ms0 = true; check (d->bypass.load(), "ms0 bypassed for ableton"); }
-        check (ms0 || kDeep, "ms0 on the master");
+        check (ms0, "ms0 on the master");
         // the strip's level reaches the output
         s.tracks[0]->mixer->setBase (MP_LEVEL, 0.0f);
         { auto r6 = render (p, 1.0); check (r6.peak[0] < r.peak[0] * 0.95f, "level down: the kick is gone"); }
@@ -821,7 +821,7 @@ int main (int argc, char** argv)
             auto dir = juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory();
             for (int up = 0; up < 5 && f == juce::File(); ++up)
             {
-                auto cand = dir.getChildFile (kDeep ? "faltung_deep_dl4_artefacts/Release/VST3/faltung deep dl4.vst3" : "faltung_dl4_artefacts/Release/VST3/faltung dl4.vst3");
+                auto cand = dir.getChildFile ("faltung_dl4_artefacts/Release/VST3/faltung dl4.vst3");
                 if (cand.exists()) f = cand;
                 dir = dir.getParentDirectory();
             }
@@ -1458,7 +1458,6 @@ int main (int argc, char** argv)
         se->key (juce::KeyPress ('m', juce::ModifierKeys(), 'm')); check (s.tracks[0]->muted(), "m mutes the selected track");
         se->key (juce::KeyPress ('m', juce::ModifierKeys(), 'm')); check (! s.tracks[0]->muted(), "and unmutes");
         // auto master: one click, ms0 listens while the track plays and sets itself
-        if (! kDeep)
         {
             Device* ms = nullptr; for (auto& d : s.master->inserts) if (d->typeId == "fal:ms0") ms = d.get();
             check (ms && ms->bypass.load(), "ms0 is on the master, bypassed");
@@ -1483,7 +1482,52 @@ int main (int argc, char** argv)
     if (section ("templates + devices 2"))
     {
         StudioProcessor p; auto& s = p.session;
-        check (Session::templateNames().size() == 9, "nine templates");
+        check (Session::templateNames().size() == 12, "twelve templates (three of them deep house)");
+        // one studio for both suites: the deep house templates are made of the faltung deep devices, ms0 still on the master
+        for (int k = 9; k <= 11; ++k)
+        {
+            s.newFromTemplate (k);
+            bool allDeep = ! s.tracks.empty(), ms0 = false;
+            for (auto& t : s.tracks) if (! t->instrument || ! t->instrument->typeId.startsWith ("deep:") || ! t->instrument->deep) allDeep = false;
+            for (auto& r : s.returns) for (auto& d : r->inserts) if (! d->typeId.startsWith ("deep:")) allDeep = false;
+            for (auto& d : s.master->inserts) if (d->typeId == "fal:ms0") ms0 = true;
+            check (allDeep && ms0, "deep template on deep devices: " + Session::templateNames()[k]);
+        }
+        {
+            const auto inst = Session::internalInstrumentTypes(), fx = Session::internalEffectTypes();
+            check (inst.contains ("fal:kt1") && inst.contains ("fal:wb1") && inst.contains ("deep:kt1") && inst.contains ("deep:sb1") && ! inst.contains ("deep:wb1")
+                   && fx.contains ("fal:ms0") && fx.contains ("deep:dl4") && ! fx.contains ("deep:ms0"), "both suites in the device list (ms0: faltung's only)");
+            s.newFromTemplate (0);
+            auto* a = s.addTrack ("light kit"); s.setInstrument (*a, s.createDevice ("fal:kt1"));
+            auto* b = s.addTrack ("deep kit"); s.setInstrument (*b, s.createDevice ("deep:kt1"));
+            s.addInsert (*b, s.createDevice ("deep:dl4"));
+            auto* fa = a->instrument ? dynamic_cast<fal::Processor*> (a->instrument->processor()) : nullptr;
+            auto* fb = b->instrument ? dynamic_cast<fal::Processor*> (b->instrument->processor()) : nullptr;
+            check (fa && fb && ! fa->deep && fb->deep && a->instrument->name == "kt1 kit" && b->instrument->name == "kt1 kit (deep)"
+                   && fa->getBus (false, 2)->getName() == "sd2" && fb->getBus (false, 2)->getName() == "rm2"
+                   && fa->getProgramName (0) != fb->getProgramName (0), "a faltung kit and a deep kit side by side (their own voices and presets)");
+            for (auto* t : { a, b }) { s.editPattern (*t, 0, [] (Pattern& pt) { pt = Pattern(); for (int k = 0; k < 16; k += 4) pt.s[(size_t) k].on = true; }); s.launch (*t, 0); }
+            s.tracks[0]->mixer->setBase (MP_MUTE, 1.0f);
+            auto rr = render (p, 1.0); float pk = 0; for (float x : rr.peak) pk = std::max (pk, x);
+            check (pk > 0.02f, "both kits play");
+            // save / load keeps each device's flavour
+            auto x = s.save(); StudioProcessor q; juce::String e2; q.session.load (*x, &e2);
+            auto* qa = q.session.tracks.size() > 2 ? q.session.tracks[1]->instrument.get() : nullptr;
+            auto* qb = q.session.tracks.size() > 2 ? q.session.tracks[2]->instrument.get() : nullptr;
+            check (e2.isEmpty() && qa && qb && ! qa->deep && qb->deep && q.session.tracks[2]->inserts.size() == 1 && q.session.tracks[2]->inserts[0]->deep, "save / load keeps faltung and deep devices apart");
+            // a project saved by the former faltung deep studio ("suite" deep, its deep devices named "fal:…") opens on the deep devices
+            x->setAttribute ("suite", "deep");
+            std::function<void (juce::XmlElement&)> toOld = [&] (juce::XmlElement& e)
+            {
+                const auto ty = e.getStringAttribute ("type");
+                if (ty.startsWith ("deep:")) e.setAttribute ("type", "fal:" + ty.substring (5));
+                for (auto* c : e.getChildIterator()) toOld (*c);
+            };
+            toOld (*x);
+            StudioProcessor o; juce::String e3; o.session.load (*x, &e3);
+            auto* ob = o.session.tracks.size() > 2 ? o.session.tracks[2]->instrument.get() : nullptr;
+            check (e3.isEmpty() && ob && ob->deep && ob->typeId == "deep:kt1" && o.session.tracks[2]->inserts.size() == 1 && o.session.tracks[2]->inserts[0]->typeId == "deep:dl4", "a project of the former deep studio opens on the deep devices");
+        }
         s.newFromTemplate (5);
         check (std::abs (s.tempo() - 172.0f) < 0.1f && s.tracks.size() == 8 && s.tracks[7]->inserts.size() == 1 && s.tracks[7]->keyTrack.load() == s.tracks[0]->uid, "bass first: 172 bpm, the bass ducked by the kick");
         s.newFromTemplate (6);

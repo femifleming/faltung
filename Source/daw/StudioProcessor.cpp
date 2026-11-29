@@ -108,7 +108,7 @@ void StudioProcessor::setStateInformation (const void* data, int size)
 
 juce::File StudioProcessor::projectsDir()
 {
-    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (kDeep ? "faltung deep sndstudio" : "faltung sndstudio");
+    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("faltung sndstudio");
     d.createDirectory();
     return d;
 }

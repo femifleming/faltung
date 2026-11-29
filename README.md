@@ -60,8 +60,8 @@ and standalone on Linux. (ObliqSound and ObliqSonic on Windows and Linux keep an
 
 ## sndstudio
 
-A whole studio made from the suite, for producing full-length microhouse / rominimal (and deep house, in *faltung deep sndstudio*)
-tracks. **A standalone application only** (no VST3 / AU / VST2 / LV2 versions): its own audio engine drives the interface you
+A whole studio made from both suites, for producing full-length microhouse / rominimal and deep house tracks: the faltung and the
+faltung deep devices side by side in one application. **A standalone application only** (no VST3 / AU / VST2 / LV2 versions): its own audio engine drives the interface you
 choose, with up to **128 output channels**, so in *multi-out* every track, return and the master can also go out on its own
 channels — to an interface, or through a loopback device such as BlackHole into Ableton (or any other DAW) to be mixed there.
 
@@ -112,7 +112,7 @@ performance beyond what production needs.
 The deep house twin: the same engines, retuned and re-preset for warm, swung house — round kicks, wooden
 rims, soft room claps, shakers and congas, chord stabs and sub bass. Seventeen plug-ins (no mastering bus,
 no Partials): **kt1** kit (kick, rim, clap, closed / open hat, shaker, conga, tom), **kt2** loop, the eight
-modules **bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9**, the six effects **mc3 dl4 rv5 sw6 fl7 gl8** and **sb1 stabs** (plus the *faltung deep sndstudio* application) — sb1 is
+modules **bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9**, the six effects **mc3 dl4 rv5 sw6 fl7 gl8** and **sb1 stabs** (all of them also inside [sndstudio](#sndstudio), next to the faltung devices) — sb1 is
 the bass synth with a chord section (one key plays a minor 9, minor 7, 6/9 … in close, open or drop-2 voicing)
 and organ, electric piano, pad, stab and sub presets. Every plug-in is named *faltung deep …* and opens on a
 deep house preset.
