@@ -1,4 +1,4 @@
-# Cloudfin: part of the faltung bundle. JUCE, the VST2 headers and the faltung fonts and controls
+# Cloudfin: part of the faltung bundle. JUCE and the faltung fonts and controls
 # (Source/Ui.*, FaltungData) live at the top of the repository, so build it from there:
 #   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target Cloudfin_All
 set(CF_VERSION 1.3.0)
@@ -8,16 +8,13 @@ if(NOT TARGET FaltungData)
 endif()
 set(BUNDLE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
-# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux; VST2 everywhere (FST headers)
+# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux (no VST2 since faltung 1.5.0)
 if(APPLE)
     set(CF_FORMATS AU VST3 Standalone)
 elseif(UNIX)
     set(CF_FORMATS VST3 LV2 Standalone)
 else()
     set(CF_FORMATS VST3 Standalone)
-endif()
-if(FALTUNG_BUILD_VST2)
-    list(APPEND CF_FORMATS VST)
 endif()
 
 juce_add_plugin(Cloudfin
@@ -39,7 +36,6 @@ juce_add_plugin(Cloudfin
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     AU_MAIN_TYPE kAudioUnitType_Effect
     VST3_CATEGORIES Fx
-    VST2_CATEGORY kPlugCategEffect
     COPY_PLUGIN_AFTER_BUILD ${CLOUDFIN_COPY_AFTER_BUILD})
 
 set(CF_UI ${BUNDLE_ROOT}/Source/Ui.cpp)

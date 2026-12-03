@@ -5,7 +5,6 @@ build/
 dist/
 app/build/
 host/build/
-host2/vst2host
 old-installs/
 renders/
 .DS_Store

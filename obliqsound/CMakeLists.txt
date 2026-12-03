@@ -1,4 +1,4 @@
-# ObliqSound / ObliqSonic: part of the faltung bundle. JUCE, the VST2 headers and the faltung fonts and
+# ObliqSound / ObliqSonic: part of the faltung bundle. JUCE and the faltung fonts and
 # controls (Source/Ui.*, FaltungData) live at the top of the repository, so build it from there:
 #   obliqsound/sc/fetch_sc.sh        (once: fetches SuperCollider 3.13 and builds its server as a library)
 #   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target ObliqSound_All ObliqSonic_All ObliqTest
@@ -129,8 +129,8 @@ function(obliq_resources NAME)
     add_dependencies(${NAME}Resources OblqUGens ${STOCK_TARGETS})
 endfunction()
 # copies the staged resources into a built target. Bundles (every macOS format, every VST3) keep them in
-# Contents/Resources; a bare program or library (Windows / Linux apps, LV2, VST2) in a "<Name> Resources" folder
-# beside it (named after the product, so both VST2s can sit in one plug-in folder).
+# Contents/Resources; a bare program or library (Windows / Linux apps, LV2) in a "<Name> Resources" folder
+# beside it (named after the product).
 function(obliq_give_resources T NAME IS_BUNDLE)
     set(R ${CMAKE_CURRENT_BINARY_DIR}/res/${NAME})
     if(IS_BUNDLE)
@@ -153,9 +153,6 @@ elseif(UNIX)
     set(OBLIQ_FORMATS VST3 LV2 Standalone)
 else()
     set(OBLIQ_FORMATS VST3 Standalone)
-endif()
-if(FALTUNG_BUILD_VST2)
-    list(APPEND OBLIQ_FORMATS VST)
 endif()
 
 set(OBLIQ_UI ${BUNDLE_ROOT}/Source/Ui.cpp)
@@ -182,7 +179,6 @@ function(obliq NAME SONIC CODE ICON DESC)
         EDITOR_WANTS_KEYBOARD_FOCUS TRUE
         AU_MAIN_TYPE kAudioUnitType_MusicDevice
         VST3_CATEGORIES Instrument Synth
-        VST2_CATEGORY kPlugCategSynth
         LV2URI "urn:obliqsound:${NAME}"
         MICROPHONE_PERMISSION_ENABLED FALSE
         COPY_PLUGIN_AFTER_BUILD FALSE)

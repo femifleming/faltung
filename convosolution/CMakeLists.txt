@@ -1,4 +1,4 @@
-# ConvoSolution: part of the faltung bundle. JUCE, the VST2 headers and the faltung fonts and controls
+# ConvoSolution: part of the faltung bundle. JUCE and the faltung fonts and controls
 # (Source/Ui.*, FaltungData) live at the top of the repository, so build it from there:
 #   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target ConvoSolution_All ECRTest
 set(ECR_VERSION 1.1.0)
@@ -8,16 +8,13 @@ if(NOT TARGET FaltungData)
 endif()
 set(BUNDLE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
-# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux; VST2 everywhere (FST headers)
+# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux (no VST2 since faltung 1.5.0)
 if(APPLE)
     set(ECR_FORMATS AU VST3 Standalone)
 elseif(UNIX)
     set(ECR_FORMATS VST3 LV2 Standalone)
 else()
     set(ECR_FORMATS VST3 Standalone)
-endif()
-if(FALTUNG_BUILD_VST2)
-    list(APPEND ECR_FORMATS VST)
 endif()
 
 # the eight built-in responses (CC BY 4.0, OpenAIR; see Resources/IR-CREDITS.txt)
@@ -60,7 +57,6 @@ juce_add_plugin(ConvoSolution
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     AU_MAIN_TYPE kAudioUnitType_Effect
     VST3_CATEGORIES Fx Reverb
-    VST2_CATEGORY kPlugCategRoomFx
     LV2URI "urn:convosolution:convosolution"
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "Audio input is processed by the reverb in the standalone app."

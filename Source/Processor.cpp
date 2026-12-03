@@ -297,7 +297,7 @@ void Processor::processKit (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& 
     // where does each voice go: its own output if that bus is on, otherwise the main pair
     std::array<float*, 8> outL {}, outR {};
     auto mainBus = getBusBuffer (buffer, false, 0);
-    // VST3 hosts switch the extra buses on only when they are routed; AU and VST2 keep them all on,
+    // VST3 hosts switch the extra buses on only when they are routed; AU hosts keep them all on,
     // so there a voice moves to its own output only with "separate outputs"
     const bool ownOuts = wrapperType == wrapperType_VST3 || param ("outs") > 0.5f;
     for (int v = 0; v < kKitVoices; ++v)

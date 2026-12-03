@@ -1,13 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
-# Part of the faltung bundle: JUCE and the VST2 headers live at the top of the repo.
+# Part of the faltung bundle: JUCE lives at the top of the repo.
 # Builds on its own too: cmake -S partials -B build-partials
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS")
 project(Partials VERSION 1.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(PARTIALS_COPY_AFTER_BUILD "Install into the user plug-in folders after building" OFF)
-
-option(PARTIALS_BUILD_VST2 "Also build the VST2-compatible plug-in (uses the FST headers)" ON)
 
 set(BUNDLE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 if(NOT COMMAND juce_add_plugin)
@@ -17,20 +15,13 @@ if(NOT COMMAND juce_add_plugin)
     add_subdirectory("${BUNDLE_ROOT}/JUCE" "${CMAKE_BINARY_DIR}/JUCE")
 endif()
 
-# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux; VST2 everywhere
+# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux (no VST2 since faltung 1.5.0)
 if(APPLE)
     set(PT_FORMATS AU VST3 Standalone)
 elseif(UNIX)
     set(PT_FORMATS VST3 LV2 Standalone)
 else()
     set(PT_FORMATS VST3 Standalone)
-endif()
-if(PARTIALS_BUILD_VST2)
-    # FST: clean-room, GPL-licensed headers for the VST2 plug-in interface
-    if(NOT TARGET juce_vst2_sdk)
-        juce_set_vst2_sdk_path("${BUNDLE_ROOT}/third_party/vst2-fst")
-    endif()
-    list(APPEND PT_FORMATS VST)
 endif()
 
 juce_add_plugin(Partials
@@ -50,7 +41,6 @@ juce_add_plugin(Partials
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
-    VST2_CATEGORY kPlugCategSynth
     LV2URI "urn:partials:partials"
     COPY_PLUGIN_AFTER_BUILD ${PARTIALS_COPY_AFTER_BUILD})
 

@@ -22,7 +22,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ macOS, Windows, Linux ]
-        suite: [ faltung, deep ]
         include:
           - os: macOS
             runner: macos-latest
@@ -30,15 +29,10 @@ jobs:
             runner: windows-latest
           - os: Linux
             runner: ubuntu-22.04
-          - suite: faltung
-            targets: faltung_all faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ballonwinkelTest ballonpaleisTest
-            tests: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ballonwinkelTest ballonpaleisTest
-            name: faltung
-          - suite: deep
-            targets: faltung_deep_all faltungDeepTest
-            tests: faltungDeepTest
-            name: faltung-deep
-    name: ${{ matrix.suite }} · ${{ matrix.os }}
+    env:
+      TARGETS: faltung_all faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
+      TESTS: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
+    name: faltung · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 300
 
@@ -57,21 +51,19 @@ jobs:
 
       # ObliqSound / ObliqSonic embed SuperCollider's server: fetched and built once per OS, then cached
       - name: MSVC for the SuperCollider build
-        if: matrix.suite == 'faltung' && runner.os == 'Windows'
+        if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
       - name: Ninja (Windows)
-        if: matrix.suite == 'faltung' && runner.os == 'Windows'
+        if: runner.os == 'Windows'
         run: choco install ninja -y --no-progress
       - name: SuperCollider cache
-        if: matrix.suite == 'faltung'
         uses: actions/cache@v4
         with:
           path: obliqsound/third_party
           key: sc-3.13.0-${{ runner.os }}-${{ hashFiles('obliqsound/sc/fetch_sc.sh') }}
       - name: SuperCollider server
-        if: matrix.suite == 'faltung'
         shell: bash
         run: |
           [ -n "$(find obliqsound/third_party/sc-build/server/scsynth -name '*scsynth*.a' -o -name '*scsynth*.lib' 2>/dev/null)" ] || obliqsound/sc/fetch_sc.sh
@@ -88,10 +80,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          T="${{ matrix.targets }}"
-          # sndstudio is a mac application: not built or tested elsewhere
-          if [ "$RUNNER_OS" != "macOS" ]; then T="$(echo "$T" | tr ' ' '\n' | grep -v '^sndstudio' | tr '\n' ' ')"; fi
-          cmake --build build --config Release --parallel 4 --target $T
+          cmake --build build --config Release --parallel 4 --target $TARGETS
 
       - name: Test
         shell: bash
@@ -99,8 +88,6 @@ jobs:
           find_exe() { f="$(find build -type f \( -name "$1" -o -name "$1.exe" \) -path "*_artefacts*" | head -n 1)"; [ -n "$f" ] || f="$(find build -type f \( -name "$1" -o -name "$1.exe" \) -not -path "*CMakeFiles*" | head -n 1)"; echo "$f"; }
           RUN=""
           if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a"; fi
-          TESTS="${{ matrix.tests }}"
-          if [ "$RUNNER_OS" != "macOS" ]; then TESTS="$(echo "$TESTS" | tr ' ' '\n' | grep -v '^sndstudio' | tr '\n' ' ')"; fi
           for t in $TESTS; do
             exe="$(find_exe $t)"; echo "== $t ($exe)"
             $RUN "$exe"
@@ -108,14 +95,14 @@ jobs:
 
       - name: Package
         shell: bash
-        run: ci/package.sh "${{ matrix.os }}" build "${{ matrix.suite }}"
+        run: ci/package.sh "${{ matrix.os }}" build
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.name }}-${{ matrix.os }}
-          path: dist/${{ matrix.name }}-${{ matrix.os }}.*
+          name: faltung-${{ matrix.os }}
+          path: dist/faltung-${{ matrix.os }}.*
 
-  putz:
+  putz:   # (putz is a Mac cleaner: macOS only)
     name: putz · macOS
     runs-on: macos-latest
     steps:

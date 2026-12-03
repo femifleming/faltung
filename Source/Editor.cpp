@@ -673,7 +673,7 @@ public:
         // (two lines in the left column: one long line ran under the voice panel's last row)
         g.drawText (ui::U ("click a strip or row name to select + play · midi c1–g1 plays ") + kitVoice (0, p.deep).id + ui::U ("–") + kitVoice (7, p.deep).id,
                     Rectangle<float> (36.0f, 388.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
-        g.drawText (ui::U ("multi-out: enable outputs 2–9 in your host (au / vst2: also switch on separate outs)"),
+        g.drawText (ui::U ("multi-out: enable outputs 2–9 in your host (au: also switch on separate outs)"),
                     Rectangle<float> (36.0f, 402.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
     }
 
