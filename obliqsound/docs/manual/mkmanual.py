@@ -152,7 +152,7 @@ def cover(c, d):
     y = 92 * mm
     for line in ('polyphonic synthesizer and field-recording instrument',
                  'its twin: the same instrument as an ambisonics sound source, up to 7th order',
-                 'vst3 · au · lv2 · clap (obliqsonic) · desktop app   macos, windows, linux'):
+                 'vst3 · au · lv2 · desktop app   macos, windows, linux'):
         c.drawString(22 * mm, y, line); y -= 5.5 * mm
     c.setFont('Plex', 8); c.setFillColor(GREEN)
     c.drawString(22 * mm, 20 * mm, 'version %s · december 2026 · github.com/femifleming/faltung' % VERSION)
@@ -203,13 +203,12 @@ TABLE([['item', 'where it goes'],
        ['ObliqSound.vst3, ObliqSonic.vst3', 'macOS: ~/Library/Audio/Plug-Ins/VST3/<br/>Windows: C:\\Program Files\\Common Files\\VST3\\<br/>Linux: ~/.vst3/'],
        ['ObliqSound.component, ObliqSonic.component (Audio Units, macOS only)', '~/Library/Audio/Plug-Ins/Components/'],
        ['ObliqSound.lv2, ObliqSonic.lv2 (LV2, Linux only)', '~/.lv2/'],
-       ['ObliqSonic.clap (CLAP)', 'macOS: ~/Library/Audio/Plug-Ins/CLAP/<br/>Windows: C:\\Program Files\\Common Files\\CLAP\\<br/>Linux: ~/.clap/<br/>(on Windows and Linux copy the <b>ObliqSonic Resources</b> folder beside it too)'],
        ['desktop apps', 'macOS: ObliqSound.app and ObliqSonic.app in /Applications/<br/>Windows and Linux: a folder holding the program and its <b>ObliqSound Resources</b> (or <b>ObliqSonic Resources</b>) folder; keep the two together, anywhere you like'],
        ['factory presets', 'inside each plug-in'],
        ['your presets', 'presets.json in a folder named after the instrument, in<br/>macOS: ~/Library/Application Support/<br/>Windows: AppData\\Roaming\\<br/>Linux: ~/.config/']],
       [70, 100], lower=())
 P('A .vst3 is a folder on every system (a "bundle"): copy the whole folder, not only the file inside it. The layout, presets and recordings live in it. '
-  'ObliqSonic is also a CLAP plug-in. There is no VST2 since faltung 1.5.0.')
+  'There is no VST2 since faltung 1.5.0.')
 P('Both are instruments, listed under the manufacturer <b>ObliqSound</b>. The sound engine is SuperCollider\'s synthesis server, '
   'embedded in the plug-in: nothing else needs to be installed.')
 H2('Requirements')
@@ -584,7 +583,7 @@ TABLE([['', ''],
        ['MIDI', 'Notes, velocity, pitch bend, mod wheel, channel pressure, any 4 CCs (any channel)'],
        ['ObliqSound output', 'Stereo'],
        ['ObliqSonic output', 'Up to 64 channels, 7th-order Ambisonics (by default), ACN / SN3D; 22 moving point sources'],
-       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, desktop app. Windows (x64): VST3, desktop app. Linux (x86-64): VST3, LV2, desktop app. ObliqSonic also CLAP on all three'],
+       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, desktop app. Windows (x64): VST3, desktop app. Linux (x86-64): VST3, LV2, desktop app'],
        ['source', 'github.com/femifleming/faltung. From the faltung root: <font name="Plex">obliqsound/sc/fetch_sc.sh</font> once, then '
         '<font name="Plex">cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build --target ObliqSound_All ObliqSonic_All ObliqSoundTest ObliqSonicTest</font>. '
         'The two Test tools check the sound, the presets, the state and every page, and write the pictures in this manual']], [40, 130], head=False)

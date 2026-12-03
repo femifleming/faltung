@@ -30,7 +30,7 @@ jobs:
           - os: Linux
             runner: ubuntu-22.04
     env:
-      TARGETS: faltung_all faltungTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ObliqSonic_CLAP obliq_sonic
+      TARGETS: faltung_all faltungTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest obliq_sonic
       TESTS: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
     name: faltung · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
@@ -100,22 +100,6 @@ jobs:
           R="$(cd "$(dirname "$(dirname "$D")")" && (pwd -W 2>/dev/null || pwd))"
           S="$(find build -type f \( -name obliq_sonic -o -name obliq_sonic.exe \) | head -n 1)"
           "$S" "$R/plugins" "$R/defs" 64 7 && "$S" "$R/plugins" "$R/defs" 64 3
-
-      - name: CLAP validator (ObliqSonic)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case "$RUNNER_OS" in macOS) asset=macos-universal ;; Windows) asset=windows ;; Linux) asset=ubuntu-22.04 ;; esac
-          mkdir -p cv && cd cv
-          gh release download 0.4.1 -R free-audio/clap-validator -p "*-$asset.zip"
-          unzip -q -o *.zip
-          for t in *.tar.gz; do [ -e "$t" ] && tar xzf "$t"; done
-          cd ..
-          CV="$(find cv -type f \( -name clap-validator -o -name clap-validator.exe \) | head -n 1)"; chmod +x "$CV"
-          C="$(find build -path '*_artefacts*' -name 'ObliqSonic.clap' | head -n 1)"
-          RUN=""; if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a"; fi
-          $RUN "$CV" validate --only-failed "$C"
 
       - name: Package
         shell: bash

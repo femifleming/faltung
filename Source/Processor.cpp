@@ -975,10 +975,7 @@ void Processor::setStateInformation (const void* data, int size)
     xml->deleteAllChildElementsWithTagName ("deepbank");
     xml->deleteAllChildElementsWithTagName ("sample");
     apvts.replaceState (juce::ValueTree::fromXml (*xml));
-    // tell the host every value again: a restored value that equals what the processor already held (a switch the host
-    // had set to 0.47, which reads as off) sends no change by itself, and a VST3 host would keep showing its own number
-    // (only in a VST3 host: sndstudio's devices and the tests keep the plain restore)
-    if (wrapperType == wrapperType_VST3) for (auto* prm : getParameters()) prm->sendValueChangedMessageToListeners (prm->getValue());
+    ui::snapRestoredValues (*this);
 }
 
 // ---- wb1 wub ---------------------------------------------------------------------------------------

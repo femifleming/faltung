@@ -113,4 +113,8 @@ Every request typed while this was being designed and built with Claude Code, in
 
 > 2026-12-03: spatial plug-ins at high resolution + CLAP
 
-(2.4.0, faltung 1.5.0: ObliqSonic up to 7th order Ambisonics (64 channels), 7th by default, with an Ambisonic Order parameter and menu; the Audio Unit starts at 3rd; sessions keep their order (a saved order wins; older sessions on a 16-channel track stay 3rd). Each point is encoded every 16 samples instead of once per 64, the Doppler delay read with cubic interpolation. ObliqSonic as a CLAP (ObliqSound stays VST3 / AU / app).)
+(2.4.0, faltung 1.5.0: ObliqSonic up to 7th order Ambisonics (64 channels), 7th by default, with an Ambisonic Order parameter and menu; the Audio Unit starts at 3rd; sessions keep their order (a saved order wins; older sessions on a 16-channel track stay 3rd). Each point is encoded every 16 samples instead of once per 64, the Doppler delay read with cubic interpolation.)
+
+> 2026-12-03: forget clap on everything
+
+(No CLAP build: ObliqSonic stays VST3 / AU / LV2 / app, with the 7th-order default and the finer encoding.)

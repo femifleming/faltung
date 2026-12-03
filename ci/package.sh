@@ -40,17 +40,6 @@ product() {   # product <folder name> <target> <file name>
     return 0   # optional formats above may be missing; that is not a failure
 }
 
-clap() {   # clap <folder name> <target> <file name>: the CLAP of a product (and, outside macOS, its resources beside it)
-    local name="$1" tgt="$2" file="$3"
-    local A; A="$(art "$tgt")"
-    local P="$OUT/$name"; mkdir -p "$P"
-    cp -R "$A/CLAP/$file.clap" "$P/"
-    case "$OS" in
-        macOS) codesign --force --deep -s - "$P/$file.clap" ;;
-        *) [ -d "$A/CLAP/$file Resources" ] && cp -R "$A/CLAP/$file Resources" "$P/" || true ;;
-    esac
-}
-
 app_only() {   # app_only <folder name> <target> <file name>: a standalone application without plug-in formats
     local name="$1" tgt="$2" file="$3"
     local A; A="$(art "$tgt")"
@@ -73,7 +62,6 @@ cp "$ROOT/convosolution/Resources/IR-CREDITS.txt" "$OUT/ConvoSolution/"
 if [ -d "$B/obliqsound/ObliqSound_artefacts" ]; then   # (needs SuperCollider's server: skipped when it was not built)
     product ObliqSound ObliqSound ObliqSound
     product ObliqSonic ObliqSonic ObliqSonic
-    clap ObliqSonic ObliqSonic ObliqSonic   # (ObliqSonic is also a CLAP; ObliqSound is not)
     cp "$ROOT/obliqsound/docs/manual/obliqsound Manual.pdf" "$OUT/"
 fi
 cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual-deep/faltung deep Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"
@@ -112,7 +100,6 @@ single() {   # single <archive name> <folder in the suite> <manual file in the s
 Copy what is here to where macOS keeps it:
   *.vst3       ->  ~/Library/Audio/Plug-Ins/VST3/
   *.component  ->  ~/Library/Audio/Plug-Ins/Components/   (Audio Unit)
-  *.clap       ->  ~/Library/Audio/Plug-Ins/CLAP/
   *.app        ->  /Applications/  (or anywhere)
 The builds are not notarised: if macOS refuses one, run once in Terminal
   xattr -dr com.apple.quarantine <the copied file>
@@ -123,7 +110,6 @@ TXT
             Windows) cat <<'TXT'
 Copy what is here to where Windows keeps it:
   *.vst3 (a folder)  ->  C:\Program Files\Common Files\VST3\
-  *.clap             ->  C:\Program Files\Common Files\CLAP\   (with its "... Resources" folder beside it)
   *.exe              ->  anywhere (keep a "... Resources" folder next to it if there is one)
 Then rescan the plug-ins in your host.
 TXT
@@ -132,7 +118,6 @@ TXT
 Copy what is here to where Linux hosts look:
   *.vst3 (a folder)  ->  ~/.vst3/
   *.lv2 (a folder)   ->  ~/.lv2/
-  *.clap             ->  ~/.clap/   (with its "... Resources" folder beside it)
   the program        ->  anywhere, e.g. ~/.local/bin (keep a "... Resources" folder next to it if there is one)
 Then rescan the plug-ins in your host.
 TXT

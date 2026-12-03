@@ -128,6 +128,21 @@ public:
     juce::String text; Theme theme; bool lit = false;
 };
 
+/** After a state restore in a plug-in host: a switch or a choice the host had set to an in-between value (0.47 for
+    "off") keeps that raw value when the restored setting is the same (the parameter tree sees no change), and the host
+    goes on showing its own number. Every such parameter is set to the exact value of what it now means. (Not in
+    sndstudio or the tests, where the processor is not wrapped.) */
+inline void snapRestoredValues (juce::AudioProcessor& p)
+{
+    if (p.wrapperType == juce::AudioProcessor::wrapperType_Undefined) return;
+    for (auto* prm : p.getParameters())
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
+        {
+            const float v = r->getValue(), exact = r->convertTo0to1 (r->convertFrom0to1 (v));
+            if (std::abs (v - exact) > 1.0e-6f) r->setValueNotifyingHost (exact);
+        }
+}
+
 /** A processor whose presets can be loaded explicitly, even the current one again (the host's setCurrentProgram
     ignores re-selecting the current program, so that restoring a session doesn't put a preset over it) */
 struct ProgramLoader

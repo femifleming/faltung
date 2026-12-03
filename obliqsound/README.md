@@ -4,7 +4,7 @@
 
 <p align="center">
 A polyphonic synthesizer and field-recording instrument, and its spatial twin:<br>
-the same instrument as an Ambisonics sound source, up to 7th order, for the IEM and SPARTA plug-ins (ObliqSonic also as a CLAP).<br>
+the same instrument as an Ambisonics sound source, up to 7th order, for the IEM and SPARTA plug-ins.<br>
 Part of the <a href="https://github.com/femifleming/faltung">faltung</a> bundle: built, released and installed with it.
 </p>
 

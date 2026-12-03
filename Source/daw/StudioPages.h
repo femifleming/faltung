@@ -1992,8 +1992,9 @@ public:
             }
             at += d;
         }
+        const int patternNo = c->pattern;   // (editClips replaces the clip list: c points into the old one afterwards)
         s.editClips (*t, [&] (std::vector<Clip>& cs) { for (auto& x : cs) if (x.id == r.id) { x.notes = std::make_shared<const std::vector<Note>> (v); if (x.name.isEmpty()) x.name = "p" + juce::String (x.pattern + 1) + " notes"; } });
-        ctx.status (juce::String (v.size()) + " notes from pattern " + juce::String (c->pattern + 1));
+        ctx.status (juce::String (v.size()) + " notes from pattern " + juce::String (patternNo + 1));
     }
     void clipEditor (ClipRef ref)
     {

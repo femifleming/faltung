@@ -29,7 +29,6 @@ for n in Partials Cloudfin ConvoSolution ObliqSound ObliqSonic; do
         rm -rf "$P/VST/$n.vst"
         if [ -d "$d/VST3/$n.vst3" ]; then rm -rf "$P/VST3/$n.vst3"; cp -R "$d/VST3/$n.vst3" "$P/VST3/"; fi
         if [ -d "$d/AU/$n.component" ]; then rm -rf "$P/Components/$n.component"; cp -R "$d/AU/$n.component" "$P/Components/"; fi
-        if [ -d "$d/CLAP/$n.clap" ]; then mkdir -p "$P/CLAP"; rm -rf "$P/CLAP/$n.clap"; cp -R "$d/CLAP/$n.clap" "$P/CLAP/"; fi   # (ObliqSonic)
         if [ -d "$d/Standalone/$n.app" ]; then rm -rf "/Applications/$n.app"; cp -R "$d/Standalone/$n.app" "/Applications/"; fi
         echo "installed $n"
     done

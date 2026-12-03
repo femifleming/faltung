@@ -226,13 +226,3 @@ obliq(ObliqSound 0 Obsd icon.png "Polyphonic synthesizer and field-recording ins
 obliq(ObliqSonic 1 Obsc icon_sonic.png "ObliqSound as an Ambisonics sound source, up to 7th order")
 add_custom_target(obliq_all DEPENDS ObliqSound_All ObliqSonic_All)
 
-# ObliqSonic is also a CLAP (VST3 / AU / app as before; ObliqSound stays VST3 / AU / app), through clap-juce-extensions
-# (the submodule third_party/clap-juce-extensions, pinned to 3837f4a; cmake/Clap.cmake patches its wrapper for
-# Ambisonic ports). The .clap carries the same Resources as the VST3: inside its bundle on macOS, beside it elsewhere.
-include(${CMAKE_SOURCE_DIR}/cmake/Clap.cmake)
-clap_add(ObliqSonic "com.obliqsound.ObliqSonic" instrument synthesizer ambisonic)
-if(APPLE)
-    obliq_give_resources(ObliqSonic_CLAP ObliqSonic TRUE)
-else()
-    obliq_give_resources(ObliqSonic_CLAP ObliqSonic FALSE)
-endif()

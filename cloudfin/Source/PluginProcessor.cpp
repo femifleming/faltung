@@ -3,6 +3,7 @@
  #include "PluginEditor.h"
 #endif
 #include <CloudfinData.h>
+#include "../../Source/Ui.h"
 
 using namespace juce;
 using EP = fp::EngineParams;
@@ -556,8 +557,7 @@ void CloudfinProcessor::setStateInformation (const void* data, int sizeInBytes)
             else if (tree.hasProperty ("night"))            // sessions saved before night mode existed
                 themeMode.store ((bool) tree.getProperty ("night") ? 1 : 0);
             apvts.replaceState (tree);
-            // every value to the host again (a restored switch equal to what it held sends no change by itself)
-            if (wrapperType == wrapperType_VST3) for (auto* prm : getParameters()) prm->sendValueChangedMessageToListeners (prm->getValue());
+            fal::ui::snapRestoredValues (*this);
 
             float t[kShapeN];
             StringArray parts;

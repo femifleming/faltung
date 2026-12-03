@@ -325,7 +325,7 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 
 > 2026-12-03: spatial plug-ins at high resolution + CLAP
 
-(ObliqSonic 2.4.0: up to 7th order Ambisonics, 7th by default, an Ambisonic Order parameter (the Audio Unit starts at 3rd; saved sessions keep their order), encoding every 16 samples, a cubic Doppler delay, and a CLAP build — clap-juce-extensions as a submodule pinned to 3837f4a, its wrapper patched at configure time by cmake/Clap.cmake for Ambisonic ports, as in Leitner. ObliqSound stays VST3 / AU / app.)
+(ObliqSonic 2.4.0: up to 7th order Ambisonics, 7th by default, an Ambisonic Order parameter (the Audio Unit starts at 3rd; saved sessions keep their order), encoding every 16 samples, a cubic Doppler delay.)
 
 > 2026-12-03: putz for Windows and Linux
 
@@ -340,3 +340,7 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 > 2026-12-03: Cloudfin opens in the night theme by default
 
 (Cloudfin: a new instance and the app's first launch open in the night theme; a session that saved day or dusk keeps it.)
+
+> 2026-12-03: forget clap on everything
+
+(No CLAP build: ObliqSonic stays VST3 / AU / LV2 / app, with the 7th-order default and the finer encoding.)
