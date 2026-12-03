@@ -2,6 +2,7 @@
 // engine can address up to 128 output channels and 128 input channels of any device (BlackHole 128ch is the way into
 // Ableton), with midi inputs, a midi clock output, the audio settings page and the project menu.
 #include "StudioEditor.h"
+#include "../Processor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
@@ -25,6 +26,22 @@ public:
             scanning = true; quit(); return;
         }
         Session::scannerExecutable() = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+        // --smoke <log file>: the packaged app proves it runs, with no audio device (CI on macOS, Windows, Linux): it opens
+        // its window on the starter project, adds a faltung kit and a faltung deep kit, plays four bars offline, checks the
+        // output and that the deep kit sounded, writes a log (and a picture beside it) and quits with 0 when all is well
+        if (const int si = args.indexOf ("--smoke"); si >= 0 && si + 1 < args.size())
+        {
+            smokeLog = juce::File::getCurrentWorkingDirectory().getChildFile (args[si + 1].unquoted());
+            selfTesting = true;
+            juce::PropertiesFile::Options o0;
+            o0.applicationName = "smoke"; o0.filenameSuffix = "settings"; o0.storageFormat = juce::PropertiesFile::storeAsXML;
+            settings = std::make_unique<juce::PropertiesFile> (smokeLog.getSiblingFile ("smoke.settings"), o0);
+            processor.reset (dynamic_cast<StudioProcessor*> (createPluginFilter()));
+            processor->session.newFromTemplate (1);
+            window = std::make_unique<MainWindow> (*this);
+            smoke = std::make_unique<Smoke> (*this);
+            return;
+        }
         juce::PropertiesFile::Options o;
         o.applicationName = "standalone"; o.filenameSuffix = "settings"; o.folderName = Session::dataDir().getFullPathName(); o.storageFormat = juce::PropertiesFile::storeAsXML;
         settings = std::make_unique<juce::PropertiesFile> (Session::dataDir().getChildFile ("standalone.settings"), o);
@@ -84,6 +101,7 @@ public:
     void shutdown() override
     {
         if (scanning) return;
+        if (smoke != nullptr) { smoke.reset(); window.reset(); processor.reset(); return; }
         selfTest.reset();
        #if JUCE_MAC
         juce::MenuBarModel::setMacMainMenu (nullptr);
@@ -223,6 +241,67 @@ private:
         StudioApp& app;
         std::unique_ptr<juce::AudioProcessorEditor> editor;
     };
+
+    // ---- the smoke run (--smoke) ---------------------------------------------------------------------
+    struct Smoke : juce::Timer
+    {
+        explicit Smoke (StudioApp& a) : app (a) { startTimer (1500); }   // (the window gets to paint first)
+        void timerCallback() override
+        {
+            stopTimer();
+            juce::String log; bool ok = true;
+            auto say = [&] (bool good, const juce::String& what) { log << (good ? "ok    " : "FAIL  ") << what << "\n"; ok = ok && good; };
+            auto& p = *app.processor; auto& s = p.session;
+            say (app.studioEditor() != nullptr, "the window opened (" + juce::String (app.studioEditor() ? app.studioEditor()->getWidth() : 0) + " wide)");
+            juce::String e1, e2;
+            auto* a = s.addTrack ("smoke kit"); auto da = s.createDevice ("fal:kt1", &e1);
+            auto* b = s.addTrack ("smoke deep kit"); auto db = s.createDevice ("deep:kt1", &e2);
+            say (a != nullptr && b != nullptr && da != nullptr && db != nullptr, "a faltung kit and a faltung deep kit created " + e1 + e2);
+            if (a == nullptr || b == nullptr || da == nullptr || db == nullptr) { finish (log, false); return; }
+            s.setInstrument (*a, std::move (da)); s.setInstrument (*b, std::move (db));
+            auto* fb = dynamic_cast<fal::Processor*> (b->instrument->processor());
+            say (fb != nullptr && fb->isDeep(), "the deep device plays its deep flavour");
+            for (auto* t : { a, b })
+            {
+                s.editPattern (*t, 0, [] (Pattern& pt) { pt = Pattern(); for (int k = 0; k < 16; k += 2) { pt.s[(size_t) k].on = true; pt.s[(size_t) k].vel = 1.0f; } });
+                s.launch (*t, 0);
+            }
+            const double sr = 48000.0; const int bs = 512;
+            p.standaloneInputs.store (0);
+            p.setRateAndBufferSizeDetails (sr, bs); p.prepareToPlay (sr, bs);
+            juce::AudioBuffer<float> blk (kOutChannels, bs);
+            const int total = (int) (4.0 * 4.0 * 60.0 / s.tempo() * sr);
+            float peak = 0.0f, deepMeter = 0.0f; bool finite = true;
+            s.locate (0.0); s.play();
+            for (int pos = 0; pos < total; pos += bs)
+            {
+                blk.clear(); juce::MidiBuffer m;
+                p.processBlock (blk, m);
+                for (int c = 0; c < 2; ++c) { peak = std::max (peak, blk.getMagnitude (c, 0, bs)); for (int i = 0; i < bs; ++i) finite &= std::isfinite (blk.getSample (c, i)); }
+                deepMeter = std::max (deepMeter, b->meter[0].load());
+            }
+            s.stop(); p.releaseResources();
+            say (finite && peak > 1.0e-3f && peak < 4.0f, "four bars offline: master peak " + juce::String (juce::Decibels::gainToDecibels (peak, -120.0f), 1) + " db");
+            say (deepMeter > 1.0e-3f, "the deep kit sounded (strip " + juce::String (juce::Decibels::gainToDecibels (deepMeter, -120.0f), 1) + " db)");
+            if (auto* e = app.studioEditor())
+            {
+                const auto img = e->createComponentSnapshot (e->getLocalBounds(), true, 1.0f);
+                juce::FileOutputStream os (app.smokeLog.getSiblingFile ("sndstudio-smoke.png")); os.setPosition (0); os.truncate();
+                juce::PNGImageFormat().writeImageToStream (img, os);
+            }
+            finish (log, ok);
+        }
+        void finish (juce::String log, bool ok)
+        {
+            log << (ok ? "all good\n" : "smoke run FAILED\n");
+            app.smokeLog.replaceWithText (log);
+            std::fputs (log.toRawUTF8(), stdout); std::fflush (stdout);
+            app.setApplicationReturnValue (ok ? 0 : 1);
+            juce::JUCEApplicationBase::quit();
+        }
+        StudioApp& app;
+    };
+    std::unique_ptr<Smoke> smoke; juce::File smokeLog;
 
     // ---- the self-test ------------------------------------------------------------------------------
     struct SelfTest : juce::Timer

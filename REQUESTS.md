@@ -330,3 +330,9 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 > 2026-12-03: putz for Windows and Linux
 
 (putz/cross: putz for Windows and Linux, in JUCE with faltung's look (the Mac putz stays Swift and unchanged), a different cleaner per system. Windows: temp folders, browser caches, app caches under AppData, the Windows Update cache and Windows temp (read-only unless run as administrator), the Recycle Bin, large and old files. Linux: ~/.cache, thumbnails, browser and flatpak caches, the Trash, the journal and the apt / dnf / pacman caches through their own tools and pkexec, large and old files. Dry run first, the recycle bin / trash by default, links never followed, nothing removed outside a rule's folders; putz --selftest and putz --scan run headless in CI, which packages putz-Windows.zip and putz-Linux.tar.gz.)
+
+> 2026-12-03: single downloads — one plug-in or app at a time
+
+> 2026-12-03: sndstudio must actually run on windows and linux
+
+(Every release also carries one archive per product and system under a name without the version (faltung-kt1-macOS.zip … faltung-sndstudio-Linux.tar.gz, Partials-…, Cloudfin-…, ConvoSolution-…, ObliqSound-…, ObliqSonic-…, putz-…): just that product's formats, its manual and an INSTALL.txt; a download table in the README links releases/latest/download/<file>; SHA256SUMS.txt covers every file. sndstudio --smoke: the packaged app opens its window, adds a faltung and a faltung deep kit, plays four bars offline and checks the sound; CI runs it on macOS, Windows and Linux, and loads the packaged kt1 / dl4 VST3 (and kt1 AU on macOS) in faltungHostCheck.)

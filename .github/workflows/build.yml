@@ -30,7 +30,7 @@ jobs:
           - os: Linux
             runner: ubuntu-22.04
     env:
-      TARGETS: faltung_all faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ObliqSonic_CLAP obliq_sonic
+      TARGETS: faltung_all faltungTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ObliqSonic_CLAP obliq_sonic
       TESTS: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
     name: faltung · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
@@ -121,10 +121,31 @@ jobs:
         shell: bash
         run: ci/package.sh "${{ matrix.os }}" build
 
+      - name: Smoke run of the packaged apps (sndstudio plays a faltung and a deep kit offline; plug-ins loaded by a host)
+        shell: bash
+        run: |
+          D="dist/faltung-${{ matrix.os }}"
+          case "$RUNNER_OS" in
+            macOS)   S="$D/faltung sndstudio/faltung sndstudio.app/Contents/MacOS/faltung sndstudio" ;;
+            Windows) S="$D/faltung sndstudio/faltung sndstudio.exe" ;;
+            Linux)   S="$D/faltung sndstudio/faltung sndstudio" ;;
+          esac
+          RUN=""; if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a"; fi
+          set +e
+          $RUN "$S" --smoke smoke.txt; code=$?
+          cat smoke.txt
+          [ $code -eq 0 ] && grep -q "all good" smoke.txt || exit 1
+          H="$(find build -type f \( -name faltungHostCheck -o -name faltungHostCheck.exe \) -path '*_artefacts*' | head -n 1)"
+          $RUN "$H" "$D/faltung kt1/faltung kt1.vst3" "$D/faltung dl4/faltung dl4.vst3" || exit 1
+          if [ "$RUNNER_OS" = "macOS" ]; then "$H" "$D/faltung kt1/faltung kt1.component" || exit 1; fi
+          ls dist
+
       - uses: actions/upload-artifact@v4
         with:
           name: faltung-${{ matrix.os }}
-          path: dist/faltung-${{ matrix.os }}.*
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
 
   putz:   # (the Mac putz, Swift; Windows / Linux: putz-cross)
     name: putz · macOS

@@ -82,10 +82,81 @@ cp "$ROOT/cloudfin/docs/manual/Cloudfin Manual.pdf" "$OUT/"
 cp "$ROOT/convosolution/docs/manual/convosolution Manual.pdf" "$OUT/"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$OUT/"
 
-cd "$ROOT/dist"
-case "$OS" in
-    macOS)   ditto -c -k --keepParent "$NAME-$OS" "$NAME-$OS.zip" ;;
-    Windows) 7z a -tzip -r "$NAME-$OS.zip" "$NAME-$OS" > /dev/null ;;
-    Linux)   tar -czf "$NAME-$OS.tar.gz" "$NAME-$OS" ;;
-esac
+archive() {   # archive <folder in dist> : <folder>.zip (macOS, Windows) or <folder>.tar.gz (Linux)
+    ( cd "$ROOT/dist" && case "$OS" in
+        macOS)   ditto -c -k --keepParent "$1" "$1.zip" ;;
+        Windows) 7z a -tzip -r "$1.zip" "$1" > /dev/null ;;
+        Linux)   tar -czf "$1.tar.gz" "$1" ;;
+    esac )
+}
+archive "$NAME-$OS"
+
+# ---- one archive per product: just that product's formats, its own manual and an INSTALL.txt, under a name without
+# the version, so  releases/latest/download/<name>  always points at the newest (the README's download table)
+single() {   # single <archive name> <folder in the suite> <manual file in the suite or ""> [more files]
+    local base="$1-$OS" folder="$2" manual="$3"; shift 3
+    local D="$ROOT/dist/single/$base"
+    rm -rf "$D"; mkdir -p "$D"
+    cp -R "$OUT/$folder/." "$D/"
+    [ -n "$manual" ] && cp "$OUT/$manual" "$D/"
+    for f in "$@"; do cp "$OUT/$f" "$D/"; done
+    cp "$ROOT/LICENSE" "$D/"
+    {
+        echo "$folder for $OS - part of faltung (https://github.com/femifleming/faltung)"
+        echo
+        echo "In this folder:"
+        ( cd "$D" && ls -1 | grep -v -e '^INSTALL.txt$' -e '^LICENSE$' | sed 's/^/  /' )
+        echo
+        case "$OS" in
+            macOS) cat <<'TXT'
+Copy what is here to where macOS keeps it:
+  *.vst3       ->  ~/Library/Audio/Plug-Ins/VST3/
+  *.component  ->  ~/Library/Audio/Plug-Ins/Components/   (Audio Unit)
+  *.clap       ->  ~/Library/Audio/Plug-Ins/CLAP/
+  *.app        ->  /Applications/  (or anywhere)
+The builds are not notarised: if macOS refuses one, run once in Terminal
+  xattr -dr com.apple.quarantine <the copied file>
+Then rescan the plug-ins in your host (Ableton Live: Settings > Plug-Ins > Rescan).
+All of faltung at once: brew install --cask femifleming/tap/faltung
+TXT
+            ;;
+            Windows) cat <<'TXT'
+Copy what is here to where Windows keeps it:
+  *.vst3 (a folder)  ->  C:\Program Files\Common Files\VST3\
+  *.clap             ->  C:\Program Files\Common Files\CLAP\   (with its "... Resources" folder beside it)
+  *.exe              ->  anywhere (keep a "... Resources" folder next to it if there is one)
+Then rescan the plug-ins in your host.
+TXT
+            ;;
+            Linux) cat <<'TXT'
+Copy what is here to where Linux hosts look:
+  *.vst3 (a folder)  ->  ~/.vst3/
+  *.lv2 (a folder)   ->  ~/.lv2/
+  *.clap             ->  ~/.clap/   (with its "... Resources" folder beside it)
+  the program        ->  anywhere, e.g. ~/.local/bin (keep a "... Resources" folder next to it if there is one)
+Then rescan the plug-ins in your host.
+TXT
+            ;;
+        esac
+    } > "$D/INSTALL.txt"
+    ( cd "$ROOT/dist/single" && case "$OS" in
+        macOS)   ditto -c -k --keepParent "$base" "../$base.zip" ;;
+        Windows) 7z a -tzip -r "../$base.zip" "$base" > /dev/null ;;
+        Linux)   tar -czf "../$base.tar.gz" "$base" ;;
+    esac )
+    rm -rf "$D"
+}
+for p in kt1 kt2 bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9 mc3 dl4 rv5 sw6 fl7 gl8 wb1; do
+    single "faltung-$p" "faltung $p" "faltung Manual.pdf" "faltung deep Manual.pdf"   # (the deep mode's manual: every one of these has the DEEP button)
+done
+single faltung-ms0 "faltung ms0" "ms0 master Manual.pdf"
+single faltung-sndstudio "faltung sndstudio" "sndstudio Manual.pdf"
+single Partials Partials "Partials Manual.pdf"
+single Cloudfin Cloudfin "Cloudfin Manual.pdf"
+single ConvoSolution ConvoSolution "convosolution Manual.pdf"
+if [ -d "$OUT/ObliqSound" ]; then
+    single ObliqSound ObliqSound "obliqsound Manual.pdf"
+    single ObliqSonic ObliqSonic "obliqsound Manual.pdf"
+fi
+rm -rf "$ROOT/dist/single"
 ls -la "$ROOT/dist"
