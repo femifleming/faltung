@@ -1,7 +1,7 @@
 # Cloudfin: part of the faltung bundle. JUCE and the faltung fonts and controls
 # (Source/Ui.*, FaltungData) live at the top of the repository, so build it from there:
 #   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target Cloudfin_All
-set(CF_VERSION 1.3.0)
+set(CF_VERSION 1.3.1)
 option(CLOUDFIN_COPY_AFTER_BUILD "Install into the user plug-in folders after building" OFF)
 if(NOT TARGET FaltungData)
     message(FATAL_ERROR "Cloudfin builds as part of faltung: configure the repository root, not cloudfin/")

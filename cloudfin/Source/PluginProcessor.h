@@ -130,7 +130,7 @@ public:
     static fp::StageOrder unpackOrder (uint32_t v) noexcept;
 
     // UI look, saved with the session: 0 day, 1 dusk (default), 2 night
-    std::atomic<int> themeMode { 1 };
+    std::atomic<int> themeMode { 2 };   // 0 day, 1 dusk, 2 night (the default since faltung 1.5.0; a saved session keeps its own)
 
     // grain envelope (message thread). The audio thread picks it up lock-free.
     void setGrainShape (const float* table);
