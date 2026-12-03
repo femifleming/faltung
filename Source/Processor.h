@@ -5,6 +5,7 @@
 #include "dsp/Master.h"
 #include "dsp/AutoMaster.h"
 #include "Ui.h"
+#include <unordered_map>
 
 namespace fal
 {
@@ -20,14 +21,27 @@ struct LoopSample
 class Processor : public juce::AudioProcessor, public ui::ProgramLoader
 {
 public:
-    /** deep: the faltung deep flavour (names, kit, presets, dark look); the plug-ins take their build's, sndstudio picks per device */
-    explicit Processor (Pid product, bool deep = kDeep);
+    /** deep: a fixed flavour, the faltung deep one (names, kit, presets, dark look) - sndstudio picks it per device.
+        switchable: the plug-ins (1.5.0): both flavours, the DEEP switch (parameter "deep") chooses at run time, and
+        the deep flavour has its own twin of every parameter ("deep_…"); ignored for ms0, which has no deep flavour */
+    explicit Processor (Pid product, bool deep = false, bool switchable = false);
     ~Processor() override;
 
     const Pid pid;
-    const bool deep;
-    const ProductInfo& pinfo;
+    /** true when this instance carries both flavours and the DEEP switch */
+    const bool switchable;
     juce::AudioProcessorValueTreeState apvts;
+    /** the flavour playing and drawn now */
+    bool isDeep() const { return switchable ? deepSwitch->load() > 0.5f : fixedDeep; }
+    /** the product as the current flavour names and colours it */
+    const ProductInfo& pinfo() const { return info (pid, isDeep()); }
+    /** turn the deep mode on or off (switchable plug-ins; a host gesture, like a click on the DEEP button) */
+    void setDeep (bool on);
+    /** a parameter of the current flavour by its faltung id ("cutoff" is "deep_cutoff" in deep mode) */
+    juce::RangedAudioParameter* par (const juce::String& id) const { return parFor (id, isDeep()); }
+    juce::RangedAudioParameter* parFor (const juce::String& id, bool deep) const;
+    /** the parameters of one flavour, in the faltung order, with their faltung ids (the DEEP switch not among them) */
+    std::vector<std::pair<juce::String, juce::RangedAudioParameter*>> flavourParams (bool deep) const;
 
     // --- AudioProcessor ---------------------------------------------------------------------------
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
@@ -36,13 +50,14 @@ public:
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return juce::String (pinfo.code) + " " + pinfo.name; }
-    bool acceptsMidi() const override { return pinfo.kind != Kind::Effect; }
+    const juce::String getName() const override { const auto& i = info (pid, fixedDeep); return juce::String (i.code) + " " + i.name; }   // (a host's name for it does not change with DEEP)
+    bool acceptsMidi() const override { return pinfo().kind != Kind::Effect; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override;
-    int getNumPrograms() override { return std::max (1, (int) presets (pid, deep).size()); }
-    int getCurrentProgram() override { return currentProgram; }
+    /** switchable: the faltung presets, then the deep ones ("deep: …"); choosing one switches to its flavour */
+    int getNumPrograms() override;
+    int getCurrentProgram() override;
     void setCurrentProgram (int) override;      // from the host: re-selecting the current program is a no-op
     void loadProgram (int) override;            // from the plug-in's own window: always applies the preset
     const juce::String getProgramName (int) override;
@@ -57,10 +72,12 @@ public:
     std::atomic<float> playPpq { -1.0 };               // < 0 when stopped
     std::atomic<float> outLevel { 0.0f };
 
-    // sequencer data (kt1: 8 tracks; kt2: 1 track)
+    // sequencer data (kt1: 8 tracks; kt2: 1 track), one bank per flavour (the deep presets bring their own grooves)
     juce::SpinLock bankLock;
-    Bank<8> kitBank;
-    Bank<1> loopBank;
+    std::array<Bank<8>, 2> kitBanks;
+    std::array<Bank<1>, 2> loopBanks;
+    Bank<8>& kitBank() { return kitBanks[isDeep() ? 1 : 0]; }
+    Bank<1>& loopBank() { return loopBanks[isDeep() ? 1 : 0]; }
     int currentPattern() const;
     void applyPatternText (const juce::String& text, int patternIndex);
     juce::String patternLengthsText() const;
@@ -105,19 +122,31 @@ public:
     void uiNote (int note, float velocity) { uiTrigger (note, velocity); }
     void swingLearn (bool start);
 
+    /** a parameter's value (plain) in the current flavour, by its faltung id */
     float param (const juce::String& id) const
     {
+        if (switchable && isDeep())
+            if (auto it = deepRaw.find (id); it != deepRaw.end()) return it->second->load();
         auto* p = apvts.getRawParameterValue (id);
         return p ? p->load() : 0.0f;
     }
     void setParam (const juce::String& id, float plain);
+    // ProgramLoader: what the window's preset bar steps through (the current flavour's presets)
+    void programRange (int& first, int& count) override;
+    juce::String programLabel (int) override;
 
 private:
     double sr = 48000.0;
     int blockSize = 512;
     float lastBpm = 120.0f;
     juce::String samplePath;
-    int currentProgram = 0;
+    const bool fixedDeep;
+    std::atomic<float>* deepSwitch = nullptr;
+    std::unordered_map<juce::String, std::atomic<float>*> deepRaw;         // faltung id -> its deep twin's value
+    std::unordered_map<juce::String, juce::RangedAudioParameter*> deepPar;  // faltung id -> its deep twin
+    std::array<std::map<juce::String, float>, 2> resetTo;                 // what a preset sets the rest of a flavour to
+    std::array<int, 2> programOf { 0, 0 };                                 // the last preset of each flavour
+    int numPresets (bool deep) const { return (int) presets (pid, deep).size(); }
     Rng rng;
 
     // modules + kit voices
@@ -184,7 +213,10 @@ private:
     void processModule (juce::AudioBuffer<float>&, juce::MidiBuffer&);
     void processLoop (juce::AudioBuffer<float>&, juce::MidiBuffer&, const Transport&);
     void processEffect (juce::AudioBuffer<float>&, const Transport&);
-    std::shared_ptr<LoopSample> renderDefaultLoop();
+    std::shared_ptr<LoopSample> renderDefaultLoop (bool deep);
+    static constexpr const char* kDefaultLoopName = "faltung break (kt1 a3)";
+    std::array<std::shared_ptr<const LoopSample>, 2> defaultLoop;   // the built-in break of each flavour (sample: a loaded one)
+    const LoopSample* playingSample() const;
     static void detectOnsets (LoopSample&);
     juce::String sampleToBase64 (const LoopSample&) const;
     std::shared_ptr<LoopSample> sampleFromBase64 (const juce::String&, const juce::String& name) const;

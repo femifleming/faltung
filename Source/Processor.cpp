@@ -77,10 +77,28 @@ static void parseLoop (const juce::String& text, Pattern<1>& pat)
 }
 
 // -------------------------------------------------------------------------------------------------
-Processor::Processor (Pid product, bool deepFlavour)
-    : AudioProcessor (busesFor (product, deepFlavour)), pid (product), deep (deepFlavour), pinfo (info (product, deepFlavour)),
-      apvts (*this, nullptr, "faltung", makeLayout (product, deepFlavour))
+Processor::Processor (Pid product, bool deepFlavour, bool canSwitch)
+    : AudioProcessor (busesFor (product, deepFlavour && ! (canSwitch && hasDeep (product)))), pid (product),
+      switchable (canSwitch && hasDeep (product)),
+      apvts (*this, nullptr, "faltung", switchable ? makeSwitchableLayout (product) : makeLayout (product, deepFlavour)),
+      fixedDeep (deepFlavour && ! switchable)
 {
+    if (switchable)
+    {
+        deepSwitch = apvts.getRawParameterValue (deepSwitchId());
+        // the deep twins by the id they have in the deep flavour (kt1's deep kit has other voices, so other ids)
+        const auto twinPre = deepTwinId ({});
+        for (auto* prm : getParameters())
+            if (auto* twin = dynamic_cast<juce::RangedAudioParameter*> (prm))
+                if (const auto id = twin->getParameterID(); id.startsWith (twinPre))
+                {
+                    const auto base = id.substring (twinPre.length());
+                    deepPar[base] = twin;
+                    deepRaw[base] = apvts.getRawParameterValue (id);
+                }
+    }
+    resetTo[0] = layoutDefaults (pid, false);
+    resetTo[1] = layoutDefaults (pid, true);
     rng.seed ((uint32_t) juce::Time::getMillisecondCounter() | 1u);
     switch (pid)
     {
@@ -94,20 +112,54 @@ Processor::Processor (Pid product, bool deepFlavour)
         case Pid::ms0: masterFx = std::make_unique<MasterChain>(); autoListen = std::make_unique<AutoListen>(); designer = std::make_unique<Designer> (*this); designer->startThread(); break;
         default: break;
     }
-    if (pid == Pid::kt1)
+    // each flavour's bank starts with the grooves of its first presets
+    for (const bool d : { false, true })
     {
-        const auto& pr = presets (pid, deep);
-        for (int i = 0; i < 3 && i < (int) pr.size(); ++i) parseKit (pr[(size_t) i].pattern, kitBank.p[(size_t) i], deep);
+        const auto& pr = presets (pid, d);
+        if (pid == Pid::kt1) for (int i = 0; i < 3 && i < (int) pr.size(); ++i) parseKit (pr[(size_t) i].pattern, kitBanks[d ? 1 : 0].p[(size_t) i], d);
+        if (pid == Pid::kt2) for (int i = 0; i < 4 && i < (int) pr.size(); ++i) parseLoop (pr[(size_t) i].pattern, loopBanks[d ? 1 : 0].p[(size_t) i]);
     }
-    if (pid == Pid::kt2)
+    if (pid == Pid::kt2)   // the built-in break, played by each flavour's own kit (a switchable plug-in has both)
+        for (const bool d : { false, true })
+            if (switchable || d == fixedDeep) defaultLoop[d ? 1 : 0] = renderDefaultLoop (d);
+    // a fixed faltung deep device opens on its first (deep house) preset (a switchable plug-in's deep set starts there already)
+    if (fixedDeep && hasDeep (pid) && numPresets (true) > 0) loadProgram (0);
+}
+
+juce::RangedAudioParameter* Processor::parFor (const juce::String& id, bool deep) const
+{
+    if (switchable && deep)
+        if (auto it = deepPar.find (id); it != deepPar.end()) return it->second;
+    return dynamic_cast<juce::RangedAudioParameter*> (apvts.getParameter (id));
+}
+
+std::vector<std::pair<juce::String, juce::RangedAudioParameter*>> Processor::flavourParams (bool deep) const
+{
+    std::vector<std::pair<juce::String, juce::RangedAudioParameter*>> out, shared;
+    const auto twinPre = deepTwinId ({});
+    const bool twins = switchable && deep;
+    for (auto* prm : getParameters())
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
+        {
+            const auto id = r->getParameterID();
+            if (id == deepSwitchId()) continue;
+            const bool isTwin = switchable && id.startsWith (twinPre);
+            if (twins && isTwin) out.push_back ({ id.substring (twinPre.length()), r });          // the deep flavour, in its own order
+            else if (! twins && ! isTwin) out.push_back ({ id, r });                              // the faltung flavour
+            else if (twins && sharedBetweenFlavours (id)) shared.push_back ({ id, r });           // (both: kt1's "outs")
+        }
+    out.insert (out.end(), shared.begin(), shared.end());
+    return out;
+}
+
+void Processor::setDeep (bool on)
+{
+    if (! switchable) return;
+    if (auto* r = apvts.getParameter (deepSwitchId()))
     {
-        const auto& pr = presets (pid, deep);
-        for (int i = 0; i < 4 && i < (int) pr.size(); ++i) parseLoop (pr[(size_t) i].pattern, loopBank.p[(size_t) i]);
-        auto s = renderDefaultLoop();
-        sample = s;
+        r->beginChangeGesture(); r->setValueNotifyingHost (on ? 1.0f : 0.0f); r->endChangeGesture();
     }
-    // faltung deep: every plug-in opens on its first (deep house) preset
-    if (deep && pid != Pid::ms0 && ! presets (pid, deep).empty()) loadProgram (0);
+    updateHostDisplay (ChangeDetails().withProgramChanged (true));
 }
 
 Processor::~Processor() { if (designer) designer->stopThread (2000); }
@@ -118,7 +170,7 @@ bool Processor::isBusesLayoutSupported (const BusesLayout& l) const
 {
     const auto st = juce::AudioChannelSet::stereo();
     if (l.getMainOutputChannelSet() != st) return false;
-    if (pinfo.kind == Kind::Effect && l.getMainInputChannelSet() != st) return false;
+    if (pinfo().kind == Kind::Effect && l.getMainInputChannelSet() != st) return false;
     for (int i = 1; i < l.outputBuses.size(); ++i)
         if (! l.outputBuses[i].isDisabled() && l.outputBuses[i] != st) return false;
     return true;
@@ -132,7 +184,7 @@ double Processor::getTailLengthSeconds() const
         case Pid::rv5: return 8.0;
         case Pid::ms0: return 2.0;
         case Pid::mc3: return 0.5;
-        default: return pinfo.kind == Kind::Effect ? 0.0 : 2.0;
+        default: return pinfo().kind == Kind::Effect ? 0.0 : 2.0;
     }
 }
 
@@ -189,7 +241,7 @@ void Processor::uiTrigger (int index, float velocity)
 
 void Processor::setParam (const juce::String& id, float plain)
 {
-    if (auto* p = apvts.getParameter (id))
+    if (auto* p = par (id))
     {
         p->beginChangeGesture();
         p->setValueNotifyingHost (p->convertTo0to1 (plain));
@@ -214,8 +266,8 @@ int Processor::currentPattern() const { return std::clamp ((int) param ("pattern
 void Processor::applyPatternText (const juce::String& text, int pi)
 {
     const juce::SpinLock::ScopedLockType sl (bankLock);
-    if (pid == Pid::kt1) parseKit (text, kitBank.p[(size_t) pi], deep);
-    else parseLoop (text, loopBank.p[(size_t) pi]);
+    if (pid == Pid::kt1) parseKit (text, kitBank().p[(size_t) pi], isDeep());
+    else parseLoop (text, loopBank().p[(size_t) pi]);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -225,7 +277,7 @@ void Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer
     const auto tr = readTransport();
     for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
 
-    switch (pinfo.kind)
+    switch (pinfo().kind)
     {
         case Kind::Machine: if (pid == Pid::kt1) processKit (buffer, midi, tr); else processLoop (buffer, midi, tr); break;
         case Kind::Module:  processModule (buffer, midi); break;
@@ -244,7 +296,7 @@ void Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer
 // ---- kt1 kit --------------------------------------------------------------------------------------
 void Processor::triggerKit (int v, float vel)
 {
-    const auto& kv = kitVoice (v, deep);
+    const auto& kv = kitVoice (v, isDeep());
     const VoiceParams vp = readVoice (kitPrefix (v), kv.type);
     auto& pair = kitVoices[(size_t) v];
     const int cur = kitNext[(size_t) v], nxt = cur ^ 1;
@@ -275,7 +327,7 @@ void Processor::processKit (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& 
         {
             const int note = msg.getNoteNumber();
             for (int v = 0; v < kKitVoices; ++v)
-                if (note == kitVoice (v, deep).defaultNote) push (m.samplePosition, v, msg.getFloatVelocity());
+                if (note == kitVoice (v, isDeep()).defaultNote) push (m.samplePosition, v, msg.getFloatVelocity());
         }
     }
 
@@ -286,7 +338,7 @@ void Processor::processKit (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& 
         ctl[(size_t) v] = { (int) std::round (param (pre + "len")), param (pre + "prob"), param (pre + "shift"), param (pre + "mute") > 0.5f };
     }
     Pattern<8> pat;
-    { const juce::SpinLock::ScopedLockType sl (bankLock); pat = kitBank.p[(size_t) currentPattern()]; }
+    { const juce::SpinLock::ScopedLockType sl (bankLock); pat = kitBank().p[(size_t) currentPattern()]; }
     const bool run = param ("run") > 0.5f;
     const double bpm = (tr.playing && tr.hasPpq) ? tr.bpm : (double) param ("bpm");
     kitSeq.run (pat, ctl, n, tr.playing, tr.hasPpq, tr.ppq, bpm, run, param ("swing"), param ("micro"), rng,
@@ -335,7 +387,7 @@ void Processor::processKit (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& 
 // ---- modules --------------------------------------------------------------------------------------
 void Processor::triggerModule (int note, float vel)
 {
-    const auto t = pinfo.vtype;
+    const auto t = pinfo().vtype;
     VoiceParams vp = readVoice ("", t);
     const bool keytrack = param ("keytrack") > 0.5f;
     const bool choke = param ("choke") > 0.5f;
@@ -389,7 +441,13 @@ void Processor::processModule (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
 std::shared_ptr<const LoopSample> Processor::getSample() const
 {
     const juce::SpinLock::ScopedLockType sl (sampleLock);
-    return sample;
+    return sample != nullptr ? sample : defaultLoop[isDeep() ? 1 : 0];
+}
+
+const LoopSample* Processor::playingSample() const
+{
+    // (the audio thread, under sampleLock: a loaded sample, or the built-in break of the current flavour)
+    return sample != nullptr ? sample.get() : defaultLoop[isDeep() ? 1 : 0].get();
 }
 
 void Processor::setSample (std::shared_ptr<const LoopSample> s)
@@ -427,15 +485,16 @@ std::vector<std::pair<int, int>> Processor::currentSlices (const LoopSample& s) 
 void Processor::triggerSlice (int slice, float vel, bool rev, float stepSemis)
 {
     const juce::SpinLock::ScopedTryLockType tl (sampleLock);
-    if (! tl.isLocked() || ! sample) return;
-    const auto sl = currentSlices (*sample);
+    const auto* smp = tl.isLocked() ? playingSample() : nullptr;
+    if (smp == nullptr) return;
+    const auto sl = currentSlices (*smp);
     if (sl.empty()) return;
     const auto [a, b] = sl[(size_t) (((slice % (int) sl.size()) + (int) sl.size()) % (int) sl.size())];
-    double rate = sample->rate / sr * semis (param ("pitch") + stepSemis);
+    double rate = smp->rate / sr * semis (param ("pitch") + stepSemis);
     if (param ("fit") > 0.5f)
     {
         const double want = param ("loopbeats") * 60.0 / std::max (20.0, (double) lastBpm);
-        const double have = sample->buf.getNumSamples() / sample->rate;
+        const double have = smp->buf.getNumSamples() / smp->rate;
         if (want > 0.01) rate *= have / want;
     }
     rate = juce::jlimit (0.05, 8.0, rate);
@@ -461,8 +520,9 @@ void Processor::triggerSlice (int slice, float vel, bool rev, float stepSemis)
 void Processor::renderSlices (float* L, float* R, int n)
 {
     const juce::SpinLock::ScopedTryLockType tl (sampleLock);
-    if (! tl.isLocked() || ! sample) return;
-    const auto& s = *sample;
+    const auto* cur = tl.isLocked() ? playingSample() : nullptr;
+    if (cur == nullptr) return;
+    const auto& s = *cur;
     const int total = s.buf.getNumSamples();
     const float* dl = s.buf.getReadPointer (0);
     const float* dr = s.buf.getReadPointer (s.buf.getNumChannels() > 1 ? 1 : 0);
@@ -514,7 +574,7 @@ void Processor::processLoop (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&
     }
     std::array<TrackCtl, 1> ctl { TrackCtl { (int) std::round (param ("len")), param ("prob"), param ("shift"), param ("mute") > 0.5f } };
     Pattern<1> pat;
-    { const juce::SpinLock::ScopedLockType sl (bankLock); pat = loopBank.p[(size_t) currentPattern()]; }
+    { const juce::SpinLock::ScopedLockType sl (bankLock); pat = loopBank().p[(size_t) currentPattern()]; }
     const float revp = param ("revprob");
     std::array<float, kSteps> stepPitch {};
     for (int s = 0; s < kSteps; ++s) stepPitch[(size_t) s] = std::round (param ("pitch" + juce::String (s + 1)));
@@ -574,11 +634,11 @@ void Processor::detectOnsets (LoopSample& s)
     if (s.onsets.empty() || s.onsets.front() > (int) (0.01 * s.rate)) s.onsets.insert (s.onsets.begin(), 0);
 }
 
-std::shared_ptr<LoopSample> Processor::renderDefaultLoop()
+std::shared_ptr<LoopSample> Processor::renderDefaultLoop (bool deep)
 {
     // one bar of the kit's "a3 tok" pattern at 124 bpm, rendered with the kit's own voices
     auto s = std::make_shared<LoopSample>();
-    s->rate = 48000.0; s->name = "faltung break (kt1 a3)";
+    s->rate = 48000.0; s->name = kDefaultLoopName;
     const double bpm = 124.0, spb = 60.0 / bpm * s->rate;
     const int len = (int) (4 * spb);
     s->buf.setSize (2, len); s->buf.clear();
@@ -761,50 +821,99 @@ void Processor::swingLearn (bool start)
 }
 
 // ---- programs + state -----------------------------------------------------------------------------
+int Processor::getNumPrograms()
+{
+    return std::max (1, switchable ? numPresets (false) + numPresets (true) : numPresets (fixedDeep));
+}
+
+int Processor::getCurrentProgram()
+{
+    if (! switchable) return programOf[fixedDeep ? 1 : 0];
+    return isDeep() ? numPresets (false) + programOf[1] : programOf[0];
+}
+
+/** which flavour's preset a program number is, and its place in that flavour's list */
+static std::pair<bool, int> programAt (int i, bool switchable, bool fixedDeep, int numFaltung)
+{
+    if (! switchable) return { fixedDeep, i };
+    return i >= numFaltung ? std::pair<bool, int> { true, i - numFaltung } : std::pair<bool, int> { false, i };
+}
+
 const juce::String Processor::getProgramName (int i)
 {
-    const auto& pr = presets (pid, deep);
-    return i >= 0 && i < (int) pr.size() ? pr[(size_t) i].name : juce::String ("init");
+    const auto [d, k] = programAt (i, switchable, fixedDeep, numPresets (false));
+    const auto& pr = presets (pid, d);
+    if (k < 0 || k >= (int) pr.size()) return "init";
+    return (switchable && d ? "deep: " : "") + pr[(size_t) k].name;
+}
+
+juce::String Processor::programLabel (int i)
+{
+    const auto [d, k] = programAt (i, switchable, fixedDeep, numPresets (false));
+    const auto& pr = presets (pid, d);
+    return k >= 0 && k < (int) pr.size() ? pr[(size_t) k].name : juce::String ("init");
+}
+
+void Processor::programRange (int& first, int& count)
+{
+    first = switchable && isDeep() ? numPresets (false) : 0;
+    count = switchable ? numPresets (isDeep()) : numPresets (fixedDeep);
 }
 
 void Processor::setCurrentProgram (int i)
 {
-    // the host selecting the program that is already current changes nothing: a VST2 host (REAPER) restores a session
+    // the host selecting the program that is already current changes nothing: a host (REAPER) restores a session
     // as "set the chunk, then select the saved program", and when it keeps the instance it sends only the second step;
     // either way that must not put the preset's own values over the session's (ms0 and the light plug-ins open on their
     // defaults while reporting program 0). Picking a preset in the plug-in's own window goes through loadProgram.
-    if (i == currentProgram) return;
+    if (i == getCurrentProgram()) return;
     loadProgram (i);
 }
 
 void Processor::loadProgram (int i)
 {
-    const auto& pr = presets (pid, deep);
-    if (i < 0 || i >= (int) pr.size()) return;
-    currentProgram = i;
-    // a preset is complete: everything it does not mention goes back to its default
+    const auto [d, k] = programAt (i, switchable, fixedDeep, numPresets (false));
+    const auto& pr = presets (pid, d);
+    if (k < 0 || k >= (int) pr.size()) return;
+    if (switchable && d != isDeep()) setDeep (d);   // a deep preset switches the plug-in to its deep mode, and back
+    programOf[d ? 1 : 0] = k;
+    // a preset is complete: everything it does not mention goes back to its default (the flavour's layout default:
+    // a deep twin starts on the first deep preset, but the other deep presets are written from the plain defaults)
     static const juce::StringArray keep { "pattern", "run", "bpm", "master", "loopbeats", "listen", "bypass", "match", "trim", "target", "balance" };
-    for (auto* prm : getParameters())
-        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
-            if (! keep.contains (r->getParameterID()) && std::abs (r->getValue() - r->getDefaultValue()) > 1.0e-6f)
-            {
-                r->beginChangeGesture(); r->setValueNotifyingHost (r->getDefaultValue()); r->endChangeGesture();
-            }
-    for (auto& [id, v] : pr[(size_t) i].values) setParam (id, v);
-    if (pinfo.kind == Kind::Machine && pr[(size_t) i].pattern.isNotEmpty()) applyPatternText (pr[(size_t) i].pattern, currentPattern());
+    const auto& defs = resetTo[d ? 1 : 0];
+    for (const auto& [id, r] : flavourParams (d))
+    {
+        if (keep.contains (id) || (d && switchable && sharedBetweenFlavours (id))) continue;
+        const auto it = defs.find (id);
+        const float target = it != defs.end() ? r->convertTo0to1 (it->second) : r->getDefaultValue();
+        if (std::abs (r->getValue() - target) > 1.0e-6f)
+        {
+            r->beginChangeGesture(); r->setValueNotifyingHost (target); r->endChangeGesture();
+        }
+    }
+    for (auto& [id, v] : pr[(size_t) k].values)
+        if (auto* r = parFor (id, d)) { r->beginChangeGesture(); r->setValueNotifyingHost (r->convertTo0to1 (v)); r->endChangeGesture(); }
+    if (pinfo().kind == Kind::Machine && pr[(size_t) k].pattern.isNotEmpty()) applyPatternText (pr[(size_t) k].pattern, currentPattern());
     else if (pid == Pid::kt1) applyPatternText ({}, currentPattern());
+    updateHostDisplay (ChangeDetails().withProgramChanged (true));
 }
 
 void Processor::getStateInformation (juce::MemoryBlock& dest)
 {
     auto state = apvts.copyState();
     auto xml = state.createXml();
-    xml->setAttribute ("program", currentProgram);
-    xml->setAttribute ("product", pinfo.code);
+    // "program" / "bank": the faltung flavour's (a fixed deep device: its own, as before); a switchable plug-in adds
+    // its deep flavour's as "deepprogram" / "deepbank" (the DEEP switch itself is the parameter "deep")
+    const int base = fixedDeep ? 1 : 0;
+    xml->setAttribute ("program", programOf[(size_t) base]);
+    if (switchable) xml->setAttribute ("deepprogram", programOf[1]);
+    xml->setAttribute ("product", info (pid, fixedDeep).code);
     {
         const juce::SpinLock::ScopedLockType sl (bankLock);
-        if (pid == Pid::kt1) xml->createNewChildElement ("bank")->addTextElement (kitBank.toString());
-        if (pid == Pid::kt2) xml->createNewChildElement ("bank")->addTextElement (loopBank.toString());
+        if (pid == Pid::kt1) xml->createNewChildElement ("bank")->addTextElement (kitBanks[(size_t) base].toString());
+        if (pid == Pid::kt2) xml->createNewChildElement ("bank")->addTextElement (loopBanks[(size_t) base].toString());
+        if (switchable && pid == Pid::kt1) xml->createNewChildElement ("deepbank")->addTextElement (kitBanks[1].toString());
+        if (switchable && pid == Pid::kt2) xml->createNewChildElement ("deepbank")->addTextElement (loopBanks[1].toString());
     }
     if (pid == Pid::ms0)
     {
@@ -816,7 +925,7 @@ void Processor::getStateInformation (juce::MemoryBlock& dest)
                 if (auto x = abState[(size_t) k].createXml()) { auto* e = ab->createNewChildElement ("slot"); e->setAttribute ("index", k); e->addChildElement (x.release()); }
     }
     if (pid == Pid::kt2)
-        if (auto s = getSample())
+        if (auto s = getSample(); s != nullptr && s != defaultLoop[0] && s != defaultLoop[1])   // (the built-in breaks are not saved)
         {
             auto* e = xml->createNewChildElement ("sample");
             e->setAttribute ("name", s->name);
@@ -830,16 +939,24 @@ void Processor::setStateInformation (const void* data, int size)
 {
     auto xml = getXmlFromBinary (data, size);
     if (! xml) return;
-    currentProgram = xml->getIntAttribute ("program", 0);
+    // (a session saved before 1.5.0 has neither the deep twins nor "deep": it opens in the faltung flavour, DEEP off)
+    const int base = fixedDeep ? 1 : 0;
+    programOf[(size_t) base] = xml->getIntAttribute ("program", 0);
+    if (switchable) programOf[1] = xml->getIntAttribute ("deepprogram", 0);
     vuRef = juce::jlimit (-24, -6, xml->getIntAttribute ("vuref", -18));
-    if (auto* b = xml->getChildByName ("bank"))
-    {
-        const auto txt = b->getAllSubText().toStdString();
-        const juce::SpinLock::ScopedLockType sl (bankLock);
-        if (pid == Pid::kt1) kitBank.fromString (txt);
-        if (pid == Pid::kt2) loopBank.fromString (txt);
-    }
-    if (auto* e = xml->getChildByName ("sample"))
+    for (const char* tag : { "bank", "deepbank" })
+        if (auto* b = xml->getChildByName (tag))
+        {
+            if (juce::String (tag) == "deepbank" && ! switchable) continue;
+            const int k = juce::String (tag) == "bank" ? base : 1;
+            const auto txt = b->getAllSubText().toStdString();
+            const juce::SpinLock::ScopedLockType sl (bankLock);
+            if (pid == Pid::kt1) kitBanks[(size_t) k].fromString (txt);
+            if (pid == Pid::kt2) loopBanks[(size_t) k].fromString (txt);
+        }
+    if (pid == Pid::kt2) { setSample (nullptr); samplePath = {}; }   // the built-in break, unless the session has a sample
+    if (auto* e = xml->getChildByName ("sample"); e != nullptr
+          && ! (e->getStringAttribute ("name") == kDefaultLoopName && e->getStringAttribute ("path").isEmpty()))   // (sessions before 1.5.0 kept the built-in break)
     {
         std::shared_ptr<LoopSample> s;
         if (e->hasAttribute ("flac")) s = sampleFromBase64 (e->getStringAttribute ("flac"), e->getStringAttribute ("name"));
@@ -855,6 +972,7 @@ void Processor::setStateInformation (const void* data, int size)
     }
     xml->deleteAllChildElementsWithTagName ("ab");
     xml->deleteAllChildElementsWithTagName ("bank");
+    xml->deleteAllChildElementsWithTagName ("deepbank");
     xml->deleteAllChildElementsWithTagName ("sample");
     apvts.replaceState (juce::ValueTree::fromXml (*xml));
 }

@@ -2,6 +2,7 @@
 #include "Ui.h"
 #include "dsp/Sequencer.h"
 #include "dsp/Bass.h"
+#include <map>
 
 namespace fal
 {
@@ -201,17 +202,36 @@ namespace
 struct L
 {
     juce::AudioProcessorValueTreeState::ParameterLayout& lay;
-    void f (const juce::String& id, const juce::String& name, NR r, float def, std::function<juce::String (float)> fmt = {}, const juce::String& unit = {})
+    // the deep twins of a switchable plug-in: ids and names prefixed, defaults from the deep flavour's first preset,
+    // the shared parameters left out
+    juce::String idPre {}, namePre {};
+    const std::map<juce::String, float>* over = nullptr;
+    bool twins = false;
+    std::map<juce::String, float>* record = nullptr;   // the layout's own defaults (plain values), when asked
+    bool skip (const juce::String& id) const { return twins && sharedBetweenFlavours (id); }
+    float def (const juce::String& id, float d) const
     {
+        if (record != nullptr) (*record)[id] = d;
+        if (over != nullptr) if (auto it = over->find (id); it != over->end()) return it->second;
+        return d;
+    }
+    void f (const juce::String& id, const juce::String& name, NR r, float d, std::function<juce::String (float)> fmt = {}, const juce::String& unit = {})
+    {
+        if (skip (id)) return;
         auto a = APFA().withLabel (unit);
         if (fmt) a = a.withStringFromValueFunction ([fmt] (float v, int) { return fmt (v); });
-        lay.add (std::make_unique<APF> (juce::ParameterID { id, 1 }, name, r, def, a));
+        lay.add (std::make_unique<APF> (juce::ParameterID { idPre + id, 1 }, namePre + name, r, juce::jlimit (r.start, r.end, def (id, d)), a));
     }
-    void c (const juce::String& id, const juce::String& name, juce::StringArray items, int def)
-    { lay.add (std::make_unique<APC> (juce::ParameterID { id, 1 }, name, items, def)); }
-    void b (const juce::String& id, const juce::String& name, bool def)
+    void c (const juce::String& id, const juce::String& name, juce::StringArray items, int d)
     {
-        lay.add (std::make_unique<APB> (juce::ParameterID { id, 1 }, name, def,
+        if (skip (id)) return;
+        lay.add (std::make_unique<APC> (juce::ParameterID { idPre + id, 1 }, namePre + name, items,
+                                        juce::jlimit (0, items.size() - 1, (int) std::lround (def (id, (float) d)))));
+    }
+    void b (const juce::String& id, const juce::String& name, bool d)
+    {
+        if (skip (id)) return;
+        lay.add (std::make_unique<APB> (juce::ParameterID { idPre + id, 1 }, namePre + name, def (id, d ? 1.0f : 0.0f) > 0.5f,
                  juce::AudioParameterBoolAttributes().withStringFromValueFunction ([] (bool v, int) { return juce::String (v ? "on" : "off"); })));
     }
 };
@@ -515,10 +535,10 @@ void trackCtl (L& l, const juce::String& pre, const juce::String& namePre, int l
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p, bool deep)
+bool sharedBetweenFlavours (const juce::String& id) { return id == "outs"; }   // (kt1's separate outputs: routing)
+
+static void addParams (L& l, Pid p, bool deep)
 {
-    juce::AudioProcessorValueTreeState::ParameterLayout lay;
-    L l { lay };
     const auto& pi = info (p, deep);
     switch (pi.kind)
     {
@@ -683,6 +703,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p, bool deep
             break;
         }
     }
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (Pid p, bool deep)
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout lay;
+    L l { lay };
+    addParams (l, p, deep);
     return lay;
 }
 
@@ -1021,5 +1048,32 @@ const std::vector<Preset>& presets (Pid p, bool deep)
         built = true;
     }
     return table[(int) p];
+}
+
+std::map<juce::String, float> layoutDefaults (Pid p, bool deep)
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout lay;
+    std::map<juce::String, float> out;
+    L l { lay };
+    l.record = &out;
+    addParams (l, p, deep);
+    return out;
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout makeSwitchableLayout (Pid p)
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout lay;
+    L l { lay };
+    addParams (l, p, false);   // the faltung parameters first: ids, order and defaults as before, so sessions load unchanged
+    if (! hasDeep (p)) return lay;
+    lay.add (std::make_unique<APB> (juce::ParameterID { deepSwitchId(), 1 }, "deep mode", false,
+             juce::AudioParameterBoolAttributes().withStringFromValueFunction ([] (bool v, int) { return juce::String (v ? "deep" : "faltung"); })));
+    // the deep flavour's own set, starting where a faltung deep plug-in used to open: its first preset
+    std::map<juce::String, float> first;
+    if (const auto& pr = presets (p, true); ! pr.empty())
+        for (const auto& [id, v] : pr.front().values) first[id] = v;
+    L d { lay, deepTwinId ({}), "deep ", &first, true };
+    addParams (d, p, true);
+    return lay;
 }
 } // namespace fal

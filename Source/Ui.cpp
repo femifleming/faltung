@@ -70,8 +70,15 @@ juce::Path skewRect (juce::Rectangle<float> r, float skew)
 }
 
 // ---- ParamSlider ----------------------------------------------------------------------------------
+/** what a control is labelled: the parameter's name, without the "deep " a plug-in's deep twin carries for the host */
+static juce::String shownName (const juce::RangedAudioParameter& p)
+{
+    const auto n = p.getName (64);
+    return p.getParameterID().startsWith ("deep_") && n.startsWith ("deep ") ? n.substring (5) : n.substring (0, 32);
+}
+
 ParamSlider::ParamSlider (juce::RangedAudioParameter& p, Theme t, juce::String l)
-    : param (p), theme (t), label (l.isEmpty() ? p.getName (32) : l),
+    : param (p), theme (t), label (l.isEmpty() ? shownName (p) : l),
       attach (p, [this] (float v) { value01 = param.convertTo0to1 (v); repaint(); }, nullptr)
 {
     attach.sendInitialUpdate();
@@ -159,7 +166,7 @@ void ParamSlider::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWh
 
 // ---- ChoiceBox ------------------------------------------------------------------------------------
 ChoiceBox::ChoiceBox (juce::RangedAudioParameter& p, Theme t, juce::String l)
-    : param (p), theme (t), label (l.isEmpty() ? p.getName (32) : l),
+    : param (p), theme (t), label (l.isEmpty() ? shownName (p) : l),
       attach (p, [this] (float v) { index = juce::roundToInt (v); repaint(); }, nullptr)
 {
     attach.sendInitialUpdate();
@@ -243,7 +250,7 @@ void ChoiceBox::mouseUp (const juce::MouseEvent&)
 
 // ---- ToggleBox ------------------------------------------------------------------------------------
 ToggleBox::ToggleBox (juce::RangedAudioParameter& p, Theme t, juce::String l)
-    : param (p), theme (t), label (l.isEmpty() ? p.getName (32) : l),
+    : param (p), theme (t), label (l.isEmpty() ? shownName (p) : l),
       attach (p, [this] (float v) { on = v > 0.5f; repaint(); }, nullptr)
 {
     attach.sendInitialUpdate();
@@ -288,16 +295,23 @@ void PresetBar::paint (juce::Graphics& g)
     g.drawText ("<", b.removeFromLeft (16.0f), juce::Justification::centred);
     g.drawText (">", b.removeFromRight (16.0f), juce::Justification::centred);
     g.setFont (mono (11.0f, true));
-    g.drawText (p.getProgramName (p.getCurrentProgram()), b, juce::Justification::centred, true);
+    const int cur = p.getCurrentProgram();
+    auto* l = dynamic_cast<ProgramLoader*> (&p);
+    g.drawText (l != nullptr ? l->programLabel (cur) : p.getProgramName (cur), b, juce::Justification::centred, true);
 }
 void PresetBar::mouseDown (const juce::MouseEvent& e)
 {
-    const int n = p.getNumPrograms(), cur = p.getCurrentProgram();
-    if (e.x < 18) { load (p, (cur - 1 + n) % n); return; }
-    if (e.x > getWidth() - 18) { load (p, (cur + 1) % n); return; }
+    // a plug-in with a deep mode steps through the presets of the flavour it is in
+    int first = 0, n = p.getNumPrograms();
+    auto* l = dynamic_cast<ProgramLoader*> (&p);
+    if (l != nullptr) l->programRange (first, n);
+    if (n <= 0) return;
+    const int cur = juce::jlimit (0, n - 1, p.getCurrentProgram() - first);
+    if (e.x < 18) { load (p, first + (cur - 1 + n) % n); return; }
+    if (e.x > getWidth() - 18) { load (p, first + (cur + 1) % n); return; }
     juce::PopupMenu m;
-    for (int i = 0; i < n; ++i) m.addItem (i + 1, p.getProgramName (i), true, i == cur);
+    for (int i = 0; i < n; ++i) m.addItem (i + 1, l != nullptr ? l->programLabel (first + i) : p.getProgramName (first + i), true, i == cur);
     auto* proc = &p;
-    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [proc] (int r) { if (r > 0) load (*proc, r - 1); });
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [proc, first] (int r) { if (r > 0) load (*proc, first + r - 1); });
 }
 } // namespace fal::ui

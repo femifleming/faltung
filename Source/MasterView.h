@@ -852,7 +852,7 @@ private:
 class MasterView : public View, private juce::Timer
 {
 public:
-    explicit MasterView (Processor& proc) : p (proc), pi (proc.pinfo), theme (makeTheme (proc.pinfo)), analyser (proc, theme), imager (proc, theme),
+    explicit MasterView (Processor& proc) : p (proc), pi (proc.pinfo()), theme (makeTheme (proc.pinfo())), analyser (proc, theme), imager (proc, theme),
         dynRead (proc, theme), limMeter (proc, theme), presetBar (proc, theme), listen (P (proc, "listen"), theme, " "), bypass (P (proc, "bypass"), theme, "compare"),
         match (P (proc, "match"), theme, "level-matched"), reset ("reset meters", theme),
         abA ("a", theme), abB ("b", theme), abCopy ("copy", theme), goTarget ("go to target", theme), autoBtn ("auto", theme)

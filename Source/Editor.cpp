@@ -15,11 +15,19 @@ ui::Theme themeFor (const ProductInfo& pi)
     return { ground, ui::inkFor (ground), fill, ui::edgeFor (ground) };
 }
 
+/** a control's parameter in the processor's current flavour (in deep mode, the deep twin) */
 static juce::RangedAudioParameter& P (Processor& p, const juce::String& id)
 {
-    auto* r = p.apvts.getParameter (id);
+    auto* r = p.par (id);
     jassert (r != nullptr);
     return *r;
+}
+
+/** a parameter's name without the "deep " its deep twin carries for the host */
+static juce::String baseName (const juce::RangedAudioParameter& r)
+{
+    const auto n = r.getName (64);
+    return n.startsWith ("deep ") && r.getParameterID().startsWith (deepTwinId ({})) ? n.substring (5) : n;
 }
 
 #include "MasterView.h"
@@ -84,22 +92,20 @@ private:
 class ModuleView : public View
 {
 public:
-    explicit ModuleView (Processor& proc) : p (proc), pi (proc.pinfo), theme (themeFor (pi)), art (proc), presetBar (proc, theme)
+    explicit ModuleView (Processor& proc) : p (proc), pi (proc.pinfo()), theme (themeFor (pi)), art (proc), presetBar (proc, theme)
     {
         addAndMakeVisible (art);
         addAndMakeVisible (presetBar);
         int slot = 0;
-        for (auto* prm : p.getParameters())
+        for (const auto& [id, r] : p.flavourParams (p.isDeep()))
         {
-            auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm);
-            if (! r) continue;
-            const auto id = r->getParameterID();
             if (id.startsWith ("step")) continue;
-            if (dynamic_cast<juce::AudioParameterChoice*> (r)) { auto* c = top.add (new ui::ChoiceBox (*r, theme)); addAndMakeVisible (c); }
-            else if (dynamic_cast<juce::AudioParameterBool*> (r)) { auto* t = top.add (new ui::ToggleBox (*r, theme)); addAndMakeVisible (t); }
+            const auto label = baseName (*r);
+            if (dynamic_cast<juce::AudioParameterChoice*> (r)) { auto* c = top.add (new ui::ChoiceBox (*r, theme, label)); addAndMakeVisible (c); }
+            else if (dynamic_cast<juce::AudioParameterBool*> (r)) { auto* t = top.add (new ui::ToggleBox (*r, theme, label)); addAndMakeVisible (t); }
             else
             {
-                auto* s = sliders.add (new ui::ParamSlider (*r, theme));
+                auto* s = sliders.add (new ui::ParamSlider (*r, theme, label));
                 s->setLabelWidth (68);
                 if (id == "freerate" || id == "lfofree") freeRate = s;
                 const int mySlot = pi.kind == Kind::Module && slot < kSlots ? slot : -1;
@@ -125,6 +131,7 @@ public:
         setSize (pi.w, pi.h);
     }
 
+    juce::Rectangle<int> deepButtonArea() const override { return { getWidth() - 236 - 70, 14, 62, 20 }; }
     void resized() override
     {
         const int w = getWidth();
@@ -160,7 +167,7 @@ public:
             foot = "latency " + juce::String (Swing::kMaxMs, 0) + ui::U (" ms (reported to the host) · drag bars: per-step offset · alt-click: reset");
         else
             foot = pi.blurb;
-        g.drawText ((p.deep ? "faltung deep " : "faltung ") + juce::String (pi.code) + " " + pi.name + ui::U ("  ·  ") + foot,
+        g.drawText ((p.isDeep() ? "faltung deep " : "faltung ") + juce::String (pi.code) + " " + pi.name + ui::U ("  ·  ") + foot,
                     Rectangle<float> (36.0f, (float) getHeight() - 24.0f, (float) getWidth() - 72.0f, 14.0f), juce::Justification::centredLeft, true);
     }
 
@@ -219,7 +226,7 @@ public:
         hit.clear();
         for (int v = 0; v < 8; ++v)
         {
-            const Colour base (kitVoice (v, p.deep).colour);
+            const Colour base (kitVoice (v, p.isDeep()).colour);
             juce::Path all;
             for (int k = 0; k < 3; ++k)
             {
@@ -240,9 +247,9 @@ public:
             juce::Graphics::ScopedSaveState ss (g);
             const auto pt = juce::Point<float> (lab[v][0], lab[v][1]).transformedBy (tf);
             g.addTransform (juce::AffineTransform::rotation (juce::degreesToRadians (lab[v][2]), pt.x, pt.y));
-            g.setColour (p.deep ? ui::inkFor (base) : v == 3 ? Colour (0xfff4f6ff) : Colour (0xff1e2a20));
+            g.setColour (p.isDeep() ? ui::inkFor (base) : v == 3 ? Colour (0xfff4f6ff) : Colour (0xff1e2a20));
             g.setFont (ui::sans (15.0f * s));
-            g.drawText (kitVoice (v, p.deep).id, Rectangle<float> (pt.x, pt.y - 15 * s, 60 * s, 18 * s), juce::Justification::centredLeft);
+            g.drawText (kitVoice (v, p.isDeep()).id, Rectangle<float> (pt.x, pt.y - 15 * s, 60 * s, 18 * s), juce::Justification::centredLeft);
         }
     }
     void mouseDown (const juce::MouseEvent& e) override
@@ -288,15 +295,15 @@ public:
 
     Step& stepRef (int row, int s)
     {
-        if (nRows > 1) return p.kitBank.p[(size_t) p.currentPattern()].t[(size_t) row][(size_t) s];
-        return p.loopBank.p[(size_t) p.currentPattern()].t[0][(size_t) s];
+        if (nRows > 1) return p.kitBank().p[(size_t) p.currentPattern()].t[(size_t) row][(size_t) s];
+        return p.loopBank().p[(size_t) p.currentPattern()].t[0][(size_t) s];
     }
     juce::String lenId (int row) const { return nRows > 1 ? kitPrefix (row) + "len" : juce::String ("len"); }
     int trackLen (int row) const { return juce::jlimit (1, 16, (int) std::round (p.param (lenId (row)))); }
     /** kt2: the clock curve, which spaces the cells like the steps' time */
     SeqCurve curve() const { return nRows > 1 ? SeqCurve {} : SeqCurve { (int) p.param ("curve"), p.param ("curveamt") }; }
     int stepPitch (int s) const { return nRows > 1 ? 0 : juce::roundToInt (p.param ("pitch" + juce::String (s + 1))); }
-    Colour rowColour (int row) const { return nRows > 1 ? Colour (kitVoice (row, p.deep).colour) : ui::accent (Colour (0xff2f7fd1), p.deep); }
+    Colour rowColour (int row) const { return nRows > 1 ? Colour (kitVoice (row, p.isDeep()).colour) : ui::accent (Colour (0xff2f7fd1), p.isDeep()); }
 
     float labelW() const { return nRows > 1 ? 40.0f : 0.0f; }
     float rightW() const { return 52.0f; }
@@ -346,7 +353,7 @@ public:
             {
                 g.setColour (theme.ink);
                 g.setFont (ui::mono (10.0f, r == selected));
-                g.drawText (kitVoice (r, p.deep).id, Rectangle<float> (0, cell (r, 0).getY() - 2, labelW(), rowH()), juce::Justification::centredLeft);
+                g.drawText (kitVoice (r, p.isDeep()).id, Rectangle<float> (0, cell (r, 0).getY() - 2, labelW(), rowH()), juce::Justification::centredLeft);
             }
             const int playing = ppq >= 0 ? stepAtPpq (ppq, len, curve()) : -1;
             // the end of the loop: a thin mark after the last step
@@ -547,18 +554,18 @@ public:
         copy.onClick = [this]
         {
             const juce::SpinLock::ScopedLockType sl (p.bankLock);
-            if (p.pid == Pid::kt1) kitClip = p.kitBank.p[(size_t) p.currentPattern()]; else loopClip = p.loopBank.p[(size_t) p.currentPattern()];
+            if (p.pid == Pid::kt1) kitClip = p.kitBank().p[(size_t) p.currentPattern()]; else loopClip = p.loopBank().p[(size_t) p.currentPattern()];
         };
         paste.onClick = [this]
         {
             { const juce::SpinLock::ScopedLockType sl (p.bankLock);
-              if (p.pid == Pid::kt1) p.kitBank.p[(size_t) p.currentPattern()] = kitClip; else p.loopBank.p[(size_t) p.currentPattern()] = loopClip; }
+              if (p.pid == Pid::kt1) p.kitBank().p[(size_t) p.currentPattern()] = kitClip; else p.loopBank().p[(size_t) p.currentPattern()] = loopClip; }
             if (onChange) onChange();
         };
         clear.onClick = [this]
         {
             { const juce::SpinLock::ScopedLockType sl (p.bankLock);
-              if (p.pid == Pid::kt1) p.kitBank.p[(size_t) p.currentPattern()] = Pattern<8>(); else p.loopBank.p[(size_t) p.currentPattern()] = Pattern<1>(); }
+              if (p.pid == Pid::kt1) p.kitBank().p[(size_t) p.currentPattern()] = Pattern<8>(); else p.loopBank().p[(size_t) p.currentPattern()] = Pattern<1>(); }
             if (onChange) onChange();
         };
     }
@@ -579,7 +586,7 @@ class KitView : public View
 {
 public:
     explicit KitView (Processor& proc)
-        : p (proc), pi (proc.pinfo), theme (themeFor (pi)), strips (proc), grid (proc, theme, 8),
+        : p (proc), pi (proc.pinfo()), theme (themeFor (pi)), strips (proc), grid (proc, theme, 8),
           presetBar (proc, theme), patterns (proc, theme),
           run (P (proc, "run"), theme, "run"), bpm (P (proc, "bpm"), theme, "bpm"),
           swing (P (proc, "swing"), theme, "swing"), micro (P (proc, "micro"), theme, "micro"),
@@ -600,8 +607,8 @@ public:
         voice = v;
         panel.clear();
         const auto pre = kitPrefix (v);
-        const auto& vi = vtypeInfo (kitVoice (v, p.deep).type);
-        ui::Theme t = theme; t.fill = Colour (kitVoice (v, p.deep).colour);
+        const auto& vi = vtypeInfo (kitVoice (v, p.isDeep()).type);
+        ui::Theme t = theme; t.fill = Colour (kitVoice (v, p.isDeep()).colour);
         if (t.fill.getPerceivedBrightness() > 0.8f) t.fill = t.fill.darker (0.2f);
         panel.add (new ui::ChoiceBox (P (p, pre + "model"), t, "model"));
         for (int s = 0; s < kSlots; ++s) panel.add (new ui::ParamSlider (P (p, pre + vi.slot[(size_t) s]), t, vi.slot[(size_t) s]));
@@ -620,6 +627,7 @@ public:
         resized(); repaint();
     }
 
+    juce::Rectangle<int> deepButtonArea() const override { return { 728, 84, 62, 20 }; }   // (beside "separate outs")
     void resized() override
     {
         const int w = getWidth();
@@ -655,15 +663,15 @@ public:
         const Rectangle<float> box ((float) getWidth() - 186.0f, 30.0f, 150.0f, 100.0f);
         g.setColour (Colour (pi.accent));
         g.fillRect (box);
-        g.setColour (p.deep ? ui::inkFor (Colour (pi.accent)) : theme.ink);
+        g.setColour (p.isDeep() ? ui::inkFor (Colour (pi.accent)) : theme.ink);
         g.setFont (ui::sans (17.0f, true)); g.drawText ("kt1", box.reduced (16, 12).removeFromTop (22), juce::Justification::topLeft);
         g.setFont (ui::sans (15.0f)); g.drawText ("kit", box.reduced (16, 12).withTrimmedTop (22).removeFromTop (20), juce::Justification::topLeft);
-        g.setFont (ui::mono (10.0f)); g.drawText (p.deep ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
+        g.setFont (ui::mono (10.0f)); g.drawText (p.isDeep() ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
         // panel title
-        const auto& kv = kitVoice (voice, p.deep);
+        const auto& kv = kitVoice (voice, p.isDeep());
         g.setColour (theme.ink);
         g.setFont (ui::mono (11.0f, true));
-        g.drawText (juce::String (kv.id) + ui::U (" · ") + kitVoiceName (voice, p.deep), Rectangle<float> (604.0f, 128.0f, 200.0f, 16.0f), juce::Justification::centredLeft);
+        g.drawText (juce::String (kv.id) + ui::U (" · ") + kitVoiceName (voice, p.isDeep()), Rectangle<float> (604.0f, 128.0f, 200.0f, 16.0f), juce::Justification::centredLeft);
         g.setFont (ui::mono (11.0f));
         g.drawText ("midi " + juce::MidiMessage::getMidiNoteName (kv.defaultNote, true, true, 3) + ui::U (" · out ") + juce::String (voice + 2),
                     Rectangle<float> (604.0f, 128.0f, (float) getWidth() - 640.0f, 16.0f), juce::Justification::centredRight);
@@ -671,7 +679,7 @@ public:
         g.setFont (ui::mono (10.0f));
         g.setColour (theme.ink.withAlpha (0.75f));
         // (two lines in the left column: one long line ran under the voice panel's last row)
-        g.drawText (ui::U ("click a strip or row name to select + play · midi c1–g1 plays ") + kitVoice (0, p.deep).id + ui::U ("–") + kitVoice (7, p.deep).id,
+        g.drawText (ui::U ("click a strip or row name to select + play · midi c1–g1 plays ") + kitVoice (0, p.isDeep()).id + ui::U ("–") + kitVoice (7, p.isDeep()).id,
                     Rectangle<float> (36.0f, 388.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
         g.drawText (ui::U ("multi-out: enable outputs 2–9 in your host (au: also switch on separate outs)"),
                     Rectangle<float> (36.0f, 402.0f, 556.0f, 14.0f), juce::Justification::centredLeft);
@@ -712,8 +720,8 @@ public:
     void paint (juce::Graphics& g) override
     {
         const auto b = getLocalBounds().toFloat();
-        const Colour ink = ui::paperInk (p.deep);
-        g.fillAll (Colour (p.pinfo.ground));
+        const Colour ink = ui::paperInk (p.isDeep());
+        g.fillAll (Colour (p.pinfo().ground));
         auto s = p.getSample();
         if (! s) return;
         if (s != cached) { cached = s; buildPeaks (*s); }
@@ -730,7 +738,7 @@ public:
                 const float y = mid + (k - 1.5f) * 9.0f - peaks[(size_t) i] * h * 0.45f * (k % 2 ? -1.0f : 1.0f) * (1.0f - 0.18f * k);
                 if (i == 0) line.startNewSubPath (x, y); else line.lineTo (x, y);
             }
-            g.setColour (ui::accent (Colour (cols[k]), p.deep).withAlpha (k == 0 ? 0.95f : 0.7f));
+            g.setColour (ui::accent (Colour (cols[k]), p.isDeep()).withAlpha (k == 0 ? 0.95f : 0.7f));
             g.strokePath (line, juce::PathStrokeType (k == 0 ? 2.5f : 1.3f));
         }
         // slices: black dots on the base line, ticks down, numbers
@@ -762,7 +770,7 @@ public:
         g.setFont (ui::mono (10.0f));
         g.drawText (s->name + ui::U ("  ·  ") + juce::String (s->buf.getNumSamples() / s->rate, 2) + ui::U (" s  ·  ") + juce::String ((int) s->onsets.size()) + ui::U (" onsets  ·  drop a file here"),
                     Rectangle<float> (44.0f, 42.0f, 600.0f, 14.0f), juce::Justification::centredLeft);
-        if (dropping) { g.setColour (ui::accent (Colour (0xff2f7fd1), p.deep)); g.drawRect (b.reduced (6.0f), 2.0f); }
+        if (dropping) { g.setColour (ui::accent (Colour (0xff2f7fd1), p.isDeep())); g.drawRect (b.reduced (6.0f), 2.0f); }
     }
     void mouseDown (const juce::MouseEvent& e) override
     {
@@ -805,10 +813,10 @@ private:
 class LoopView : public View
 {
 public:
-    explicit LoopView (Processor& proc) : p (proc), pi (proc.pinfo), theme (themeFor (pi)), wave (proc),
+    explicit LoopView (Processor& proc) : p (proc), pi (proc.pinfo()), theme (themeFor (pi)), wave (proc),
         steps (proc, theme, 1), presetBar (proc, theme), patterns (proc, theme), load (ui::U ("load sample…"), theme)
     {
-        theme.fill = ui::accent (Colour (0xff2f7fd1), p.deep);
+        theme.fill = ui::accent (Colour (0xff2f7fd1), p.isDeep());
         addAndMakeVisible (wave); addAndMakeVisible (steps); addAndMakeVisible (presetBar); addAndMakeVisible (patterns); addAndMakeVisible (load);
         load.onClick = [this]
         {
@@ -831,6 +839,7 @@ public:
         }
         setSize (pi.w, pi.h);
     }
+    juce::Rectangle<int> deepButtonArea() const override { return { getWidth() - 236 - 70, 24, 62, 20 }; }
     void resized() override
     {
         const int w = getWidth();
@@ -1076,7 +1085,7 @@ private:
 class SynthView : public View
 {
 public:
-    explicit SynthView (Processor& proc) : p (proc), pi (proc.pinfo), theme (themeFor (pi)), art (proc), presetBar (proc, theme), keys (proc, theme),
+    explicit SynthView (Processor& proc) : p (proc), pi (proc.pinfo()), theme (themeFor (pi)), art (proc), presetBar (proc, theme), keys (proc, theme),
         modPage (proc, theme), tabSynth ("synth", theme), tabMod ("modulation", theme)
     {
         addAndMakeVisible (art); addAndMakeVisible (presetBar); addAndMakeVisible (keys);
@@ -1104,7 +1113,7 @@ public:
                 for (auto& id : ids)
                 {
                     auto& prm = P (p, id);
-                    juce::String label = prm.getName (40);
+                    juce::String label = baseName (prm).substring (0, 40);
                     for (auto pre : { "a ", "b ", "wob > ", "env > ", "amp ", "env ", "wobble ", "formant ", "comb ", "dist ", "sub " })
                         if (label.startsWith (pre) && label.length() > juce::String (pre).length() + 1) { label = label.substring (juce::String (pre).length()); break; }
                     if (title == "wobble" && id.startsWith ("w") && id != "wdiv" && id != "wfree" && id != "wshape" && id != "wretrig" && id != "wphase") label = "> " + label;
@@ -1128,6 +1137,7 @@ public:
         tabSynth.setLit (pg == 0); tabMod.setLit (pg == 1);
         repaint();
     }
+    juce::Rectangle<int> deepButtonArea() const override { return { getWidth() - 236 - 70, 14, 62, 20 }; }
     void resized() override
     {
         const int w = getWidth();
@@ -1179,16 +1189,40 @@ private:
 };
 
 // =================================================================================================
+//  DEEP: switches the plug-in to its deep mode (the "deep" parameter: automatable, saved with the session)
+// =================================================================================================
+class DeepButton : public juce::Component, public juce::SettableTooltipClient
+{
+public:
+    DeepButton (juce::RangedAudioParameter& prm, ui::Theme t)
+        : theme (t), attach (prm, [this] (float v) { on = v > 0.5f; repaint(); }, nullptr)
+    {
+        attach.sendInitialUpdate();
+        setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        setTooltip ("deep mode: the deep house sounds and presets, drawn dark (each mode keeps its own settings)");
+    }
+    void paint (juce::Graphics& g) override
+    {
+        const auto b = getLocalBounds().toFloat().reduced (1.0f, 2.0f);
+        const auto shape = ui::skewRect (b.withTrimmedRight (b.getHeight() * 0.55f), 0.55f);
+        if (on) { g.setColour (theme.fill); g.fillPath (shape); }
+        g.setColour (theme.ink);
+        g.strokePath (shape, juce::PathStrokeType (1.0f));
+        g.setFont (ui::mono (11.0f, true));
+        g.setColour (on ? ui::inkFor (theme.fill) : theme.ink);
+        g.drawText ("deep", b, juce::Justification::centred);
+    }
+    void mouseDown (const juce::MouseEvent&) override { attach.setValueAsCompleteGesture (on ? 0.0f : 1.0f); }
+private:
+    ui::Theme theme; bool on = false;
+    juce::ParameterAttachment attach;
+};
+
+// =================================================================================================
 Editor::Editor (Processor& p) : AudioProcessorEditor (p), proc (p)
 {
-    if (p.pid == Pid::kt1) view = std::make_unique<KitView> (p);
-    else if (p.pid == Pid::kt2) view = std::make_unique<LoopView> (p);
-    else if (p.pid == Pid::wb1) view = std::make_unique<SynthView> (p);
-    else if (p.pid == Pid::ms0) view = std::make_unique<MasterView> (p);
-    else view = std::make_unique<ModuleView> (p);
-    nominalW = p.pinfo.w; nominalH = p.pinfo.h;
-    view->setBounds (0, 0, nominalW, nominalH);
-    addAndMakeVisible (*view);
+    nominalW = p.pinfo().w; nominalH = p.pinfo().h;
+    buildView();
     setResizable (true, true);
     setResizeLimits (nominalW / 2, nominalH / 2, nominalW * 2, nominalH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) nominalW / nominalH);
@@ -1196,11 +1230,41 @@ Editor::Editor (Processor& p) : AudioProcessorEditor (p), proc (p)
     startTimerHz (30);
 }
 Editor::~Editor() { stopTimer(); }
-void Editor::paint (juce::Graphics& g) { g.fillAll (Colour (proc.pinfo.ground)); }
+
+void Editor::buildView()
+{
+    deep.reset(); view.reset();
+    auto& p = proc;
+    if (p.pid == Pid::kt1) view = std::make_unique<KitView> (p);
+    else if (p.pid == Pid::kt2) view = std::make_unique<LoopView> (p);
+    else if (p.pid == Pid::wb1) view = std::make_unique<SynthView> (p);
+    else if (p.pid == Pid::ms0) view = std::make_unique<MasterView> (p);
+    else view = std::make_unique<ModuleView> (p);
+    view->setBounds (0, 0, nominalW, nominalH);
+    addAndMakeVisible (*view);
+    shownDeep = p.isDeep();
+    if (p.switchable)
+        if (auto* prm = dynamic_cast<juce::RangedAudioParameter*> (p.apvts.getParameter (deepSwitchId())))
+        {
+            deep = std::make_unique<DeepButton> (*prm, themeFor (p.pinfo()));
+            deep->setBounds (view->deepButtonArea());
+            addAndMakeVisible (*deep);
+        }
+    resized();
+    repaint();
+}
+
+void Editor::paint (juce::Graphics& g) { g.fillAll (Colour (proc.pinfo().ground)); }
 void Editor::resized()
 {
     const float s = (float) getWidth() / (float) nominalW;
-    view->setTransform (juce::AffineTransform::scale (s));
+    if (view) view->setTransform (juce::AffineTransform::scale (s));
+    if (deep) deep->setTransform (juce::AffineTransform::scale (s));
 }
-void Editor::timerCallback() { view->tick(); }
+void Editor::timerCallback()
+{
+    // the DEEP button, the host's automation or a preset of the other mode: the window follows the flavour
+    if (proc.switchable && proc.isDeep() != shownDeep) { buildView(); return; }
+    view->tick();
+}
 } // namespace fal

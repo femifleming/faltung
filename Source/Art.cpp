@@ -47,7 +47,7 @@ Point<float> Fold::segment (juce::Graphics& g, Point<float> s, float len, float 
     return s + D;
 }
 
-Art::Art (Processor& proc) : p (proc), pi (proc.pinfo)
+Art::Art (Processor& proc) : p (proc), pi (proc.pinfo())
 {
     for (int i = 0; i < 16; ++i) seenHits[(size_t) i] = p.hitCount[(size_t) i].load();
     if (pi.kind == Kind::Module) setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -91,12 +91,10 @@ std::vector<std::pair<juce::String, float>> Art::values() const
         return v;
     }
     int i = 0;
-    for (auto* prm : p.getParameters())
+    for (const auto& [n, r] : p.flavourParams (p.isDeep()))
     {
-        auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm);
-        if (! r || dynamic_cast<juce::AudioParameterChoice*> (prm) || dynamic_cast<juce::AudioParameterBool*> (prm)) continue;
-        if (r->getParameterID().startsWith ("step")) continue;
-        const juce::String n = r->getParameterID();
+        if (dynamic_cast<juce::AudioParameterChoice*> (r) || dynamic_cast<juce::AudioParameterBool*> (r)) continue;
+        if (n.startsWith ("step")) continue;
         v.push_back ({ n.substring (std::max (0, n.length() - 3)) + juce::String (++i), r->getValue() });
         if (v.size() >= 8) break;
     }
@@ -289,13 +287,13 @@ void Art::paintSnd (juce::Graphics& g, Rectangle<float> b)
     const Colour ground (pi.ground);
     auto colourFor = [&] (int i)
     {
-        Colour c = Fold::palette (i + (int) pi.id, p.deep);
+        Colour c = Fold::palette (i + (int) pi.id, p.isDeep());
         if (std::abs (c.getPerceivedBrightness() - ground.getPerceivedBrightness()) < 0.06f && std::abs (c.getHue() - ground.getHue()) < 0.08f)
-            c = Fold::palette (i + (int) pi.id + 3, p.deep);
+            c = Fold::palette (i + (int) pi.id + 3, p.isDeep());
         return c;
     };
     const Colour ink (0xff1e2a20);                       // on the strips (they stay light enough for it in the dark mode)
-    const Colour onField = p.deep ? ui::inkFor (ground) : ink;   // straight on the field
+    const Colour onField = p.isDeep() ? ui::inkFor (ground) : ink;   // straight on the field
     const float fl = flash[0] + flash[1];
 
     if (pi.id == Pid::fl7)
@@ -367,7 +365,7 @@ void Art::paintSnd (juce::Graphics& g, Rectangle<float> b)
             {
                 const float x = b.getX() + 40.0f + r.nextFloat() * (b.getWidth() - 260.0f);
                 const float y = b.getY() + 40.0f + r.nextFloat() * (b.getHeight() - 80.0f);
-                g.setColour ((r.nextBool() ? juce::Colours::white : Fold::palette (r.nextInt (8), p.deep)).withAlpha (0.85f));
+                g.setColour ((r.nextBool() ? juce::Colours::white : Fold::palette (r.nextInt (8), p.isDeep())).withAlpha (0.85f));
                 g.fillPath (ui::skewRect ({ x, y, 6.0f + r.nextFloat() * 20.0f, 6.0f }));
             }
         }
@@ -392,7 +390,7 @@ void Art::paintOval (juce::Graphics& g, Rectangle<float> b)
         const float y0 = b.getY() + 40.0f + k * spacing;
         arc.startNewSubPath (b.getX() - 40, y0 + 20);
         arc.quadraticTo (b.getCentreX() - 60 + j, y0 - 120 + j, b.getRight() - 120, y0 - 10);
-        g.setColour (ui::accent (Colour (cols[k % 4]), p.deep).withAlpha (0.35f + 0.65f * std::min (1.0f, lvl)));
+        g.setColour (ui::accent (Colour (cols[k % 4]), p.isDeep()).withAlpha (0.35f + 0.65f * std::min (1.0f, lvl)));
         juce::PathStrokeType st (1.0f + 6.0f * std::min (1.0f, lvl), juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
         if (frz) { juce::Path dashed; const float d[2] = { 10, 6 }; st.createDashedStroke (dashed, arc, d, 2); g.fillPath (dashed); }
         else g.strokePath (arc, st);
@@ -403,12 +401,12 @@ void Art::paintOval (juce::Graphics& g, Rectangle<float> b)
     const juce::uint32 bc[4] = { 0xff2f7fd1, 0xffe06a2e, 0xff8f6bb8, 0x99c9c2a8 };
     for (int i = 0; i < 4; ++i)
     {
-        g.setColour (ui::accent (Colour (bc[i]), p.deep));
+        g.setColour (ui::accent (Colour (bc[i]), p.isDeep()));
         g.drawLine ({ a + Point<float> (0, i * 12.0f), e + Point<float> (0, i * 12.0f) }, widths[i]);
     }
     // taps: one dot per repeat, sized by its level
     lvl = 1.0f;
-    g.setColour (ui::paperInk (p.deep));
+    g.setColour (ui::paperInk (p.isDeep()));
     for (int k = 1; k <= 8; ++k)
     {
         lvl = frz ? 1.0f : lvl * std::max (0.02f, fb);
@@ -419,7 +417,7 @@ void Art::paintOval (juce::Graphics& g, Rectangle<float> b)
         g.drawLine (pnt.x, pnt.y, pnt.x, pnt.y + 30 + 12 * k, 1.0f);
     }
     // age: hatching
-    g.setColour (ui::paperInk (p.deep).withAlpha (0.55f));
+    g.setColour (ui::paperInk (p.isDeep()).withAlpha (0.55f));
     const int hatch = (int) (age * 14.0f);
     for (int i = 0; i < hatch; ++i)
         g.drawLine (b.getX() + 360.0f + i * 6.0f, b.getBottom() - 70.0f, b.getX() + 368.0f + i * 6.0f, b.getBottom() - 84.0f, 0.8f);
@@ -432,7 +430,7 @@ void Art::paintOval (juce::Graphics& g, Rectangle<float> b)
 // ---- Stdio: pale chevrons, the yellow cube, a tracklist --------------------------------------------
 void Art::paintStdio (juce::Graphics& g, Rectangle<float> b)
 {
-    const Colour chev (ui::accent (Colour (0xff9fd3ec), p.deep));
+    const Colour chev (ui::accent (Colour (0xff9fd3ec), p.isDeep()));
     int count = 5; float step = 80.0f; float alpha = 0.34f;
     if (pi.id == Pid::rv5)
     {
@@ -458,7 +456,7 @@ void Art::paintStdio (juce::Graphics& g, Rectangle<float> b)
         const float k = 1.0f - s.life;
         chevron (b.getX() + 260.0f + k * 300.0f, b.getY() + 120.0f - k * 120.0f, 60.0f, 160.0f, 0.5f * s.life);
     }
-    g.setColour (ui::accent (Colour (0xff7cc2e4), p.deep).withAlpha (0.7f));
+    g.setColour (ui::accent (Colour (0xff7cc2e4), p.isDeep()).withAlpha (0.7f));
     for (int i = 0; i < 3; ++i)
     {
         const float x = b.getX() + 340.0f + i * 160.0f, y = b.getY() + 280.0f - i * 100.0f;
@@ -473,9 +471,9 @@ void Art::paintStdio (juce::Graphics& g, Rectangle<float> b)
     topF.startNewSubPath (P (0, 30)); topF.lineTo (P (52, 0)); topF.lineTo (P (104, 30)); topF.lineTo (P (52, 60)); topF.closeSubPath();
     l.startNewSubPath (P (0, 30)); l.lineTo (P (52, 60)); l.lineTo (P (52, 112)); l.lineTo (P (0, 82)); l.closeSubPath();
     r.startNewSubPath (P (52, 60)); r.lineTo (P (104, 30)); r.lineTo (P (104, 82)); r.lineTo (P (52, 112)); r.closeSubPath();
-    g.setColour (ui::accent (Colour (0xffffe15a), p.deep)); g.fillPath (topF);
-    g.setColour (ui::accent (Colour (0xfff2c100), p.deep)); g.fillPath (l);
-    g.setColour (ui::accent (Colour (0xffd8a800), p.deep)); g.fillPath (r);
+    g.setColour (ui::accent (Colour (0xffffe15a), p.isDeep())); g.fillPath (topF);
+    g.setColour (ui::accent (Colour (0xfff2c100), p.isDeep())); g.fillPath (l);
+    g.setColour (ui::accent (Colour (0xffd8a800), p.isDeep())); g.fillPath (r);
     g.setColour (Colour (0xff2a2100)); g.setFont (ui::sans (13.0f, true));
     g.drawText (pi.code, Rectangle<float> (cx + 22, cy + 22, 60, 16), juce::Justification::centred);
 
@@ -484,15 +482,15 @@ void Art::paintStdio (juce::Graphics& g, Rectangle<float> b)
     const auto ink = ui::inkFor (Colour (pi.ground));
     float y = b.getY() + 34.0f;
     int i = 0;
-    for (auto* prm : p.getParameters())
+    for (const auto& [id, rp] : p.flavourParams (p.isDeep()))
     {
-        auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm);
-        if (! rp) continue;
+        juce::String name = rp->getName (64);
+        if (rp->getParameterID() != id && name.startsWith ("deep ")) name = name.substring (5);   // (a deep twin)
         const juce::String tc = "01 : " + juce::String (i / 6).paddedLeft ('0', 2) + " : " + juce::String ((i * 17) % 60).paddedLeft ('0', 2);
         g.setColour (ink.withAlpha (0.55f));
         g.drawText (tc, Rectangle<float> (b.getRight() - 300.0f, y, 90.0f, 12.0f), juce::Justification::centredLeft);
         g.setColour (ink);
-        g.drawText (rp->getName (20), Rectangle<float> (b.getRight() - 205.0f, y, 90.0f, 12.0f), juce::Justification::centredLeft);
+        g.drawText (name.substring (0, 20), Rectangle<float> (b.getRight() - 205.0f, y, 90.0f, 12.0f), juce::Justification::centredLeft);
         g.drawText (rp->getCurrentValueAsText(), Rectangle<float> (b.getRight() - 112.0f, y, 80.0f, 12.0f), juce::Justification::centredRight);
         y += 13.0f; ++i;
         if (y > b.getBottom() - 16.0f) break;
@@ -519,7 +517,7 @@ void Art::paintTitle (juce::Graphics& g, Rectangle<float> b)
         case Style::Fell:
             g.setColour (juce::Colours::white);
             g.setFont (ui::sans (26.0f, true));
-            g.drawText (p.deep ? "FALTUNG DEEP" : "FALTUNG", Rectangle<float> (40, 26, 300, 32), juce::Justification::centredLeft);
+            g.drawText (p.isDeep() ? "FALTUNG DEEP" : "FALTUNG", Rectangle<float> (40, 26, 300, 32), juce::Justification::centredLeft);
             g.setColour (ink);
             g.setFont (ui::sans (13.0f));
             g.drawText (juce::String (pi.code).toUpperCase() + " " + juce::String (pi.name).toUpperCase(), Rectangle<float> (40, 56, 300, 18), juce::Justification::centredLeft);
@@ -536,7 +534,7 @@ void Art::paintTitle (juce::Graphics& g, Rectangle<float> b)
             g.setFont (ui::sans (15.0f));
             g.drawText (pi.name, box.reduced (16, 12).withTrimmedTop (22).removeFromTop (20), juce::Justification::topLeft);
             g.setFont (ui::mono (10.0f));
-            g.drawText (p.deep ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
+            g.drawText (p.isDeep() ? "faltung deep" : "faltung", box.reduced (16, 10), juce::Justification::bottomLeft);
             break;
         }
         case Style::Oval:
@@ -553,7 +551,7 @@ void Art::paintTitle (juce::Graphics& g, Rectangle<float> b)
         case Style::Stdio:
             g.setColour (ink);
             g.setFont (ui::sans (15.0f, true));
-            g.drawText (juce::String (p.deep ? "faltung deep " : "faltung ") + pi.name, Rectangle<float> (40, 240, 240, 20), juce::Justification::centredLeft);
+            g.drawText (juce::String (p.isDeep() ? "faltung deep " : "faltung ") + pi.name, Rectangle<float> (40, 240, 240, 20), juce::Justification::centredLeft);
             g.setFont (ui::mono (10.0f));
             g.drawText (pi.blurb, Rectangle<float> (40, 258, 300, 14), juce::Justification::centredLeft);
             break;

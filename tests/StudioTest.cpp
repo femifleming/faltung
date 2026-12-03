@@ -1503,7 +1503,7 @@ int main (int argc, char** argv)
             s.addInsert (*b, s.createDevice ("deep:dl4"));
             auto* fa = a->instrument ? dynamic_cast<fal::Processor*> (a->instrument->processor()) : nullptr;
             auto* fb = b->instrument ? dynamic_cast<fal::Processor*> (b->instrument->processor()) : nullptr;
-            check (fa && fb && ! fa->deep && fb->deep && a->instrument->name == "kt1 kit" && b->instrument->name == "kt1 kit (deep)"
+            check (fa && fb && ! fa->isDeep() && fb->isDeep() && a->instrument->name == "kt1 kit" && b->instrument->name == "kt1 kit (deep)"
                    && fa->getBus (false, 2)->getName() == "sd2" && fb->getBus (false, 2)->getName() == "rm2"
                    && fa->getProgramName (0) != fb->getProgramName (0), "a faltung kit and a deep kit side by side (their own voices and presets)");
             for (auto* t : { a, b }) { s.editPattern (*t, 0, [] (Pattern& pt) { pt = Pattern(); for (int k = 0; k < 16; k += 4) pt.s[(size_t) k].on = true; }); s.launch (*t, 0); }

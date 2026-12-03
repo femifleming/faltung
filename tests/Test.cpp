@@ -1,5 +1,6 @@
 // faltungTest — renders every product offline and checks it.
-//   faltungTest [--wav dir] [--screenshots dir] [--only kt1]
+//   faltungTest [--wav dir] [--screenshots dir] [--only kt1]   (the plug-ins as they ship: both flavours, the DEEP switch)
+//   faltungTest --pack dir [--deep]                             (one-shots of the faltung flavour, or of the deep one)
 #include "Processor.h"
 #include "Editor.h"
 #include "ValueEntry.h"
@@ -20,6 +21,7 @@ struct FakeHead : juce::AudioPlayHead
 };
 
 static int failures = 0;
+static bool kDeep = false;   // --deep: the one-shot pack of the deep flavour
 static void check (bool ok, const juce::String& what)
 {
     if (! ok) { ++failures; std::cout << "  FAIL " << what << "\n"; }
@@ -54,7 +56,7 @@ static juce::AudioBuffer<float> render (Processor& p, const juce::AudioBuffer<fl
         if (input)
             for (int c = 0; c < 2; ++c) block.copyFrom (c, 0, *input, c, pos % input->getNumSamples(), std::min (n, input->getNumSamples() - pos % input->getNumSamples()));
         juce::MidiBuffer midi;
-        if (p.pinfo.kind == Kind::Module)
+        if (p.pinfo().kind == Kind::Module)
         {
             // eighth notes at 124 bpm, varying velocity and pitch
             const int every = (int) (sr * 60.0 / 124.0 / 2.0);
@@ -66,7 +68,7 @@ static juce::AudioBuffer<float> render (Processor& p, const juce::AudioBuffer<fl
                     ++noteCount;
                 }
         }
-        if (p.pinfo.kind == Kind::Synth)
+        if (p.pinfo().kind == Kind::Synth)
         {
             // a dubstep line: 2 notes per beat-pair, held, with note-offs
             const int len = (int) (sr * 0.45), every = (int) (sr * 0.5);
@@ -98,6 +100,7 @@ int main (int argc, char** argv)
         if (a == "--wav" && i + 1 < argc) wavDir = juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i]);
         if (a == "--screenshots" && i + 1 < argc) shotDir = juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i]);
         if (a == "--only" && i + 1 < argc) only = argv[++i];
+        if (a == "--deep") kDeep = true;
     }
     if (wavDir != juce::File()) wavDir.createDirectory();
     for (int i = 1; i < argc; ++i)
@@ -152,7 +155,7 @@ int main (int argc, char** argv)
             for (const auto& fo : folders)
             {
                 const auto& vi = vtypeInfo (fo.t);
-                const auto& pr = presets (fo.pid);
+                const auto& pr = presets (fo.pid, kDeep);
                 // faltung: one folder per engine model, starting from the preset that uses it;
                 // faltung deep: one folder per deep preset
                 std::vector<std::pair<juce::String, VoiceParams>> bases;
@@ -249,11 +252,11 @@ int main (int argc, char** argv)
             }
             // wb1 bass: every preset as a short stab and a one-bar note, at C1 (140 bpm, host playing)
             {
-                Processor probe (Pid::wb1);
+                Processor probe (Pid::wb1, kDeep);
                 for (int pr = 0; pr < probe.getNumPrograms(); ++pr)
                     for (int len = 0; len < 2; ++len)
                     {
-                        Processor w (Pid::wb1);
+                        Processor w (Pid::wb1, kDeep);
                         w.loadProgram (pr);
                         FakeHead head; head.bpm = kDeep ? 122 : 140; w.setPlayHead (&head);
                         w.setRateAndBufferSizeDetails (sr, 512); w.prepareToPlay (sr, 512);
@@ -459,20 +462,20 @@ int main (int argc, char** argv)
     for (int i = 1; i < argc; ++i)
         if (juce::String (argv[i]) == "--dump-params" && i + 1 < argc)
         {
-            // every product's parameters as JSON, for the manual
+            // every product's parameters as JSON, for the manual (--deep: the deep mode's set, by its faltung ids, with its defaults)
             juce::Array<juce::var> prods;
             for (int k = 0; k < kNumProducts; ++k)
             {
-                Processor proc ((Pid) k);
+                auto procP = std::make_unique<Processor> ((Pid) k, false, true); auto& proc = *procP;
+                const bool d = kDeep && proc.switchable;
                 auto* o = new juce::DynamicObject();
-                o->setProperty ("code", info (k).code); o->setProperty ("name", info (k).name); o->setProperty ("blurb", info (k).blurb);
+                o->setProperty ("code", info (k, d).code); o->setProperty ("name", info (k, d).name); o->setProperty ("blurb", info (k, d).blurb);
                 juce::Array<juce::var> ps;
-                for (auto* prm : proc.getParameters())
+                for (const auto& [id, r] : proc.flavourParams (d))
                 {
-                    auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm);
-                    if (! r) continue;
                     auto* q = new juce::DynamicObject();
-                    q->setProperty ("id", r->getParameterID()); q->setProperty ("name", r->getName (64));
+                    const auto nm = r->getName (64);
+                    q->setProperty ("id", id); q->setProperty ("name", d && r->getParameterID() != id && nm.startsWith ("deep ") ? nm.substring (5) : nm);
                     juce::String type = "float";
                     if (auto* c = dynamic_cast<juce::AudioParameterChoice*> (r)) { type = "choice"; q->setProperty ("choices", c->choices.joinIntoString (", ")); }
                     if (dynamic_cast<juce::AudioParameterBool*> (r)) type = "bool";
@@ -483,7 +486,8 @@ int main (int argc, char** argv)
                 }
                 o->setProperty ("params", ps);
                 juce::Array<juce::var> pr;
-                for (int j = 0; j < proc.getNumPrograms(); ++j) pr.add (proc.getProgramName (j));
+                proc.setDeep (d); int first = 0, count = 0; proc.programRange (first, count);
+                for (int j = first; j < first + count; ++j) pr.add (proc.programLabel (j));
                 o->setProperty ("presets", pr);
                 prods.add (juce::var (o));
             }
@@ -533,10 +537,9 @@ int main (int argc, char** argv)
     for (int i = 0; i < kNumProducts; ++i)
     {
         const auto& pi = info (i);
-        if (kDeep && (Pid) i == Pid::ms0) continue;   // not part of faltung deep
         if (only.isNotEmpty() && only != pi.code) continue;
         std::cout << pi.code << " " << pi.name << "\n";
-        auto proc = std::make_unique<Processor> ((Pid) i);
+        auto proc = std::make_unique<Processor> ((Pid) i, false, true);   // (as the plug-in: both flavours)
 
         // parameters: unique ids, readable names, sane text
         juce::StringArray ids;
@@ -572,7 +575,7 @@ int main (int argc, char** argv)
             auto o = render (*proc, pi.kind == Kind::Effect ? &loop : nullptr, 2.0, rt);
             bool ok = true; float pk = o.getMagnitude (0, o.getNumSamples());
             for (int c = 0; c < 2; ++c) for (int k = 0; k < o.getNumSamples(); ++k) ok &= std::isfinite (o.getSample (c, k));
-            check (ok && pk < 4.0f && (pk > 1.0e-4f || proc->getProgramName (pr) == "empty"), "preset " + proc->getProgramName (pr) + " peak " + juce::String (pk));
+            check (ok && pk < 4.0f && (pk > 1.0e-4f || proc->programLabel (pr) == "empty"), "preset " + proc->getProgramName (pr) + " peak " + juce::String (pk));
             if (wavDir != juce::File() && pi.kind != Kind::Effect)
                 writeWav (wavDir.getChildFile (juce::String (pi.code) + "-preset-" + proc->getProgramName (pr).replaceCharacter (' ', '_') + ".wav"), o, 48000.0);
         }
@@ -1083,18 +1086,18 @@ int main (int argc, char** argv)
             {
                 Processor q (Pid::kt2);
                 q.applyPatternText ("sl 0123\nrt 1234\ncv 07a0", 0);
-                const auto& st = q.loopBank.p[0].t[0];
+                const auto& st = q.loopBank().p[0].t[0];
                 check (st[3].ratchet == 4 && st[1].curve == 7 && st[2].curve == -1, "rt / cv pattern lines");
                 juce::MemoryBlock mb2; q.getStateInformation (mb2);
                 Processor q2 (Pid::kt2); q2.setStateInformation (mb2.getData(), (int) mb2.getSize());
-                check (q2.loopBank.toString() == q.loopBank.toString() && q2.loopBank.p[0].t[0][1].curve == 7, "loop bank round trip with curves");
+                check (q2.loopBank().toString() == q.loopBank().toString() && q2.loopBank().p[0].t[0][1].curve == 7, "loop bank round trip with curves");
             }
         }
 
         // state round trip
         proc->loadProgram (proc->getNumPrograms() > 1 ? 1 : 0);
         juce::MemoryBlock mb; proc->getStateInformation (mb);
-        Processor other ((Pid) i);
+        Processor other ((Pid) i, false, true);
         other.setStateInformation (mb.getData(), (int) mb.getSize());
         bool same = true;
         for (int k = 0; k < proc->getParameters().size(); ++k)
@@ -1104,7 +1107,7 @@ int main (int argc, char** argv)
         {
             // REAPER's VST2 restore: the chunk, then "select program n" for the program the chunk was saved on.
             // The restored values must survive that; choosing another program afterwards still loads it
-            Processor host ((Pid) i);
+            Processor host ((Pid) i, false, true);
             auto* some = dynamic_cast<juce::RangedAudioParameter*> (proc->getParameters()[proc->getParameters().size() - 1]);
             const float before = some->getValue();
             some->setValueNotifyingHost (before > 0.5f ? 0.0f : 1.0f);
@@ -1121,7 +1124,7 @@ int main (int argc, char** argv)
             {
                 // REAPER keeping the instance on a VST2 reload sends only "select program n": a plug-in that opened on
                 // its defaults (reporting program 0) must not take preset 0's values from that
-                Processor fresh ((Pid) i);
+                Processor fresh ((Pid) i, false, true);
                 std::vector<float> was;
                 for (auto* prm : fresh.getParameters()) was.push_back (prm->getValue());
                 fresh.setCurrentProgram (fresh.getCurrentProgram());
@@ -1133,8 +1136,83 @@ int main (int argc, char** argv)
             check (host.getCurrentProgram() == 0, "another program still loads after a restore");
             some->setValueNotifyingHost (before);
         }
-        if (pi.id == Pid::kt1) check (proc->kitBank.toString() == other.kitBank.toString(), "kit bank round trip");
+        if (pi.id == Pid::kt1) check (proc->kitBank().toString() == other.kitBank().toString(), "kit bank round trip");
         if (pi.id == Pid::kt2) check (other.getSample() != nullptr && other.getSample()->buf.getNumSamples() > 1000, "sample round trip");
+
+        // ---- DEEP (1.5.0): the deep mode is a switch on the plug-in, not a plug-in of its own ----------------------
+        if (hasDeep (pi.id))
+        {
+            const juce::AudioBuffer<float>* in = pi.kind == Kind::Effect ? &loop : nullptr;
+            // (on the heap: a test's main holds many processors, and Windows gives it a small stack)
+            auto offP = std::make_unique<Processor> ((Pid) i, false, true), onP = std::make_unique<Processor> ((Pid) i, false, true);
+            auto fixedP = std::make_unique<Processor> ((Pid) i, true);
+            auto& off = *offP; auto& on = *onP; auto& fixedDeep = *fixedP;
+            check (! off.isDeep() && off.switchable, "opens with DEEP off");
+            const int nF = (int) presets ((Pid) i, false).size(), nD = (int) presets ((Pid) i, true).size();
+            check (off.getNumPrograms() == nF + nD && off.getProgramName (nF).startsWith ("deep: "), "programs: the faltung presets, then the deep ones");
+            on.setDeep (true);
+            check (on.isDeep() && on.pinfo().ground == info ((Pid) i, true).ground, "DEEP switches the flavour (and the colours)");
+            double r1 = 0, r2 = 0, r3 = 0;
+            const auto a = render (off, in, 3.0, r1), b = render (on, in, 3.0, r2), c = render (fixedDeep, in, 3.0, r3);
+            double diff = 0, sum = 0, same = 0;
+            for (int ch = 0; ch < 2; ++ch)
+                for (int k = 0; k < a.getNumSamples(); ++k)
+                {
+                    diff += std::pow (a.getSample (ch, k) - b.getSample (ch, k), 2.0); sum += std::pow (b.getSample (ch, k), 2.0);
+                    same = std::max (same, (double) std::abs (b.getSample (ch, k) - c.getSample (ch, k)));
+                }
+            const double diffDb = 10.0 * std::log10 (std::max (1.0e-20, diff) / std::max (1.0e-20, sum));
+            std::cout << "  deep: " << juce::String (diffDb, 1) << " dB away from the faltung sound, " << juce::String (juce::Decibels::gainToDecibels ((float) same), 1)
+                      << " dB from a faltung deep instance\n";
+            // (fl7's first deep preset is "flat", as its faltung default is: there DEEP changes the presets and the look)
+            if (! presets ((Pid) i, true).front().values.empty() || pi.id == Pid::kt2) check (sum > 1.0e-6 && diffDb > -40.0, "DEEP changes the sound");
+            // a deep instance sounds as the faltung deep plug-in did (kt2: with the deep kit's break)
+            check (same < 1.0e-4, "DEEP on = the faltung deep plug-in's first preset");
+            // the deep mode and its own settings are saved with the session and come back
+            on.setParam ("mix", 0.123f);   // (a deep twin, where the product has one)
+            juce::MemoryBlock st; on.getStateInformation (st);
+            auto backP = std::make_unique<Processor> ((Pid) i, false, true); auto& back = *backP; back.setStateInformation (st.getData(), (int) st.getSize());
+            bool equal = back.isDeep();
+            for (int k = 0; k < on.getParameters().size(); ++k) equal &= std::abs (on.getParameters()[k]->getValue() - back.getParameters()[k]->getValue()) < 1.0e-5f;
+            if (pi.id == Pid::kt1) equal &= back.kitBanks[1].toString() == on.kitBanks[1].toString() && back.kitBanks[0].toString() == on.kitBanks[0].toString();
+            check (equal, "DEEP and the deep settings survive save / load");
+            // a session saved before 1.5.0 (the faltung parameters only) opens with DEEP off and its sound unchanged
+            auto oldP = std::make_unique<Processor> ((Pid) i); auto& old = *oldP;   // (the pre-1.5.0 layout: exactly the faltung parameters)
+            old.loadProgram (std::min (1, nF - 1));
+            juce::MemoryBlock os; old.getStateInformation (os);
+            auto nowP = std::make_unique<Processor> ((Pid) i, false, true); auto& now = *nowP; now.setDeep (true); now.setStateInformation (os.getData(), (int) os.getSize());
+            bool kept = ! now.isDeep();
+            for (int k = 0; k < old.getParameters().size(); ++k) kept &= std::abs (old.getParameters()[k]->getValue() - now.getParameters()[k]->getValue()) < 1.0e-6f;
+            check (kept, "a session from before 1.5.0 loads with DEEP off and every value as saved");
+            // choosing a preset of the other mode switches to it; the window rebuilds in that flavour
+            now.loadProgram (nF);
+            check (now.isDeep() && now.getCurrentProgram() == nF, "a deep preset turns DEEP on");
+            {
+                std::unique_ptr<juce::AudioProcessorEditor> ed (now.createEditor());
+                auto* fe = dynamic_cast<Editor*> (ed.get());
+                check (fe != nullptr && fe->deepButtonForTest() != nullptr && fe->deepButtonForTest()->isVisible(), "the window has the DEEP button");
+                if (fe)
+                {
+                    fe->tickForTest();
+                    if (shotDir != juce::File())
+                    {
+                        ed->setSize (pi.w, pi.h);
+                        for (int t = 0; t < 12; ++t) fe->tickForTest();
+                        juce::Image img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+                        const auto f = shotDir.getChildFile (juce::String (pi.code) + "-deep.png"); f.deleteFile();
+                        juce::FileOutputStream os2 (f); juce::PNGImageFormat png; png.writeImageToStream (img, os2);
+                    }
+                    now.loadProgram (0);
+                    fe->tickForTest();
+                    check (! now.isDeep() && fe->deepButtonForTest() != nullptr, "a faltung preset turns DEEP off");
+                }
+            }
+        }
+        else
+        {
+            auto m = std::make_unique<Processor> ((Pid) i, false, true);
+            check (! m->switchable, "no deep mode where there is no deep flavour");
+        }
 
         if (shotDir != juce::File())
         {
@@ -1161,7 +1239,8 @@ int main (int argc, char** argv)
                 if (auto* fe = dynamic_cast<Editor*> (ed.get()))
                 {
                     // second picture: the step features, on the "pitched roll" preset (pitches, a curved ratchet, a clock curve)
-                    proc->loadProgram (proc->getNumPrograms() - 1);
+                    proc->setDeep (false); int first = 0, count = 0; proc->programRange (first, count);
+                    proc->loadProgram (first + count - 1);
                     for (int t = 0; t < 6; ++t) fe->tickForTest();
                     juce::Image im2 = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
                     const auto f2 = shotDir.getChildFile ("kt2-steps.png"); f2.deleteFile();
