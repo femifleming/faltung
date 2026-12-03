@@ -326,3 +326,7 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 > 2026-12-03: spatial plug-ins at high resolution + CLAP
 
 (ObliqSonic 2.4.0: up to 7th order Ambisonics, 7th by default, an Ambisonic Order parameter (the Audio Unit starts at 3rd; saved sessions keep their order), encoding every 16 samples, a cubic Doppler delay, and a CLAP build — clap-juce-extensions as a submodule pinned to 3837f4a, its wrapper patched at configure time by cmake/Clap.cmake for Ambisonic ports, as in Leitner. ObliqSound stays VST3 / AU / app.)
+
+> 2026-12-03: putz for Windows and Linux
+
+(putz/cross: putz for Windows and Linux, in JUCE with faltung's look (the Mac putz stays Swift and unchanged), a different cleaner per system. Windows: temp folders, browser caches, app caches under AppData, the Windows Update cache and Windows temp (read-only unless run as administrator), the Recycle Bin, large and old files. Linux: ~/.cache, thumbnails, browser and flatpak caches, the Trash, the journal and the apt / dnf / pacman caches through their own tools and pkexec, large and old files. Dry run first, the recycle bin / trash by default, links never followed, nothing removed outside a rule's folders; putz --selftest and putz --scan run headless in CI, which packages putz-Windows.zip and putz-Linux.tar.gz.)

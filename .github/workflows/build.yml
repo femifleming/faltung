@@ -126,7 +126,7 @@ jobs:
           name: faltung-${{ matrix.os }}
           path: dist/faltung-${{ matrix.os }}.*
 
-  putz:   # (putz is a Mac cleaner: macOS only)
+  putz:   # (the Mac putz, Swift; Windows / Linux: putz-cross)
     name: putz · macOS
     runs-on: macos-latest
     steps:
@@ -142,9 +142,12 @@ jobs:
           name: putz-macOS
           path: dist/putz-macOS.zip
 
+  putz-cross:   # (putz for Windows and Linux: putz/cross)
+    uses: ./.github/workflows/putz.yml
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, putz]
+    needs: [build, putz, putz-cross]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

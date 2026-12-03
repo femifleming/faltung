@@ -1,0 +1,76 @@
+name: putz (windows, linux)
+
+# putz for Windows and Linux (putz/cross, JUCE). The Mac putz (Swift) is built by build.yml's putz job.
+# Called by build.yml for every push / tag (its zips join the release), or started on its own.
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:   # (a branch that changes putz: its own run; main and tags run it through build.yml)
+    branches-ignore: [ main ]
+    paths: [ 'putz/cross/**', '.github/workflows/putz.yml' ]
+
+jobs:
+  putz:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: Windows
+            runner: windows-latest
+          - os: Linux
+            runner: ubuntu-22.04
+    name: putz · ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev libegl-dev \
+            libgl1-mesa-dev libglu1-mesa-dev mesa-common-dev ninja-build xvfb fonts-dejavu-core libglib2.0-0
+
+      - name: Build
+        shell: bash
+        run: |
+          EXTRA=""
+          if [ "$RUNNER_OS" = "Linux" ]; then EXTRA="-G Ninja"; else EXTRA="-A x64"; fi
+          cmake -B build $EXTRA -DCMAKE_BUILD_TYPE=Release -DFALTUNG_LTO=OFF
+          cmake --build build --config Release --parallel 4 --target putz_cross
+
+      - name: Self-test and a dry run (nothing of the runner is removed)
+        shell: bash
+        run: |
+          EXE="$(find build/putz -type f \( -name putz -o -name putz.exe \) -path '*_artefacts*' | head -n 1)"; echo "$EXE"
+          RUN=""; if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a"; fi
+          set +e
+          $RUN "$EXE" --selftest --with-trash --report selftest.txt; code=$?
+          cat selftest.txt
+          [ $code -eq 0 ] && grep -q "all good" selftest.txt || exit 1
+          $RUN "$EXE" --scan --report scan.txt; cat scan.txt
+          grep -q "nothing is removed" scan.txt || exit 1
+          $RUN "$EXE" --screenshots shots && ls shots
+
+      - name: Package
+        shell: bash
+        run: |
+          EXE="$(find build/putz -type f \( -name putz -o -name putz.exe \) -path '*_artefacts*' | head -n 1)"
+          mkdir -p dist/putz
+          cp "$EXE" putz/cross/README.md dist/putz/
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cd dist && 7z a -tzip -r putz-Windows.zip putz > /dev/null
+          else
+            cp putz/Resources/icon.png dist/putz/putz.png
+            printf '[Desktop Entry]\nType=Application\nName=putz\nComment=a cleaner: caches, temp files, the trash\nExec=putz\nIcon=putz\nCategories=Utility;System;\n' > dist/putz/putz.desktop
+            cd dist && tar -czf putz-Linux.tar.gz putz
+          fi
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: putz-${{ matrix.os }}
+          path: dist/putz-${{ matrix.os }}.*

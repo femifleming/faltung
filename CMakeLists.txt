@@ -177,6 +177,9 @@ add_subdirectory(obliqsound)
 if(TARGET ObliqSound)
     add_dependencies(faltung_all ObliqSound_All ObliqSonic_All)
 endif()
+# putz for Windows and Linux (the Mac putz is Swift: putz/build.sh); not part of faltung_all
+add_subdirectory(putz/cross)
+
 if(FALTUNG_BUILD_TESTS)
     juce_add_console_app(faltungTest PRODUCT_NAME "faltungTest")
     target_sources(faltungTest PRIVATE tests/Test.cpp ${FAL_SOURCES})
