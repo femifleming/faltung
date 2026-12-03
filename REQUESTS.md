@@ -336,3 +336,7 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 > 2026-12-03: sndstudio must actually run on windows and linux
 
 (Every release also carries one archive per product and system under a name without the version (faltung-kt1-macOS.zip … faltung-sndstudio-Linux.tar.gz, Partials-…, Cloudfin-…, ConvoSolution-…, ObliqSound-…, ObliqSonic-…, putz-…): just that product's formats, its manual and an INSTALL.txt; a download table in the README links releases/latest/download/<file>; SHA256SUMS.txt covers every file. sndstudio --smoke: the packaged app opens its window, adds a faltung and a faltung deep kit, plays four bars offline and checks the sound; CI runs it on macOS, Windows and Linux, and loads the packaged kt1 / dl4 VST3 (and kt1 AU on macOS) in faltungHostCheck.)
+
+> 2026-12-03: Cloudfin opens in the night theme by default
+
+(Cloudfin: a new instance and the app's first launch open in the night theme; a session that saved day or dusk keeps it.)

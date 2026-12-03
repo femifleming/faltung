@@ -728,7 +728,6 @@ V voiceV (VType t, const juce::String& pre, int model, std::array<float, 8> s, f
     if (pan > -9) v.push_back ({ pre + "pan", pan });
     return v;
 }
-V cat (std::initializer_list<V> parts) { V r; for (auto& p : parts) r.insert (r.end(), p.begin(), p.end()); return r; }
 }
 
 static const std::vector<Preset>& deepPresets (Pid p)

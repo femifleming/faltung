@@ -612,7 +612,7 @@ void Engine::updateSpace (float d)
         // flock
         float cx = 0, cy = 0, cz = 0, mx = 0, my = 0, mz = 0;
         for (auto& q : pts) { cx += q.fx; cy += q.fy; cz += q.fz; mx += q.vx; my += q.vy; mz += q.vz; }
-        cx /= kPoints; cy /= kPoints; cz /= kPoints; mx /= kPoints; my /= kPoints; mz /= kPoints;
+        cx /= (float) kPoints; cy /= (float) kPoints; cz /= (float) kPoints; mx /= (float) kPoints; my /= (float) kPoints; mz /= (float) kPoints;
         leadT += h * (0.08f + speed * 0.7f);
         const float ldx = 0.72f * std::cos (leadT), ldy = 0.72f * std::sin (leadT * 1.13f), ldz = 0.35f * std::sin (leadT * 0.61f);
         const float coh = 0.2f + eff[(size_t) id->spCoh] * 1.6f;
@@ -652,7 +652,7 @@ void Engine::updateSpace (float d)
                 q.lx = x + sg * (y - x) * ldt; q.ly = y + (x * (ro - z) - y) * ldt; q.lz = z + (x * y - 2.6667f * z) * ldt;
             }
             if (! (std::fabs (q.lx) < 500 && std::fabs (q.ly) < 500 && std::fabs (q.lz) < 500)) { q.lx = rnd (-8, 8); q.ly = rnd (-8, 8); q.lz = rnd (18, 32); }
-            const float hd = (float) i * 6.2832f / kPoints * (0.15f + dev * 0.85f), ux = q.lx / 13.0f, uy = q.ly / 15.0f;
+            const float hd = (float) i * 6.2832f / (float) kPoints * (0.15f + dev * 0.85f), ux = q.lx / 13.0f, uy = q.ly / 15.0f;
             hx[i] = ux * std::cos (hd) - uy * std::sin (hd); hy[i] = ux * std::sin (hd) + uy * std::cos (hd); hz[i] = (q.lz - 25.0f) / 15.0f;
         }
         // gravity: three wells on slow orbits
@@ -713,7 +713,6 @@ void Engine::randomize()
     auto roll = [this] (const char* name, float scale = 1.0f)
     {
         const int i = params.find (name); if (i < 0) return;
-        const auto& d = params.def (i);
         params.set (i, params.fromNorm (i, rnd (0, 1) * scale));
     };
     for (auto n : { "LPFreq", "Res", "aMode", "aGain", "bCut", "bRes", "bMode", "bGain", "mod", "FAtt", "FDec", "FSus", "FRel", "pw", "Tune1", "detune",

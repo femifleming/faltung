@@ -653,7 +653,7 @@ private:
     // ott
     std::array<std::array<Svf, 2>, 2> ottX;
     std::array<std::array<Svf, 8>, 2> ott;
-    std::array<float, 3> bandEnv {}, bandGain { 1, 1, 1 }, bandPk {};
+    std::array<float, 3> bandEnv {}, bandGain { 1, 1, 1 };
     float ottK = 0.99f;
     Svf sideHp;
 

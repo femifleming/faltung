@@ -3478,7 +3478,7 @@ private:
 class ModPage : public Page
 {
 public:
-    explicit ModPage (Ctx& c) : Page (c), addMod ("+ modulator", theme), ctlLink ("controllers...", theme)
+    explicit ModPage (Ctx& c) : Page (c), ctlLink ("controllers...", theme), addMod ("+ modulator", theme)
     {
         addAndMakeVisible (addMod); addAndMakeVisible (ctlLink);
         ctlLink.onClick = [this]

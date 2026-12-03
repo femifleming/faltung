@@ -588,9 +588,9 @@ public:
     explicit KitView (Processor& proc)
         : p (proc), pi (proc.pinfo()), theme (themeFor (pi)), strips (proc), grid (proc, theme, 8),
           presetBar (proc, theme), patterns (proc, theme),
-          run (P (proc, "run"), theme, "run"), bpm (P (proc, "bpm"), theme, "bpm"),
+          run (P (proc, "run"), theme, "run"), outs (P (proc, "outs"), theme, "separate outs"), bpm (P (proc, "bpm"), theme, "bpm"),
           swing (P (proc, "swing"), theme, "swing"), micro (P (proc, "micro"), theme, "micro"),
-          master (P (proc, "master"), theme, "master"), outs (P (proc, "outs"), theme, "separate outs")
+          master (P (proc, "master"), theme, "master")
     {
         for (auto* c : std::initializer_list<juce::Component*> { &strips, &grid, &presetBar, &patterns, &run, &bpm, &swing, &micro, &master, &outs })
             addAndMakeVisible (c);

@@ -2974,7 +2974,7 @@ int main (int argc, char** argv)
         juce::String st; for (auto& pc : pieces) { double s0, l; s.clipSpan (pc, s0, l); st << juce::String (s0, 3) << " "; }
         std::cout << "  sliced at its hits: " << pieces.size() << " clips at bars " << st << "\n";
         auto after = render (p, 1.0);
-        double worst = 0; int wi = 0; for (int i = 0; i < before.out.getNumSamples(); ++i) { const double dd = std::abs (before.out.getSample (0, i) - after.out.getSample (0, i)); if (dd > worst) { worst = dd; wi = i; } }
+        double worst = 0; for (int i = 0; i < before.out.getNumSamples(); ++i) worst = std::max (worst, (double) std::abs (before.out.getSample (0, i) - after.out.getSample (0, i)));
         check (pieces.size() == 4 && worst < 1.0e-4, "four clips, one a hit, the sound unchanged (" + juce::String (worst) + ")");
         s.editAudioClips (*at, [] (std::vector<AudioClip>& v) { v.clear(); });
         auto* c1 = s.addAudioClip (*at, cf, 0.0, &err); const ClipRef r1 { at->uid, c1 ? c1->id : 0, true }; s.setClipLength (r1, 1.0);
@@ -3393,7 +3393,7 @@ int main (int argc, char** argv)
             check (envs && ! envs->empty() && (*envs)[0].pts.size() == 3, "arrangement: a click adds a clip automation point");
             arr->envClip = {};
             // the mixer's low latency link, the mod page's controllers link
-            se->showPage (3); if (auto* mx = dynamic_cast<MixPage*> (se->pageComponent (3))) { const bool was = s.lowLatency.load(); mx->rebuild(); se->tickForTest(); }
+            se->showPage (3); if (auto* mx = dynamic_cast<MixPage*> (se->pageComponent (3))) { mx->rebuild(); se->tickForTest(); }
             se->showPage (4); if (auto* mp = dynamic_cast<ModPage*> (se->pageComponent (4))) { mp->ctlLink.onClick(); check (mp->controllerPanel() != nullptr, "mod page: the controllers panel opens"); mp->ctlLink.onClick(); }
             // the keys that open panels don't fall over
             se->showPage (1);
@@ -3562,7 +3562,7 @@ int main (int argc, char** argv)
             if (r.out.getMagnitude (0, 0, r.out.getNumSamples()) < 1.0e-4f && r.out.getMagnitude (1, 0, r.out.getNumSamples()) < 1.0e-4f) silent.add (tp->name);
         }
         std::cout << "  soloed, silent: " << (silent.isEmpty() ? juce::String ("none") : silent.joinIntoString (", ")) << "\n";
-        juce::StringArray expectSilent; for (auto& tp : s.tracks) { bool any = ! tp->clips->empty() || ! tp->aclips->empty() || tp->isFrozen() || tp->instrument && dynamic_cast<LoopLengths*> (tp->instrument->processor()); if (! any) expectSilent.add (tp->name); }
+        juce::StringArray expectSilent; for (auto& tp : s.tracks) { bool any = ! tp->clips->empty() || ! tp->aclips->empty() || tp->isFrozen() || (tp->instrument && dynamic_cast<LoopLengths*> (tp->instrument->processor())); if (! any) expectSilent.add (tp->name); }
         bool ok = true; for (auto& n : silent) if (! expectSilent.contains (n)) ok = false;
         check (ok, "every track with something on it is heard");
         // ---- exports: the mix to -14 lufs, stems, midi, the regions ---------------------------------------------------

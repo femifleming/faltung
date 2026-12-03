@@ -135,7 +135,7 @@ bool StudioProcessor::saveProject (const juce::File& f, juce::String& error)
 juce::File StudioProcessor::backupsDir (const juce::File& project) { return project.getParentDirectory().getChildFile ("backups"); }
 juce::Array<juce::File> StudioProcessor::backups (const juce::File& project)
 {
-    auto v = backupsDir (project).findChildFiles (juce::File::findFiles, false, project.getFileNameWithoutExtension() + " ????-??-?? ??????.fstudio");
+    auto v = backupsDir (project).findChildFiles (juce::File::findFiles, false, project.getFileNameWithoutExtension() + " ????-?\?-?? ??????.fstudio");
     std::sort (v.begin(), v.end(), [] (const juce::File& a, const juce::File& b) { return a.getFileName() > b.getFileName(); });   // newest first
     return v;
 }

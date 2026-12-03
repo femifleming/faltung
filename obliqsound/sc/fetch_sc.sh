@@ -9,6 +9,11 @@ mkdir -p third_party && cd third_party
 # (SuperCollider 3.13's Windows install step passes COMMENT to install(CODE ...), which CMake 4 rejects: drop that line)
 # (COMMENT and VERBATIM go, whatever the line endings: git on Windows checks out CRLF)
 perl -0pi -e 's/[ \t]*COMMENT "Looking for libraries\.\.\."\s*VERBATIM//' supercollider/lang/CMakeLists.txt
+# (SuperCollider lays a synth's units out after its control arrays, 4 bytes per control: with an odd number of controls
+#  every unit after them sits on a 4-byte boundary, which UndefinedBehaviorSanitizer reports in our UGens (and is
+#  undefined behaviour for any UGen holding a double or a pointer). Round those arrays up to 16 bytes, issue #3266.)
+perl -0pi -e 's/(graphDef->(?:mControlAllocSize|mMapControlRatesAllocSize|mAudioMapBusOffsetSize) = )(graphDef->mNumControls \* sizeof\((?:float|int|int32)\));/$1(($2 + 15) & ~(size_t)15);/g' supercollider/server/scsynth/SC_GraphDef.cpp
+grep -q 'sizeof(float) + 15' supercollider/server/scsynth/SC_GraphDef.cpp || { echo "fetch_sc.sh: the alignment patch did not apply"; exit 1; }
 mkdir -p sc-build && cd sc-build
 case "$(uname -s)" in
   Darwin) EXTRA=(-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0) ;;
