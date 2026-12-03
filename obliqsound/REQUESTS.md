@@ -108,3 +108,4 @@ Every request typed while this was being designed and built with Claude Code, in
 
 
 1. "for every single app and vst on my github, just make the app logo icon extremely minimal, a letter from this font [Septambres Neau] in some color, on some color background, update all the app icons." (New app icons: one Septambres Neau glyph, one colour on one colour.)
+- 2026-12-03 — "do the obliqsonic and chloealis clap" → ObliqSonic as a CLAP (third order, unchanged engine).

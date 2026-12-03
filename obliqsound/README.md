@@ -14,7 +14,7 @@ Part of the <a href="https://github.com/femifleming/faltung">faltung</a> bundle:
 
 ## Part of faltung
 
-ObliqSound and ObliqSonic live in this folder of the faltung repository and ship with the bundle: `brew install --cask femifleming/tap/faltung` on a Mac (the apps land in `/Applications`), or `faltung-macOS.zip`, `faltung-Windows.zip` and `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases), which hold an `ObliqSound/` and an `ObliqSonic/` folder with the app, the AU (macOS), the VST3 and the LV2 (Linux). The old stand-alone obliqsound casks and zips are gone. On Windows and Linux the apps keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside them: keep the two together.
+ObliqSound and ObliqSonic live in this folder of the faltung repository and ship with the bundle: `brew install --cask femifleming/tap/faltung` on a Mac (the apps land in `/Applications`), or `faltung-macOS.zip`, `faltung-Windows.zip` and `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases), which hold an `ObliqSound/` and an `ObliqSonic/` folder with the app, the AU (macOS), the VST3 and the LV2 (Linux); ObliqSonic is also a CLAP (`ObliqSonic.clap`). The old stand-alone obliqsound casks and zips are gone. On Windows and Linux the apps keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside them: keep the two together.
 
 ## What they are
 

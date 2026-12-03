@@ -30,7 +30,7 @@ jobs:
           - os: Linux
             runner: ubuntu-22.04
     env:
-      TARGETS: faltung_all faltungTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
+      TARGETS: faltung_all faltungTest faltungHostCheck sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest ObliqSonic_CLAP
       TESTS: faltungTest sndstudioTest PartialsTest CloudfinTest CloudfinHostTest ECRTest ECREngineTest ObliqSoundTest ObliqSonicTest
     name: faltung · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
