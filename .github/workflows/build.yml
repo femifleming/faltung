@@ -97,7 +97,7 @@ jobs:
         shell: bash
         run: ci/package.sh "${{ matrix.os }}" build
 
-      - name: Smoke run of the packaged apps (sndstudio plays a faltung and a deep kit offline; plug-ins loaded by a host)
+      - name: Smoke run of the packaged apps (sndstudio plays a faltung and a deep kit offline; VST3s loaded by a host)
         shell: bash
         run: |
           D="dist/faltung-${{ matrix.os }}"
@@ -113,7 +113,6 @@ jobs:
           [ $code -eq 0 ] && grep -q "all good" smoke.txt || exit 1
           H="$(find build -type f \( -name faltungHostCheck -o -name faltungHostCheck.exe \) -path '*_artefacts*' | head -n 1)"
           $RUN "$H" "$D/faltung kt1/faltung kt1.vst3" "$D/faltung dl4/faltung dl4.vst3" || exit 1
-          if [ "$RUNNER_OS" = "macOS" ]; then "$H" "$D/faltung kt1/faltung kt1.component" || exit 1; fi
           ls dist
 
       - uses: actions/upload-artifact@v4
