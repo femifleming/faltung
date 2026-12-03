@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 MAIN = open(os.path.join(HERE, 'make.py')).read()
 FONTS = '../../Resources/fonts'   # (relative: the html sits in docs/manual)
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 e = html.escape
 g = globals()
 exec(MAIN[MAIN.index('def ptable'):MAIN.index('def shot')], g)
@@ -62,7 +62,8 @@ It is not a copy of other daws: there is no piano roll, notes go into steps — 
 grown and shrunk as additive figures, sieved and scattered — and everything else serves producing a finished track.</p>
 <p>One studio for both suites: every faltung device (<i>fal:</i>) and every faltung deep device (<i>deep:</i>, the deep house sounds, kit, presets and
 dark look, with sb1 stabs) sits in the same device list, so a microhouse kit and a deep house kit, wb1 and sb1, play in one project. ms0 masters either.
-It is a standalone application only: there are no VST3 / AU / VST2 versions. Projects from earlier versions open as they were, those of the former
+It is a standalone application only: there are no VST3 / AU / LV2 versions. It runs on macOS, Windows and Linux (since 1.5.0; it hosts VST3
+plug-ins on all three, Audio Units on macOS). Projects from earlier versions open as they were, those of the former
 <i>faltung deep sndstudio</i> on their deep devices.</p>
 <p>Two ways of working, switched in the header or the mixer: <b>produce</b> — everything is mixed inside, to a stereo master with the
 ms0 chain on it, and exported as a mastered wav and as stems; <b>multi-out</b> — every track, return and the master leave on their own
@@ -673,7 +674,7 @@ add('''<section class="page"><h2 id="devices2">more studio devices</h2>
 <tr><td class="n">skip</td><td>an instrument that reads a sample like a skipping disc: a fragment repeats, the read point jumps on, back or anywhere; read errors drop out or hold a frame. <i>intensity</i> sets how broken it is; fragments on the grid or in ms; <i>from</i> / <i>to</i> bound the region; pitch; it plays until the next note or while the note is held; steps address places in the file.</td></tr>
 <tr><td class="n">tone (more)</td><td>a <b>second tone</b>, a difference in hz or a ratio away (1.22 by default), each tone on its own channel (<i>one tone per channel</i>), so the difference tone is made in the ear; a <b>tuning</b> for key-tracked notes: equal, just (5-limit), just (7-limit), the harmonic series.</td></tr></table>
 <p>Also in the device list, without a scan: the suite's kit and loop (<b>kt1</b>, <b>kt2</b>) as track instruments, and the house's other plug-ins when they are installed
-(Partials, Cloudfin, ConvoSolution, ObliqSound, ObliqSonic, ballonwinkel, ballonpaleis, and openprocess, openfield, Leitner, Quell) — hosted as VST3 / AU like any plug-in.</p>
+(Partials, Cloudfin, ConvoSolution, ObliqSound, ObliqSonic, and openprocess, openfield, Leitner, Quell) — hosted as VST3 / AU like any plug-in.</p>
 <h3>routes that close a loop</h3>
 <p>A route into a track that already feeds the source closes a loop. The popup says so; if you accept, it becomes a <b>feedback route</b>: one buffer late and soft-limited, so the
 loop sings but cannot run away.</p>
@@ -731,7 +732,7 @@ add('''<section class="page"><h2 id="blackhole">into another program (BlackHole)
 <table class="params"><tr><th>what</th><th>macOS</th></tr>
 <tr><td class="n">app</td><td>/Applications/faltung/faltung sndstudio.app (one app for faltung and faltung deep)</td></tr></table>
 <p>With Homebrew: <code>brew tap femifleming/tap &amp;&amp; brew install --cask femifleming/tap/faltung</code>; or from the release zips
-(Windows: the .exe; Linux: the program). sndstudio is an application only; older installs of its plug-in versions can be deleted. Projects (<code>.fstudio</code>) and their audio folders go to <i>Documents/faltung sndstudio</i> by default; settings and the plug-in scan list live in the
+(Windows: the .exe in <i>faltung sndstudio</i>; Linux: the program of that name). sndstudio is an application only; older installs of its plug-in versions can be deleted. Projects (<code>.fstudio</code>) and their audio folders go to <i>Documents/faltung sndstudio</i> by default; settings and the plug-in scan list live in the
 user's application data folder.</p></section>''')
 
 

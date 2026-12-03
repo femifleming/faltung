@@ -32,7 +32,6 @@ Laid out like Harmor's, section for section, in the faltung look (slanted bars w
 |---|---|---|---|
 | Desktop app | yes | yes | yes |
 | VST3 | yes | yes | yes |
-| VST2 | yes | yes | yes |
 | AU | yes | | |
 | LV2 | | | yes |
 
@@ -53,4 +52,4 @@ Add `-DPARTIALS_COPY_AFTER_BUILD=ON` to install into your plug-in folders. Linux
 
 ## Credits
 
-Built on [JUCE](https://juce.com). VST2 support uses the [FST](https://git.iem.at/zmoelnig/FST) headers. The feature set follows Jens Malmgren's *Harmor Synthesis Manual* and Image-Line's Harmor documentation; all code, names and the interface are this project's own.
+Built on [JUCE](https://juce.com). (No VST2 since faltung 1.5.0.) The feature set follows Jens Malmgren's *Harmor Synthesis Manual* and Image-Line's Harmor documentation; all code, names and the interface are this project's own.

@@ -26,7 +26,7 @@
         "type": "float",
         "min": "50%",
         "max": "75%",
-        "def": "54%"
+        "def": "56%"
       },
       {
         "id": "micro",
@@ -1468,7 +1468,7 @@
         "type": "choice",
         "min": "tok",
         "max": "sine",
-        "def": "tok"
+        "def": "thud"
       },
       {
         "id": "tune",
@@ -1476,7 +1476,7 @@
         "type": "float",
         "min": "30.0 hz",
         "max": "140 hz",
-        "def": "55.6 hz"
+        "def": "47.6 hz"
       },
       {
         "id": "decay",
@@ -1484,7 +1484,7 @@
         "type": "float",
         "min": "35 ms",
         "max": "1.60 s",
-        "def": "174 ms"
+        "def": "286 ms"
       },
       {
         "id": "click",
@@ -1492,7 +1492,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.35"
+        "def": "0.22"
       },
       {
         "id": "sub",
@@ -1500,7 +1500,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.25"
+        "def": "0.45"
       },
       {
         "id": "tok",
@@ -1508,7 +1508,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.45"
+        "def": "0.10"
       },
       {
         "id": "sweep",
@@ -1516,7 +1516,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+48.0 st",
-        "def": "+20.2 st"
+        "def": "+15.4 st"
       },
       {
         "id": "bend",
@@ -1524,7 +1524,7 @@
         "type": "float",
         "min": "2.0 ms",
         "max": "140 ms",
-        "def": "7.2 ms"
+        "def": "12 ms"
       },
       {
         "id": "drive",
@@ -1532,7 +1532,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.15"
+        "def": "0.12"
       },
       {
         "id": "level",
@@ -1595,7 +1595,7 @@
         "type": "choice",
         "min": "tuned",
         "max": "808",
-        "def": "tuned"
+        "def": "brush"
       },
       {
         "id": "tune",
@@ -1603,7 +1603,7 @@
         "type": "float",
         "min": "110 hz",
         "max": "420 hz",
-        "def": "201 hz"
+        "def": "188 hz"
       },
       {
         "id": "decay",
@@ -1611,7 +1611,7 @@
         "type": "float",
         "min": "40 ms",
         "max": "900 ms",
-        "def": "139 ms"
+        "def": "222 ms"
       },
       {
         "id": "snap",
@@ -1619,7 +1619,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.45"
+        "def": "0.08"
       },
       {
         "id": "body",
@@ -1627,7 +1627,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.55"
+        "def": "0.15"
       },
       {
         "id": "noise",
@@ -1635,7 +1635,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.55"
+        "def": "0.78"
       },
       {
         "id": "sweep",
@@ -1643,7 +1643,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+12.0 st",
-        "def": "+2.4 st"
+        "def": "+0.0 st"
       },
       {
         "id": "tone",
@@ -1651,7 +1651,7 @@
         "type": "float",
         "min": "1.80 khz",
         "max": "13.0 khz",
-        "def": "5.34 khz"
+        "def": "3.39 khz"
       },
       {
         "id": "drive",
@@ -1659,7 +1659,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.10"
+        "def": "0.00"
       },
       {
         "id": "level",
@@ -1720,7 +1720,7 @@
         "type": "choice",
         "min": "rim",
         "max": "metal",
-        "def": "tok"
+        "def": "wood"
       },
       {
         "id": "tune",
@@ -1728,7 +1728,7 @@
         "type": "float",
         "min": "180 hz",
         "max": "2.40 khz",
-        "def": "593 hz"
+        "def": "692 hz"
       },
       {
         "id": "decay",
@@ -1736,7 +1736,7 @@
         "type": "float",
         "min": "8.0 ms",
         "max": "600 ms",
-        "def": "21 ms"
+        "def": "19 ms"
       },
       {
         "id": "click",
@@ -1744,7 +1744,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.68"
+        "def": "0.45"
       },
       {
         "id": "body",
@@ -1752,7 +1752,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.41"
+        "def": "0.62"
       },
       {
         "id": "noise",
@@ -1760,7 +1760,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.12"
+        "def": "0.05"
       },
       {
         "id": "sweep",
@@ -1768,7 +1768,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+12.0 st",
-        "def": "+3.6 st"
+        "def": "+1.2 st"
       },
       {
         "id": "hard",
@@ -1776,7 +1776,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.55"
+        "def": "0.45"
       },
       {
         "id": "drive",
@@ -1854,7 +1854,7 @@
         "type": "float",
         "min": "x0.50",
         "max": "x2.00",
-        "def": "x1.00"
+        "def": "x0.93"
       },
       {
         "id": "decay",
@@ -1862,7 +1862,7 @@
         "type": "float",
         "min": "6.0 ms",
         "max": "1.40 s",
-        "def": "34 ms"
+        "def": "20 ms"
       },
       {
         "id": "click",
@@ -1870,7 +1870,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.30"
+        "def": "0.18"
       },
       {
         "id": "metal",
@@ -1878,7 +1878,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.60"
+        "def": "0.55"
       },
       {
         "id": "air",
@@ -1886,7 +1886,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.40"
+        "def": "0.45"
       },
       {
         "id": "chirp",
@@ -1894,7 +1894,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+12.0 st",
-        "def": "+1.2 st"
+        "def": "+0.6 st"
       },
       {
         "id": "tone",
@@ -1902,7 +1902,7 @@
         "type": "float",
         "min": "5.00 khz",
         "max": "15.0 khz",
-        "def": "9.15 khz"
+        "def": "7.93 khz"
       },
       {
         "id": "drive",
@@ -1980,7 +1980,7 @@
         "type": "choice",
         "min": "clap",
         "max": "tight",
-        "def": "snap"
+        "def": "room"
       },
       {
         "id": "tune",
@@ -1988,7 +1988,7 @@
         "type": "float",
         "min": "500 hz",
         "max": "3.20 khz",
-        "def": "1.05 khz"
+        "def": "957 hz"
       },
       {
         "id": "decay",
@@ -1996,7 +1996,7 @@
         "type": "float",
         "min": "30 ms",
         "max": "1.00 s",
-        "def": "206 ms"
+        "def": "145 ms"
       },
       {
         "id": "snap",
@@ -2004,7 +2004,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.50"
+        "def": "0.35"
       },
       {
         "id": "claps",
@@ -2012,7 +2012,7 @@
         "type": "float",
         "min": "2 claps",
         "max": "6 claps",
-        "def": "4 claps"
+        "def": "5 claps"
       },
       {
         "id": "noise",
@@ -2020,7 +2020,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.45"
+        "def": "0.35"
       },
       {
         "id": "spread",
@@ -2028,7 +2028,7 @@
         "type": "float",
         "min": "4.0 ms",
         "max": "26 ms",
-        "def": "7.0 ms"
+        "def": "11 ms"
       },
       {
         "id": "tone",
@@ -2036,7 +2036,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.45"
+        "def": "0.22"
       },
       {
         "id": "drive",
@@ -2044,7 +2044,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.10"
+        "def": "0.05"
       },
       {
         "id": "level",
@@ -2113,7 +2113,7 @@
         "type": "float",
         "min": "60.0 hz",
         "max": "1.40 khz",
-        "def": "212 hz"
+        "def": "154 hz"
       },
       {
         "id": "decay",
@@ -2121,7 +2121,7 @@
         "type": "float",
         "min": "20 ms",
         "max": "2.50 s",
-        "def": "85 ms"
+        "def": "114 ms"
       },
       {
         "id": "click",
@@ -2129,7 +2129,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.50"
+        "def": "0.45"
       },
       {
         "id": "body",
@@ -2137,7 +2137,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.50"
+        "def": "0.65"
       },
       {
         "id": "noise",
@@ -2145,7 +2145,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.30"
+        "def": "0.08"
       },
       {
         "id": "sweep",
@@ -2153,7 +2153,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+12.0 st",
-        "def": "+5.4 st"
+        "def": "+2.4 st"
       },
       {
         "id": "hard",
@@ -2161,7 +2161,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.30"
+        "def": "0.40"
       },
       {
         "id": "drive",
@@ -2231,7 +2231,7 @@
         "type": "choice",
         "min": "tick",
         "max": "blip",
-        "def": "tick"
+        "def": "dust"
       },
       {
         "id": "tune",
@@ -2239,7 +2239,7 @@
         "type": "float",
         "min": "300 hz",
         "max": "14.0 khz",
-        "def": "1.15 khz"
+        "def": "2.48 khz"
       },
       {
         "id": "decay",
@@ -2247,7 +2247,7 @@
         "type": "float",
         "min": "0.8 ms",
         "max": "80 ms",
-        "def": "3.2 ms"
+        "def": "25 ms"
       },
       {
         "id": "click",
@@ -2255,7 +2255,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.55"
+        "def": "0.10"
       },
       {
         "id": "res",
@@ -2263,7 +2263,7 @@
         "type": "float",
         "min": "0.8 ms",
         "max": "40 ms",
-        "def": "8.4 ms"
+        "def": "2.1 ms"
       },
       {
         "id": "dust",
@@ -2271,7 +2271,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.10"
+        "def": "0.40"
       },
       {
         "id": "sweep",
@@ -2279,7 +2279,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+48.0 st",
-        "def": "+9.6 st"
+        "def": "+0.0 st"
       },
       {
         "id": "tone",
@@ -2364,7 +2364,7 @@
         "type": "float",
         "min": "45.0 hz",
         "max": "420 hz",
-        "def": "215 hz"
+        "def": "78.7 hz"
       },
       {
         "id": "decay",
@@ -2372,7 +2372,7 @@
         "type": "float",
         "min": "50 ms",
         "max": "1.60 s",
-        "def": "141 ms"
+        "def": "283 ms"
       },
       {
         "id": "click",
@@ -2380,7 +2380,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.60"
+        "def": "0.30"
       },
       {
         "id": "body",
@@ -2388,7 +2388,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.40"
+        "def": "0.70"
       },
       {
         "id": "noise",
@@ -2396,7 +2396,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.20"
+        "def": "0.10"
       },
       {
         "id": "sweep",
@@ -2404,7 +2404,7 @@
         "type": "float",
         "min": "+0.0 st",
         "max": "+36.0 st",
-        "def": "+0.0 st"
+        "def": "+9.0 st"
       },
       {
         "id": "bend",
@@ -2412,7 +2412,7 @@
         "type": "float",
         "min": "3.0 ms",
         "max": "220 ms",
-        "def": "11 ms"
+        "def": "21 ms"
       },
       {
         "id": "drive",
@@ -2420,7 +2420,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.00"
+        "def": "0.05"
       },
       {
         "id": "level",
@@ -2506,7 +2506,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "45%"
+        "def": "30%"
       },
       {
         "id": "size",
@@ -2514,7 +2514,7 @@
         "type": "float",
         "min": "2.0 ms",
         "max": "250.0 ms",
-        "def": "60.0 ms"
+        "def": "80.0 ms"
       },
       {
         "id": "pitch",
@@ -2562,7 +2562,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "50%"
+        "def": "30%"
       }
     ],
     "presets": [
@@ -2591,7 +2591,7 @@
         "type": "choice",
         "min": "1/64",
         "max": "16 bars",
-        "def": "1/16 d"
+        "def": "1/8 d"
       },
       {
         "id": "time",
@@ -2607,7 +2607,7 @@
         "type": "float",
         "min": "0%",
         "max": "110%",
-        "def": "55%"
+        "def": "45%"
       },
       {
         "id": "age",
@@ -2615,7 +2615,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.35"
+        "def": "0.30"
       },
       {
         "id": "wow",
@@ -2631,7 +2631,7 @@
         "type": "float",
         "min": "20.0 hz",
         "max": "2.00 khz",
-        "def": "200 hz"
+        "def": "300 hz"
       },
       {
         "id": "lp",
@@ -2639,7 +2639,7 @@
         "type": "float",
         "min": "500 hz",
         "max": "20.0 khz",
-        "def": "3.50 khz"
+        "def": "4.50 khz"
       },
       {
         "id": "spread",
@@ -2647,7 +2647,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "50%"
+        "def": "80%"
       },
       {
         "id": "mode",
@@ -2680,7 +2680,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "35%"
+        "def": "30%"
       }
     ],
     "presets": [
@@ -2709,7 +2709,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "35%"
+        "def": "40%"
       },
       {
         "id": "decay",
@@ -2717,7 +2717,7 @@
         "type": "float",
         "min": "0.10 s",
         "max": "8.00 s",
-        "def": "0.70 s"
+        "def": "0.90 s"
       },
       {
         "id": "predelay",
@@ -2733,7 +2733,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.50"
+        "def": "0.60"
       },
       {
         "id": "lowcut",
@@ -2802,7 +2802,7 @@
         "type": "choice",
         "min": "straight",
         "max": "drunk",
-        "def": "shuffle"
+        "def": "mpc"
       },
       {
         "id": "swing",
@@ -3052,10 +3052,10 @@
       {
         "id": "lfodiv",
         "name": "lfo rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/2"
       },
       {
@@ -3082,6 +3082,14 @@
         "min": "0%",
         "max": "100%",
         "def": "100%"
+      },
+      {
+        "id": "lfofree",
+        "name": "lfo free rate",
+        "type": "float",
+        "min": "0.010 hz",
+        "max": "40.00 hz",
+        "def": "0.250 hz"
       }
     ],
     "presets": [
@@ -3102,7 +3110,7 @@
         "type": "float",
         "min": "-40.0 db",
         "max": "0.0 db",
-        "def": "-14.0 db"
+        "def": "-16.0 db"
       },
       {
         "id": "ratio",
@@ -3119,7 +3127,7 @@
         "type": "float",
         "min": "0.10 ms",
         "max": "30.0 ms",
-        "def": "10.0 ms"
+        "def": "15.0 ms"
       },
       {
         "id": "release",
@@ -3159,7 +3167,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.25"
+        "def": "0.30"
       },
       {
         "id": "bump",
@@ -3167,7 +3175,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.50"
+        "def": "0.60"
       },
       {
         "id": "hf",
@@ -3219,7 +3227,7 @@
         "type": "float",
         "min": "sine",
         "max": "hard",
-        "def": "saw"
+        "def": "saw>square 30%"
       },
       {
         "id": "a_pw",
@@ -3334,7 +3342,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "0%"
+        "def": "35%"
       },
       {
         "id": "b_uni",
@@ -3375,7 +3383,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "80%"
+        "def": "0%"
       },
       {
         "id": "subwave",
@@ -3410,7 +3418,7 @@
         "type": "choice",
         "min": "lp24",
         "max": "notch",
-        "def": "lp24"
+        "def": "lp12"
       },
       {
         "id": "cutoff",
@@ -3418,7 +3426,7 @@
         "type": "float",
         "min": "20.0 hz",
         "max": "20.0 khz",
-        "def": "260 hz"
+        "def": "900 hz"
       },
       {
         "id": "res",
@@ -3426,7 +3434,7 @@
         "type": "float",
         "min": "0.00",
         "max": "1.00",
-        "def": "0.35"
+        "def": "0.30"
       },
       {
         "id": "fdrive",
@@ -3545,10 +3553,10 @@
       {
         "id": "wdiv",
         "name": "wobble rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/8"
       },
       {
@@ -3582,7 +3590,7 @@
         "type": "float",
         "min": "-6.0 oct",
         "max": "+6.0 oct",
-        "def": "+4.0 oct"
+        "def": "0.0 oct"
       },
       {
         "id": "wvowel",
@@ -3646,7 +3654,7 @@
         "type": "float",
         "min": "5 ms",
         "max": "4.00 s",
-        "def": "250 ms"
+        "def": "260 ms"
       },
       {
         "id": "ms",
@@ -3670,7 +3678,7 @@
         "type": "float",
         "min": "-6.0 oct",
         "max": "+6.0 oct",
-        "def": "0.0 oct"
+        "def": "+2.2 oct"
       },
       {
         "id": "mpitch",
@@ -3702,7 +3710,7 @@
         "type": "float",
         "min": "0 ms",
         "max": "2.00 s",
-        "def": "1 ms"
+        "def": "2 ms"
       },
       {
         "id": "ad",
@@ -3710,7 +3718,7 @@
         "type": "float",
         "min": "5 ms",
         "max": "4.00 s",
-        "def": "300 ms"
+        "def": "600 ms"
       },
       {
         "id": "as",
@@ -3718,7 +3726,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "100%"
+        "def": "0%"
       },
       {
         "id": "ar",
@@ -3726,7 +3734,7 @@
         "type": "float",
         "min": "5 ms",
         "max": "4.00 s",
-        "def": "80 ms"
+        "def": "300 ms"
       },
       {
         "id": "ott",
@@ -3734,7 +3742,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "25%"
+        "def": "15%"
       },
       {
         "id": "otttime",
@@ -3751,7 +3759,7 @@
         "type": "choice",
         "min": "mono",
         "max": "poly",
-        "def": "mono"
+        "def": "poly"
       },
       {
         "id": "legato",
@@ -3767,7 +3775,7 @@
         "type": "float",
         "min": "0 ms",
         "max": "1.00 s",
-        "def": "40 ms"
+        "def": "0 ms"
       },
       {
         "id": "bend",
@@ -3800,7 +3808,7 @@
         "type": "float",
         "min": "0%",
         "max": "100%",
-        "def": "60%"
+        "def": "80%"
       },
       {
         "id": "level",
@@ -3817,7 +3825,7 @@
         "type": "choice",
         "min": "off",
         "max": "deep stack",
-        "def": "off"
+        "def": "minor 9"
       },
       {
         "id": "voicing",
@@ -4117,10 +4125,10 @@
       {
         "id": "stepdiv",
         "name": "steps rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/16"
       },
       {
@@ -4346,6 +4354,22 @@
         "min": "-100%",
         "max": "+100%",
         "def": "0%"
+      },
+      {
+        "id": "wfree",
+        "name": "wobble free rate",
+        "type": "float",
+        "min": "0.020 hz",
+        "max": "40.00 hz",
+        "def": "2.00 hz"
+      },
+      {
+        "id": "stepfree",
+        "name": "steps free time",
+        "type": "float",
+        "min": "5.0 ms",
+        "max": "4.00 s",
+        "def": "125 ms"
       }
     ],
     "presets": [
@@ -4362,7 +4386,7 @@
   {
     "code": "ms0",
     "name": "master",
-    "blurb": "(not part of faltung deep)",
+    "blurb": "mastering bus: linear-phase eq, mid / side, imaging, limiter",
     "params": [
       {
         "id": "trim",
@@ -5602,7 +5626,16 @@
       }
     ],
     "presets": [
-      "init"
+      "transparent",
+      "microhouse club",
+      "dense experimental",
+      "electroacoustic, dynamic",
+      "wide air, deep space",
+      "mono-safe low end",
+      "loud club",
+      "vinyl pre-master",
+      "dreamstate (from your mixes)",
+      "16-bit export"
     ]
   }
 ]

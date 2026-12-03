@@ -152,7 +152,7 @@ def cover(c, d):
     y = 92 * mm
     for line in ('polyphonic synthesizer and field-recording instrument',
                  'its twin: the same instrument as a third-order ambisonics sound source',
-                 'vst3 · au · vst2 · desktop app   macos, windows, linux'):
+                 'vst3 · au · lv2 · desktop app   macos, windows, linux'):
         c.drawString(22 * mm, y, line); y -= 5.5 * mm
     c.setFont('Plex', 8); c.setFillColor(GREEN)
     c.drawString(22 * mm, 20 * mm, 'version %s · november 2026 · github.com/femifleming/faltung' % VERSION)
@@ -198,24 +198,24 @@ NOTE('<font name="Plex">brew install --cask femifleming/tap/faltung</font>')
 P('That puts the plug-ins in their system folders and the apps in <b>/Applications/faltung</b>. Otherwise download '
   '<b>faltung-macOS.zip</b>, <b>faltung-Windows.zip</b> or <b>faltung-Linux.tar.gz</b> from '
   '<font name="Plex">https://github.com/femifleming/faltung/releases</font>. Inside are an <b>ObliqSound/</b> and an <b>ObliqSonic/</b> folder, '
-  'each with the app, the AU (macOS), the VST3 and the VST2. Copy them where your system keeps them:')
+  'each with the app, the AU (macOS), the VST3 and the LV2 (Linux). Copy them where your system keeps them:')
 TABLE([['item', 'where it goes'],
        ['ObliqSound.vst3, ObliqSonic.vst3', 'macOS: ~/Library/Audio/Plug-Ins/VST3/<br/>Windows: C:\\Program Files\\Common Files\\VST3\\<br/>Linux: ~/.vst3/'],
        ['ObliqSound.component, ObliqSonic.component (Audio Units, macOS only)', '~/Library/Audio/Plug-Ins/Components/'],
-       ['ObliqSound.vst, ObliqSonic.vst (VST2; a .dll on Windows, a .so on Linux)', 'your VST2 folder (macOS: ~/Library/Audio/Plug-Ins/VST/). On Windows and Linux copy the <b>ObliqSound Resources</b> / <b>ObliqSonic Resources</b> folder with it, into the same folder'],
+       ['ObliqSound.lv2, ObliqSonic.lv2 (LV2, Linux only)', '~/.lv2/'],
        ['desktop apps', 'macOS: ObliqSound.app and ObliqSonic.app in /Applications/<br/>Windows and Linux: a folder holding the program and its <b>ObliqSound Resources</b> (or <b>ObliqSonic Resources</b>) folder; keep the two together, anywhere you like'],
        ['factory presets', 'inside each plug-in'],
        ['your presets', 'presets.json in a folder named after the instrument, in<br/>macOS: ~/Library/Application Support/<br/>Windows: AppData\\Roaming\\<br/>Linux: ~/.config/']],
       [70, 100], lower=())
 P('A .vst3 is a folder on every system (a "bundle"): copy the whole folder, not only the file inside it. The layout, presets and recordings live in it. '
-  'The VST2 is built with the free FST headers, so it exists for every system too.')
+  'There is no VST2 since faltung 1.5.0.')
 P('Both are instruments, listed under the manufacturer <b>ObliqSound</b>. The sound engine is SuperCollider\'s synthesis server, '
   'embedded in the plug-in: nothing else needs to be installed.')
 H2('Requirements')
 UL(['<b>macOS</b> 11 or later, Apple silicon or Intel.',
     '<b>Windows</b> 10 or 11, 64-bit. If the plug-in does not load, install the Microsoft Visual C++ Redistributable (x64).',
     '<b>Linux</b>, x86-64, built on Ubuntu 22.04 (glibc 2.35 or later); the app uses ALSA or JACK.',
-    'A host that loads VST3, VST2 or Audio Unit instruments (REAPER, Ableton Live, Logic, Bitwig ...), or the desktop apps.',
+    'A host that loads VST3, Audio Unit or LV2 instruments (REAPER, Ableton Live, Logic, Bitwig ...), or the desktop apps.',
     'For ObliqSonic: a host that can run a 16-channel track and an Ambisonics decoder (REAPER with the IEM Plug-in Suite or SPARTA '
     'is the reference set-up; see chapter 10).',
     'CPU: light. Sixteen voices with every layer on use roughly an eighth of one core at 48 kHz.'])
@@ -582,7 +582,7 @@ TABLE([['', ''],
        ['MIDI', 'Notes, velocity, pitch bend, mod wheel, channel pressure, any 4 CCs (any channel)'],
        ['ObliqSound output', 'Stereo'],
        ['ObliqSonic output', '16 channels, 3rd-order Ambisonics, ACN / SN3D; 22 moving point sources'],
-       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, VST2, desktop app. Windows (x64): VST3, VST2, desktop app. Linux (x86-64): VST3, VST2, LV2, desktop app'],
+       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, desktop app. Windows (x64): VST3, desktop app. Linux (x86-64): VST3, LV2, desktop app'],
        ['source', 'github.com/femifleming/faltung. From the faltung root: <font name="Plex">obliqsound/sc/fetch_sc.sh</font> once, then '
         '<font name="Plex">cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build --target ObliqSound_All ObliqSonic_All ObliqSoundTest ObliqSonicTest</font>. '
         'The two Test tools check the sound, the presets, the state and every page, and write the pictures in this manual']], [40, 130], head=False)

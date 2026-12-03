@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""faltung deep manual → "faltung deep Manual.pdf". The dark mode of the faltung manual: the same machinery as
-docs/manual/make.py (whose control texts, helpers and page style it reuses) on dark pages; parameter tables from
-params.json (faltungDeepTest --dump-params), pictures from img/ (faltungDeepTest --screenshots)."""
+"""faltung deep manual → "faltung deep Manual.pdf": the deep mode of the faltung plug-ins (since 1.5.0 a button on each plug-in,
+no longer a suite of its own). The dark mode of the faltung manual: the same machinery as docs/manual/make.py (whose control
+texts, helpers and page style it reuses) on dark pages; parameter tables from params.json (faltungTest --deep --dump-params),
+pictures from img/ (faltungTest --screenshots: the <code>-deep.png pictures)."""
 import colorsys, html, json, os, re, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,8 +49,8 @@ def ddivider(code, title, sub, accent):
 add(f'''<section class="cover">{chevrons(dark_accent('#9fd3ec'))}
 <svg class="cube" viewBox="0 0 104 112"><polygon points="0,30 52,0 104,30 52,60" fill="{dark_accent('#ffe15a')}"/><polygon points="0,30 52,60 52,112 0,82" fill="{dark_accent('#f2c100')}"/>
 <polygon points="52,60 104,30 104,82 52,112" fill="{dark_accent('#d8a800')}"/><text x="52" y="35" text-anchor="middle" font-size="10" font-weight="600" fill="#2a2100" font-family="Inter">faltung deep</text></svg>
-<div class="ct"><h1>faltung deep</h1><p class="sub">drums, processes and stabs for deep house · faltung's dark mode</p>
-<p class="ver">manual · version {VERSION} · november 2026</p></div>
+<div class="ct"><h1>faltung deep</h1><p class="sub">drums, processes and stabs for deep house · the deep button of every faltung plug-in</p>
+<p class="ver">the deep mode of the faltung plug-ins · manual · version {VERSION} · december 2026</p></div>
 <div class="tl">''' + ''.join(f'<div><span class="chip" style="background:{GROUND[c]}"></span><span>01 : {i:02d} : {(i*17)%60:02d}</span><b>{c}</b><span>{e(P[c]["name"])}</span><span>{e(P[c]["blurb"])}</span></div>'
                       for i, c in enumerate(ORDER)) + '</div></section>')
 
@@ -60,30 +61,30 @@ add('''<section class="page"><h2>contents</h2><ol class="toc">
 <h2 id="intro">introduction</h2>
 <p class="lead">faltung deep is the deep house twin of faltung: the same synthesis and processing engines, retuned and re-preset for
 warm, swung, late-night house — round kicks, wooden rims, soft claps, shakers and congas, chord stabs and sub bass.</p>
-<p>It has seventeen plug-ins: the drum machine <b>kt1 kit</b>, the slicer <b>kt2 loop</b>, eight single drum modules, six effects and
-<b>sb1 stabs</b>, a synth that plays a whole chord from one key. faltung's mastering bus and Partials are not part of it — use them from
-faltung itself. Both suites install side by side; every faltung deep plug-in is called <i>faltung deep …</i>.</p>
+<p><b>Since version 1.5.0 faltung deep lives inside the faltung plug-ins.</b> Every faltung plug-in except the mastering bus has a
+<b>deep</b> button (beside its presets; in kt1 beside <i>separate outs</i>) that switches the instance to its deep mode: the drum machine
+<b>kt1 kit</b>, the slicer <b>kt2 loop</b>, eight single drum modules, six effects, and wb1, which becomes <b>sb1 stabs</b>, a synth that plays a
+whole chord from one key. This manual describes the deep mode of each of them. Each mode keeps its own settings, so switching back and forth
+loses nothing; <i>deep mode</i> is a host parameter (automatable, saved with the session), and the deep controls appear to the host as
+<i>deep …</i> (ids <code>deep_…</code>). The separate <i>faltung deep …</i> plug-ins of versions 1.0 – 1.4 are gone: in a set that used one,
+insert the faltung plug-in of the same name and switch <b>deep</b> on — a new instance with deep on sounds exactly as the old plug-in did on its first preset.</p>
 <p><b>The look is faltung's, in the dark.</b> Every faltung deep plug-in has the layout, the type and the shapes of its faltung twin — snd's
 folded strips, Mark Fell's wireframe solids, Oval's coloured lines, stdio's chevrons and tracklists — on the dark counterpart of the
 twin's colour field: mustard becomes a dark olive, the pale papers go near black with their tint kept, and the strips, lines and
 fills keep their hues a little dimmer. (Up to version 1.1.0 faltung deep had a look of its own, a mirrored tree on a record sleeve; sounds,
 parameters, presets and saved sessions are unchanged.)</p>
-<p>ballonwinkel and ballonpaleis, faltung's twins of Pinkie Pie's Balloon Shop and Balloon Palace, come in the dark too, as
-<b>ballonwinkel deep</b> and <b>ballonpaleis deep</b>: the same plug-ins on the dark counterparts of their colour fields, installed
-with faltung deep. Their controls are described in the faltung manual.</p>
 <table class="params"><tr><th>id</th><th>name</th><th>what it is</th></tr>''' +
 ''.join(f'<tr><td class="n">{c}</td><td>{e(P[c]["name"])}</td><td>{e(P[c]["blurb"])}</td></tr>' for c in ORDER) + '''</table></section>''')
 
 add('''<section><h2 id="install">installing</h2>
-<p>Each plug-in comes as VST3, Audio Unit and VST2 (VST3, LV2 and VST2 on Linux) and as a standalone app.</p>
+<p>The deep mode comes with the faltung plug-ins: VST3 and Audio Unit on macOS, VST3 on Windows, VST3 and LV2 on Linux, and the standalone apps.</p>
 <table class="params"><tr><th>format</th><th>where (macOS)</th></tr>
-<tr><td class="n">VST3</td><td>~/Library/Audio/Plug-Ins/VST3/faltung deep kt1.vst3 …</td></tr>
-<tr><td class="n">Audio Unit</td><td>~/Library/Audio/Plug-Ins/Components/faltung deep kt1.component …</td></tr>
-<tr><td class="n">VST2</td><td>~/Library/Audio/Plug-Ins/VST/faltung deep kt1.vst …</td></tr>
-<tr><td class="n">apps</td><td>/Applications/faltung deep/</td></tr></table>
-<p>With Homebrew: <code>brew install --cask femifleming/tap/faltung-deep</code>. On Windows copy the <code>.vst3</code> folders to
-<i>C:\\Program Files\\Common Files\\VST3</i>; on Linux to <i>~/.vst3</i> (LV2: <i>~/.lv2</i>). In Ableton Live, rescan plug-ins; they appear under
-<b>faltung</b>. Every plug-in opens on its first deep house preset.</p>
+<tr><td class="n">VST3</td><td>~/Library/Audio/Plug-Ins/VST3/faltung kt1.vst3 …</td></tr>
+<tr><td class="n">Audio Unit</td><td>~/Library/Audio/Plug-Ins/Components/faltung kt1.component …</td></tr>
+<tr><td class="n">apps</td><td>/Applications/faltung/</td></tr></table>
+<p>With Homebrew: <code>brew install --cask femifleming/tap/faltung</code>. On Windows copy the <code>.vst3</code> folders to
+<i>C:\\Program Files\\Common Files\\VST3</i>; on Linux to <i>~/.vst3</i> (LV2: <i>~/.lv2</i>). In Ableton Live they appear under
+<b>faltung</b>. Switch <b>deep</b> on and the plug-in starts on its first deep house preset; its host program list holds the faltung presets, then the deep ones (<i>deep: warehouse</i> …).</p>
 
 <h2 id="using">the controls and the pictures</h2>
 <table class="params"><tr><th>control</th><th>how</th></tr>
@@ -91,7 +92,8 @@ add('''<section><h2 id="install">installing</h2>
 <b>double-click</b> for the default, scroll wheel for small steps. Bipolar controls (pan, shift, offsets) fill from the centre.</td></tr>
 <tr><td class="n">choice</td><td>click for a menu; drag up/down to step through.</td></tr>
 <tr><td class="n">toggle</td><td>the small parallelogram; filled = on.</td></tr>
-<tr><td class="n">presets</td><td>top right: <b>&lt;</b> and <b>&gt;</b> step through, click the name for the list; also in the host's program menu.</td></tr>
+<tr><td class="n">deep</td><td>the parallelogram labelled <b>deep</b>: filled = deep mode. Off, the plug-in is faltung again, with its faltung settings.</td></tr>
+<tr><td class="n">presets</td><td>top right: <b>&lt;</b> and <b>&gt;</b> step through the deep presets, click the name for the list; also in the host's program menu.</td></tr>
 <tr><td class="n">picture</td><td>in the modules, click the picture to play the sound (hh4: left half closed, right half open). In kt1 click a strip; in kt2 click a slice.</td></tr>
 <tr><td class="n">size</td><td>drag the bottom-right corner; the window scales between half and double size.</td></tr></table>
 <p>The pictures are drawn from the settings and move as you play: the strips of a module grow and shrink with its eight controls and
@@ -99,7 +101,8 @@ flash on every hit, the wireframe solid of bd1, tm9 and sb1 changes shape with t
 rv5 and gl8 follow the room and the gain reduction. Hover over any control for its full name.</p>
 
 <h2 id="auto">automation and midi</h2>
-<p>Every control is a host parameter with a readable name; in kt1 the names start with the voice (<i>bd1 decay</i>, <i>sh6 level</i>).
+<p>Every control is a host parameter with a readable name; in deep mode the host sees the deep set, named <i>deep …</i> — in kt1 then the voice
+(<i>deep bd1 decay</i>, <i>deep sh6 level</i>). <i>deep mode</i> itself can be automated too.
 The pattern (a1–a8), track mutes, lengths, probabilities and shifts are parameters too, so arrangements can be automated.</p>
 <table class="params"><tr><th>plug-in</th><th>notes</th></tr>
 <tr><td class="n">kt1</td><td>C1–G1 (36–43): kick, rim, clap, closed hat, open hat, shaker, conga, tom. The sequencer follows the host transport.</td></tr>
@@ -230,7 +233,8 @@ the cutoff slowly over 16 bars.</p>
 <h3>the build</h3><p>fl7 on the drum group: <b>low kill</b> for the last 8 bars before the drop, or the <b>dj sweep 4 bars</b> preset.</p>
 <h3>texture</h3><p>cl8 <b>vinyl dust</b> on 16ths at low level, and mc3 <b>soft grains</b> on a pad.</p>
 <h2>technical notes</h2><ul><li>Same engines and quality as faltung: band-limited oscillators, modal resonators, anti-aliased saturation, 2× oversampled synth voice.</li>
-<li>Every plug-in passes the same offline tests as faltung (silence, overload, non-finite output, state recall), plus a chord check for sb1.</li>
+<li>The deep mode passes the same offline tests as faltung (silence, overload, non-finite output, state recall), plus a chord check for sb1, a check that
+deep on sounds as the former faltung deep plug-in did, and that sessions from before 1.5.0 open with deep off.</li>
 <li>Licence AGPL-3.0. Fonts: Inter, IBM Plex Mono (SIL Open Font License).</li></ul></section>''')
 
 exec ('CSS = f' + repr (MAIN[MAIN.index("CSS = f\'\'\'") + 8:MAIN.index("\'\'\'\nms_page")]), g)      # the faltung manual's sheet (fonts by relative path)
@@ -252,7 +256,7 @@ img.shot {{ border-color: #343a41; }}
 .cover .tl {{ background: rgba(21,23,26,.82); }}
 .chip {{ border-color: #6b767c; }}
 '''
-page = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>faltung deep manual</title><style>{CSS}</style></head><body>{"".join(doc)}</body></html>'
+page = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>faltung deep mode manual</title><style>{CSS}</style></head><body>{"".join(doc)}</body></html>'
 open(os.path.join(HERE, 'manual.html'), 'w').write(page)
 chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 pdf = os.path.join(HERE, 'faltung deep Manual.pdf')

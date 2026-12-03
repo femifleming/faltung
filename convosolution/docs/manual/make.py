@@ -92,7 +92,7 @@ P(f'''
   <div class="chips"><span></span><span></span><span></span></div>
   <h1>convosolution</h1>
   <p class="sub">convolution reverb · part of faltung</p>
-  <p class="meta">manual · version {VERSION} · vst3 · vst2 · au · lv2 · app · macos · windows · linux</p>
+  <p class="meta">manual · version {VERSION} · vst3 · au · lv2 · app · macos · windows · linux</p>
   <figure><img src="img/main.png"><figcaption>fig. 1 · the window, knobs tab</figcaption></figure>
 </div>
 ''')
@@ -198,13 +198,13 @@ P(table(['item', 'values', 'what it does'], [(f'<b>{n}</b>', v, w) for n, v, w i
 P('''<h2>installing it</h2>
 <p>convosolution ships in the <b>faltung</b> bundle and is built, released and installed with it.</p>''')
 P(table(['', ''], [
- ('<b>macOS</b> (11 or later, Apple silicon and Intel)', '<span class="mono">brew install --cask femifleming/tap/faltung</span>, or download <span class="mono">faltung-macOS.zip</span> from the releases page: VST3 → <span class="mono">~/Library/Audio/Plug-Ins/VST3</span>, VST → <span class="mono">~/Library/Audio/Plug-Ins/VST</span>, the AU component → <span class="mono">~/Library/Audio/Plug-Ins/Components</span>, the app anywhere. The build is not notarised: if macOS refuses it, run <span class="mono">xattr -dr com.apple.quarantine</span> on each copy once.'),
- ('<b>Windows</b> (10 or 11, 64-bit)', 'download <span class="mono">faltung-Windows.zip</span>. VST3 → <span class="mono">C:\\Program Files\\Common Files\\VST3</span>, the VST2 .dll → your VST2 folder, the .exe anywhere.'),
- ('<b>Linux</b> (x86_64)', 'download <span class="mono">faltung-Linux.tar.gz</span>. VST3 → <span class="mono">~/.vst3</span>, LV2 → <span class="mono">~/.lv2</span>, VST2 .so → <span class="mono">~/.vst</span>, the binary anywhere on your PATH.'),
+ ('<b>macOS</b> (11 or later, Apple silicon and Intel)', '<span class="mono">brew install --cask femifleming/tap/faltung</span>, or download <span class="mono">faltung-macOS.zip</span> from the releases page: VST3 → <span class="mono">~/Library/Audio/Plug-Ins/VST3</span>, the AU component → <span class="mono">~/Library/Audio/Plug-Ins/Components</span>, the app anywhere. The build is not notarised: if macOS refuses it, run <span class="mono">xattr -dr com.apple.quarantine</span> on each copy once.'),
+ ('<b>Windows</b> (10 or 11, 64-bit)', 'download <span class="mono">faltung-Windows.zip</span>. VST3 → <span class="mono">C:\\Program Files\\Common Files\\VST3</span>, the .exe anywhere.'),
+ ('<b>Linux</b> (x86_64)', 'download <span class="mono">faltung-Linux.tar.gz</span>. VST3 → <span class="mono">~/.vst3</span>, LV2 → <span class="mono">~/.lv2</span>, the binary anywhere on your PATH.'),
  ('<b>responses</b>', 'download <span class="mono">ConvoSolution-IRs.zip</span> from the same release page and unpack it so that its folders sit inside <span class="mono">Music/ConvoSolution</span> in your home folder. Eight responses are built in, so the plug-in works without it.'),
 ]))
 P('''<p>Releases: <b>github.com/femifleming/faltung/releases</b>. Every download has this manual, the licence and the response credits (<span class="mono">IR-CREDITS.txt</span>).
-Formats: VST3, VST2 (built with the open FST headers), AU on macOS, LV2 on Linux, and a standalone app on all three. The plug-in has a stereo (or mono) input and a stereo output.</p>
+Formats: VST3, AU on macOS, LV2 on Linux, and a standalone app on all three. The plug-in has a stereo (or mono) input and a stereo output.</p>
 <p>To build it yourself, from the top of the faltung repository: <span class="mono">cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build --target ConvoSolution_All ECRTest</span>.
 <span class="mono">ECRTest</span> checks the plug-in offline and writes the pictures in this manual (<span class="mono">--screenshots</span>);
 <span class="mono">ECREngineTest</span> checks the convolution engine against a direct convolution.</p>
@@ -220,7 +220,7 @@ P('''<h3>the picture</h3>
 top line names the knob you last moved and its value; the bottom line is the response. Pop-ups (stored, read patch..., no recording to store) come and go on a chip in the middle.</p>
 
 <h2>licences</h2>
-<p>Code: AGPL-3.0 (it links JUCE 9). Third-party: PFFFT (FFTPACK licence), FST headers (GPL-3), the Inter and IBM Plex Mono fonts (OFL), the 5×7 pixel font from EX-GF. Impulse responses:
+<p>Code: AGPL-3.0 (it links JUCE 9). Third-party: PFFFT (FFTPACK licence), the Inter and IBM Plex Mono fonts (OFL), the 5×7 pixel font from EX-GF. Impulse responses:
 CC BY 4.0 (OpenAIR, University of York) and CC BY-SA 4.0 (the HybridReverb2 database). The built-in set and the response pack list every source in IR-CREDITS.txt.
 The ECR+ is a product of Tasty Chips Electronics; convosolution is not affiliated with them.</p>
 <p class="small">Everything that was asked for while this was designed and built is in REQUESTS.md at the top of the faltung repository.</p>

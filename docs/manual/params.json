@@ -3059,10 +3059,10 @@
       {
         "id": "lfodiv",
         "name": "lfo rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/2"
       },
       {
@@ -3089,6 +3089,14 @@
         "min": "0%",
         "max": "100%",
         "def": "100%"
+      },
+      {
+        "id": "lfofree",
+        "name": "lfo free rate",
+        "type": "float",
+        "min": "0.010 hz",
+        "max": "40.00 hz",
+        "def": "0.250 hz"
       }
     ],
     "presets": [
@@ -3552,10 +3560,10 @@
       {
         "id": "wdiv",
         "name": "wobble rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/8"
       },
       {
@@ -4124,10 +4132,10 @@
       {
         "id": "stepdiv",
         "name": "steps rate",
-        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars",
+        "choices": "1/64, 1/32, 1/32 d, 1/16 t, 1/16, 3/32, 1/16 d, 1/8 t, 1/8, 1/8 d, 1/4 t, 1/4, 1/4 d, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, 16 bars, free",
         "type": "choice",
         "min": "1/64",
-        "max": "16 bars",
+        "max": "free",
         "def": "1/16"
       },
       {
@@ -4353,6 +4361,22 @@
         "min": "-100%",
         "max": "+100%",
         "def": "0%"
+      },
+      {
+        "id": "wfree",
+        "name": "wobble free rate",
+        "type": "float",
+        "min": "0.020 hz",
+        "max": "40.00 hz",
+        "def": "2.00 hz"
+      },
+      {
+        "id": "stepfree",
+        "name": "steps free time",
+        "type": "float",
+        "min": "5.0 ms",
+        "max": "4.00 s",
+        "def": "125 ms"
       }
     ],
     "presets": [

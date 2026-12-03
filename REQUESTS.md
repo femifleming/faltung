@@ -314,3 +314,11 @@ Partials' own earlier requests are in [partials/REQUESTS.md](partials/REQUESTS.m
 > update manual, take this out of the faltung suite and give its own repo and readme and push
 
 umleitung now lives in its own repository, github.com/femifleming/umleitung (its history kept), from 1.1.0.
+
+## 2026-12-03 — one set of plug-ins, deep as a button, three systems
+
+> 2026-12-03: remove ballonwinkel and ballonpaleis and their deep alternatives; no separate faltung deep plug-ins — a button on each plug-in switches it to deep mode; whole suite on mac, windows and linux
+
+> 2026-12-03: no VST2 builds any more
+
+(1.5.0: ballonwinkel, ballonpaleis, ballonwinkel deep and ballonpaleis deep are gone from the suite — sources, builds, tests, packaging, install script, icons, manual chapter (Pinkie Pie's Balloon Shop and Balloon Palace, in their own repository, are untouched). The seventeen *faltung deep* plug-ins are gone as plug-ins: every faltung plug-in except ms0 has a **deep** button that switches the instance to its deep mode at run time — the deep sounds, presets, grooves and kit (wb1 becomes sb1 stabs), drawn as faltung's dark mode. Each mode keeps its own settings (a second set of every parameter, `deep_…`); `deep mode` (id `deep`) is a host parameter, automatable and saved; the host's program list has the faltung presets, then the deep ones. The faltung plug-ins keep their ids and codes, and sessions from before 1.5.0 open with deep off; sets that used a *faltung deep …* plug-in must put the faltung plug-in of the same name in its place and switch deep on. No VST2 anywhere (faltung, Partials, Cloudfin, ConvoSolution, ObliqSound / ObliqSonic): VST3 + AU on macOS, VST3 on Windows, VST3 + LV2 on Linux, and the apps. sndstudio is built and tested on macOS, Windows and Linux; putz stays a Mac-only cleaner. One download per system: `faltung-macOS.zip`, `faltung-Windows.zip`, `faltung-Linux.tar.gz`.)

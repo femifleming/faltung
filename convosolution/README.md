@@ -15,7 +15,7 @@ are doing. Zero latency.
 The signal path and controls follow the Tasty Chips ECR+ Eurorack convolver.
 This project is not affiliated with Tasty Chips Electronics.
 
-Formats: VST3, VST2 (built with the open FST headers), AU (macOS), LV2 (Linux)
+Formats: VST3, AU (macOS), LV2 (Linux)
 and a standalone app, for macOS, Windows and Linux.
 
 ![convosolution, knobs tab](docs/knobs.png)
@@ -71,8 +71,8 @@ Tests: `ECREngineTest` (convolution engine against a direct convolution) and
 
 ## Licences
 
-Code: AGPL-3.0 (it links JUCE 9). Third-party: PFFFT (FFTPACK licence), FST
-headers (GPL-3), the bundle's Inter and IBM Plex Mono fonts (OFL), 5x7 pixel
+Code: AGPL-3.0 (it links JUCE 9). Third-party: PFFFT (FFTPACK licence),
+the bundle's Inter and IBM Plex Mono fonts (OFL), 5x7 pixel
 font from EX-GF; impulse responses CC BY 4.0 (OpenAIR) and CC BY-SA 4.0
 (HybridReverb2 database).
 

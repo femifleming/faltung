@@ -14,7 +14,7 @@ Part of the <a href="https://github.com/femifleming/faltung">faltung</a> bundle:
 
 ## Part of faltung
 
-ObliqSound and ObliqSonic live in this folder of the faltung repository and ship with the bundle: `brew install --cask femifleming/tap/faltung` on a Mac (the apps land in `/Applications`), or `faltung-macOS.zip`, `faltung-Windows.zip` and `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases), which hold an `ObliqSound/` and an `ObliqSonic/` folder with the app, the AU, the VST3 and the VST2. The old stand-alone obliqsound casks and zips are gone. On Windows and Linux the apps and the VST2s keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside them: keep the two together.
+ObliqSound and ObliqSonic live in this folder of the faltung repository and ship with the bundle: `brew install --cask femifleming/tap/faltung` on a Mac (the apps land in `/Applications`), or `faltung-macOS.zip`, `faltung-Windows.zip` and `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases), which hold an `ObliqSound/` and an `ObliqSonic/` folder with the app, the AU (macOS), the VST3 and the LV2 (Linux). The old stand-alone obliqsound casks and zips are gone. On Windows and Linux the apps keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside them: keep the two together.
 
 ## What they are
 
@@ -55,7 +55,7 @@ The points fly on a 3-D flock, deviated Lorenz attractors or gravity wells, with
 
 ## Build from source
 
-From the root of the faltung repository (it needs CMake, Ninja and a compiler; JUCE and the VST2 headers are submodules there):
+From the root of the faltung repository (it needs CMake, Ninja and a compiler; JUCE is a submodule there):
 
 ```sh
 obliqsound/sc/fetch_sc.sh        # once: fetches SuperCollider 3.13 and builds its server as a library
@@ -102,7 +102,7 @@ ObliqSound and ObliqSonic were written with Claude Code (Anthropic), working und
 
 - **[SuperCollider](https://supercollider.github.io)**: its synthesis server, scsynth, is the sound engine, and the SynthDefs are written in its language.
 - The original **[Kia instrument](https://www.kvraudio.com/product/kia-instrument-by-audiofb)** by AudioFB for Kia: ObliqSound is built on its controls and presets. No Kia code, logos or artwork are included.
-- Built with [JUCE](https://juce.com); the VST2 with the free FST headers. Fonts: Inter and IBM Plex Mono (SIL Open Font License), from the faltung bundle.
+- Built with [JUCE](https://juce.com). Fonts: Inter and IBM Plex Mono (SIL Open Font License), from the faltung bundle.
 - The ambisonic conventions follow the [IEM Plug-in Suite](https://plugins.iem.at) and [SPARTA](https://leomccormack.github.io/sparta-site/). The distance model follows the IEM RoomEncoder. No code from either is included.
 - The polygon oscillator, the additive oscillator, the filter and the pin matrix are inspired by the E-RM Polygogo, the XAOC Devices Odessa, the Industrial Music Electronics Bionic Lester and the EMS Synthi. This is an unofficial project, not affiliated with any of these makers or with Kia.
 

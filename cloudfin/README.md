@@ -12,7 +12,7 @@ Seven effects run one after another, in any order you like: spectral smear, pitc
 
 ## Install
 
-Cloudfin ships with faltung: `brew install --cask femifleming/tap/cloudfin` (Cloudfin alone) or `femifleming/tap/faltung` (the whole series), or take `faltung-macOS.zip`, `faltung-Windows.zip` or `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases) — Cloudfin is the `Cloudfin` folder inside. AU, VST3, VST2 and an app on macOS; VST3, VST2 and an app on Windows; VST3, LV2, VST2 and an app on Linux.
+Cloudfin ships with faltung: `brew install --cask femifleming/tap/cloudfin` (Cloudfin alone) or `femifleming/tap/faltung` (the whole series), or take `faltung-macOS.zip`, `faltung-Windows.zip` or `faltung-Linux.tar.gz` from the [faltung releases](https://github.com/femifleming/faltung/releases) — Cloudfin is the `Cloudfin` folder inside. AU, VST3 and an app on macOS; VST3 and an app on Windows; VST3, LV2 and an app on Linux (no VST2 since faltung 1.5.0).
 
 Sessions and presets from Cloudfin 1.x open unchanged: the parameters, the plug-in id and the preset files are the same.
 

@@ -7,10 +7,11 @@
 [releases](https://github.com/femifleming/faltung/releases). Partials alone: `brew install --cask femifleming/tap/partials`; Cloudfin alone: `brew install --cask femifleming/tap/cloudfin`; putz (the Mac cleaner): `brew install --cask femifleming/tap/putz`. umleitung (routing, recording, the system eq) has its own repository since 1.1: [femifleming/umleitung](https://github.com/femifleming/umleitung) (`brew install --cask femifleming/tap/umleitung`).
 ConvoSolution, ObliqSound and ObliqSonic come with the faltung cask and zips (their old casks and repositories are retired); ConvoSolution's full response library, `ConvoSolution-IRs.zip` (140 spaces, CC BY / CC BY-SA), is a separate download on the releases page: unpack it into `Music/ConvoSolution`.
 
-**Manuals:** [faltung Manual.pdf](docs/manual/faltung%20Manual.pdf) (ballonwinkel and ballonpaleis included) · [sndstudio Manual.pdf](docs/manual/sndstudio%20Manual.pdf) · [ms0 master Manual.pdf](docs/manual/ms0%20master%20Manual.pdf) · [Partials Manual.pdf](partials/docs/manual/manual.pdf) · [Cloudfin Manual.pdf](cloudfin/docs/manual/Cloudfin%20Manual.pdf) · [convosolution Manual.pdf](convosolution/docs/manual/convosolution%20Manual.pdf) · [obliqsound Manual.pdf](obliqsound/docs/manual/obliqsound%20Manual.pdf) (ObliqSound and ObliqSonic) · [faltung deep Manual.pdf](docs/manual-deep/faltung%20deep%20Manual.pdf) (also in every download).
+**Manuals:** [faltung Manual.pdf](docs/manual/faltung%20Manual.pdf) · [sndstudio Manual.pdf](docs/manual/sndstudio%20Manual.pdf) · [ms0 master Manual.pdf](docs/manual/ms0%20master%20Manual.pdf) · [Partials Manual.pdf](partials/docs/manual/manual.pdf) · [Cloudfin Manual.pdf](cloudfin/docs/manual/Cloudfin%20Manual.pdf) · [convosolution Manual.pdf](convosolution/docs/manual/convosolution%20Manual.pdf) · [obliqsound Manual.pdf](obliqsound/docs/manual/obliqsound%20Manual.pdf) (ObliqSound and ObliqSonic) · [faltung deep Manual.pdf](docs/manual-deep/faltung%20deep%20Manual.pdf) (the deep mode; all of them in every download).
 
-**Two suites, one repository:** *faltung* (minimal / microhouse, below) and *faltung deep* (deep house, drawn as faltung's dark mode, [further down](#faltung-deep)).
-`brew install --cask femifleming/tap/faltung-deep`, or `faltung-deep-macOS.zip`, `faltung-deep-Windows.zip`, `faltung-deep-Linux.tar.gz` from the releases. They install side by side.
+**Two flavours, one set of plug-ins:** *faltung* (minimal / microhouse, below) and *faltung deep* (deep house, drawn as faltung's dark mode).
+Since 1.5.0 every faltung plug-in (all but ms0) has a **deep** button that switches it to its deep mode at run time — [further down](#faltung-deep).
+There are no separate *faltung deep* plug-ins, downloads or cask any more.
 
 Drums and processes for minimal / microhouse, after the 2000–2015 sound of Perlon, [a:rpia:r],
 Villalobos and the Romanian scene. Twenty-three plug-ins: two drum machines, eight single drum modules,
@@ -22,8 +23,8 @@ The look follows the sleeves of that era: Mark Fell's flat colour fields with wi
 folded pastel strips, Oval's coloured lines, stdio's pale chevrons and tracklists. The pictures are
 drawn from the parameters and move as you change them.
 
-Formats: VST3, AU, VST2 and standalone on macOS; VST3, VST2 and standalone on Windows; VST3, LV2, VST2
-and standalone on Linux. (ObliqSound and ObliqSonic on Windows and Linux keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside the program and the VST2: move them together.)
+Formats: VST3, AU and standalone on macOS; VST3 and standalone on Windows; VST3, LV2 and standalone on Linux. No VST2 since 1.5.0.
+sndstudio is an application on all three; putz is a Mac cleaner and stays macOS only. (ObliqSound and ObliqSonic on Windows and Linux keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside the program: move them together.)
 
 ## The plug-ins
 
@@ -51,8 +52,6 @@ and standalone on Linux. (ObliqSound and ObliqSonic on Windows and Linux keep an
 | **ConvoSolution** | convosolution | dual true-stereo convolution reverb after the Tasty Chips ECR+: two convolvers (a / b) with crossfade, each with its own response, position, attack / release, pitch (±2 octaves), predelay, high-pass and width; eight built-in responses and a library folder (the 140-space pack `ConvoSolution-IRs.zip` is on the releases page); recording of your own responses; three lfos (sine, triangle, saw, square, random, drift, lorenz, rössler, boid flock) into an 11-destination matrix; zero latency. A slate-blue field with the response as a thin wireframe and the matrix as skewed chips. Its own manual and history live in [convosolution/](convosolution). |
 | **ObliqSound** | obliqsound | polyphonic synthesizer and field-recording instrument (grown out of the Kia instrument): 16 voices, virtual-analogue stack, polygonal oscillator, 128-partial additive oscillator, dual morphing filter (lp > bp > hp > notch > comb), a sampler of nature scenes and 18 field recordings with drifting loop points, a Synthi-style pin matrix (22 sources × 36 destinations), boid and Lorenz swarm modulation. SuperCollider's server, embedded. A sage field with skewed sliders, folded-strip pages and a chip matrix. Its own manual and history live in [obliqsound/](obliqsound). |
 | **ObliqSonic** | obliqsonic | ObliqSound as a sound source for third-order Ambisonics (16 channels, ACN / SN3D, for the IEM and SPARTA decoders): every voice, six copies of the field recording, the effects and the nature bed are points that fly on a flock, Lorenz attractors or gravity wells, with Doppler, distance and air; a space page with a thin wireframe sphere. Same manual as ObliqSound. |
-| **ballonwinkel** | ballonwinkel | the faltung-series twin of Pinkie Pie's Balloon Shop (which carries on as it is, in its own repository): the same multi-effect and every one of its controls, played as balloons. Spectral smear / freeze / tilt, a scale-locked pitch shifter with feedback, a granulator (a shape you draw), a reverb, main feedback, the stutter and eleven more effects from the store in any order, a pop pump, sounds caught in balloons, helium, ten weather switches and a rainbow, and the sonic boom. A rose field; the balloons are faceted wire solids that fill with colour to their value; a sliders page. Stereo (1 > 1, 1 > 2, 2 > 1, 2 > 2). |
-| **ballonpaleis** | ballonpaleis | the faltung-series twin of Pinkie Pie's Balloon Palace (which carries on as it is): ballonwinkel inside a sphere, as an Ambisonics encoder from 1st to 7th order (4 to 64 channels, ACN / SN3D): up to 16 grains fly on 20 flights (orbit, Lorenz, flock, Leitner's lines and Soundcube, Xenakis's sonotron, gas, Nomos …) with distance, doppler and a 64-line reverb; an energy map. A deep plum field with the sphere as a thin wireframe. In REAPER the VST2 carries all 64 channels and the AU 16; the VST3 opens there in stereo, as the original's does. |
 | **putz** | putz | a Mac cleaner in the faltung look (an application, macOS 14+, Apple silicon; no plug-in): health, cleaning (about 80 rules: system and browser caches, developer caches, Electron apps, Ableton crash dumps and old Live preferences), uninstall with leftovers and same-name plug-ins, startup items, disk map, duplicates (SHA-256), orphaned leftovers, tune-ups. Every removal goes through one safety check; it follows the Mac's dark mode into the deep look. Source and build in [putz/](putz). |
 | **sndstudio** | studio | the daw, a standalone application (no plug-in versions): see [sndstudio](#sndstudio) below. |
 | **wb1** | wub | dubstep / neuro bass synth, after DMZ, Hench, Skream, Rusko, Noisa, Current Value, Billain. Two oscillators (sine to saw to square to "hard", up to 7-voice unison, b phase-modulates a), clean sub, noise; lp24/lp12/bp/hp/notch filter with drive; formant filter (a e i o u, the "yoy"); comb tuned to the note; 6 distortions (pre or post filter); host-synced wobble with sine, wow, yoy, ramps, square, random, routable to cutoff, vowel, fm, drive, pitch, volume, comb; mod envelope; mono / legato / glide; mod wheel to wobble depth or rate; 3-band "ott" compression; mono below 140 Hz. Runs at 2× oversampling. 10 presets (sub wob, square pump, wow, yoy, sub pressure, reese, fm growl, neuro growl, talk box, neuro stab). |
@@ -60,7 +59,7 @@ and standalone on Linux. (ObliqSound and ObliqSonic on Windows and Linux keep an
 ## sndstudio
 
 A whole studio made from both suites, for producing full-length microhouse / rominimal and deep house tracks: the faltung and the
-faltung deep devices side by side in one application. **A standalone application only** (no VST3 / AU / VST2 / LV2 versions): its own audio engine drives the interface you
+faltung deep devices side by side in one application, on macOS, Windows and Linux. **A standalone application only** (no plug-in versions): its own audio engine drives the interface you
 choose, with up to **128 output channels**, so in *multi-out* every track, return and the master can also go out on its own
 channels — to an interface, or through a loopback device such as BlackHole into Ableton (or any other DAW) to be mixed there.
 
@@ -108,26 +107,25 @@ performance beyond what production needs.
 
 ## faltung deep
 
-The deep house twin: the same engines, retuned and re-preset for warm, swung house — round kicks, wooden
-rims, soft room claps, shakers and congas, chord stabs and sub bass. Seventeen plug-ins (no mastering bus,
-no Partials): **kt1** kit (kick, rim, clap, closed / open hat, shaker, conga, tom), **kt2** loop, the eight
-modules **bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9**, the six effects **mc3 dl4 rv5 sw6 fl7 gl8** and **sb1 stabs** (all of them also inside [sndstudio](#sndstudio), next to the faltung devices) — sb1 is
-the bass synth with a chord section (one key plays a minor 9, minor 7, 6/9 … in close, open or drop-2 voicing)
-and organ, electric piano, pad, stab and sub presets. Every plug-in is named *faltung deep …* and opens on a
-deep house preset.
+The deep house flavour: the same engines, retuned and re-preset for warm, swung house — round kicks, wooden
+rims, soft room claps, shakers and congas, chord stabs and sub bass. **Every faltung plug-in except ms0 has a `deep` button**
+(next to its presets; in kt1 beside *separate outs*) that switches that instance to its deep mode at run time: **kt1** becomes the
+deep kit (kick, rim, clap, closed / open hat, shaker, conga, tom), **kt2** the deep loop, the eight modules **bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9**
+and the six effects **mc3 dl4 rv5 sw6 fl7 gl8** their deep selves (cl8 is called *dust*), and **wb1** becomes **sb1 stabs** — the bass
+synth with a chord section (one key plays a minor 9, minor 7, 6/9 … in close, open or drop-2 voicing) and organ, electric piano,
+pad, stab and sub presets. Partials, Cloudfin, ConvoSolution and ObliqSound / ObliqSonic have no deep flavour and no button.
 
-**faltung deep is faltung's dark mode.** Every faltung deep plug-in has the layout, the type and the shapes of its
-faltung twin (folded strips, wireframe solids, coloured lines, chevrons and tracklists) on the dark counterpart of
-the twin's colour field: mustard becomes a dark olive, the pale papers go near black with their tint kept, and the
-strips, lines and fills keep their hues a little dimmer. (Up to 1.1.0 it had a look of its own, a mirrored tree on a
-record sleeve. Sounds, parameters, presets, plug-in ids and saved sessions are unchanged.) Before and after:
-[mockup/dark/index.html](mockup/dark/index.html).
-
-ballonwinkel and ballonpaleis have dark twins built the same way, *ballonwinkel deep* and *ballonpaleis deep*: the
-same plug-ins (same sounds and presets) on the dark counterparts of their colour fields, with their own names and ids so both
-install side by side; they come with faltung deep.
-
-Build: `cmake --build build --target faltung_deep_all faltungDeepTest`; `./build/faltungDeepTest_artefacts/Release/faltungDeepTest`.
+- **Each mode keeps its own settings.** In deep mode the plug-in plays from a second set of every parameter (host ids `deep_…`,
+  names `deep …`; kt1's routing switch *separate outputs* is shared), with its own presets, patterns and, in kt2, its own built-in break.
+  Switching is instant and goes both ways; the faltung settings are untouched while you work in deep mode.
+- **It is a host parameter**, `deep mode` (id `deep`), so it can be automated and is saved with the session. The host's program list
+  has the faltung presets first, then the deep ones (`deep: warehouse` …); choosing one switches to its mode.
+- **Drawn as faltung's dark mode**: the layout, type and shapes of the plug-in (folded strips, wireframe solids, coloured lines,
+  chevrons and tracklists) on the dark counterpart of its colour field. Before and after: [mockup/dark/index.html](mockup/dark/index.html).
+- A fresh instance with deep on sounds exactly as a *faltung deep* plug-in did on its first preset (faltungTest checks it, sample for sample).
+- **Older sessions:** projects that used the separate *faltung deep …* plug-ins (1.0 – 1.4, codes `D…`, `com.faltung.deep.…`) will not find
+  them any more: put the plug-in of the same name (*faltung kt1* for *faltung deep kt1*) in their place and switch **deep** on. Sessions
+  with the faltung plug-ins load as before, with deep off. sndstudio projects are unaffected (sndstudio picks the flavour per device).
 
 ## Automation
 
@@ -162,18 +160,17 @@ git submodule update --init
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 obliqsound/sc/fetch_sc.sh                                     # once: SuperCollider's server for ObliqSound / ObliqSonic (skipped with a warning without it)
 cmake --build build --target faltung_all faltungTest sndstudioTest PartialsTest
-./build/faltungTest_artefacts/Release/faltungTest              # renders and checks all seventeen faltung plug-ins
+./build/faltungTest_artefacts/Release/faltungTest              # renders and checks all eighteen faltung plug-ins, deep mode included
 ./build/sndstudioTest_artefacts/Release/sndstudioTest          # sndstudio: timing, locks, sends, outputs, automation, clips, recording, hosting
 ./build/partials/PartialsTest_artefacts/Release/PartialsTest   # Partials' own tests
 ./build/cloudfin/CloudfinTest_artefacts/Release/CloudfinTest   # Cloudfin's (and CloudfinHostTest for its window)
 ./build/convosolution/ECRTest_artefacts/Release/ECRTest        # ConvoSolution's (and ECREngineTest for the convolution engine)
 ./build/obliqsound/ObliqSoundTest_artefacts/Release/ObliqSoundTest   # ObliqSound's (ObliqSonicTest for the twin)
-./build/ballon/ballonwinkelTest_artefacts/Release/ballonwinkelTest   # ballonwinkel against the original Balloon Shop's own processor (ballonpaleisTest for ballonpaleis)
-putz/build.sh                                                 # putz.app (macOS only, Swift, no CMake); putz/build.sh --install copies it to /Applications
+putz/build.sh                                                 # putz.app (macOS only, Swift, no CMake: the Mac cleaner is not built for Windows / Linux); putz/build.sh --install copies it to /Applications
 ```
 
-GitHub Actions builds and tests everything on macOS (universal), Windows and Linux; a `v*` tag publishes a release.
-On Linux the plug-ins are VST3, LV2 and VST2; copy them to `~/.vst3`, `~/.lv2` and `~/.vst`.
+GitHub Actions builds and tests everything (the plug-ins, their apps and sndstudio) on macOS (universal), Windows and Linux, and putz on macOS; a `v*` tag publishes a release.
+On Linux the plug-ins are VST3 and LV2; copy them to `~/.vst3` and `~/.lv2`.
 On Windows copy the `.vst3` folders to `C:\Program Files\Common Files\VST3`.
 
 `faltungTest --wav dir --screenshots dir` writes audio and UI pictures. The app icons of every product of the house come from `scripts/mkicon.py`.

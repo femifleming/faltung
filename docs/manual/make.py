@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 P = {p['code']: p for p in json.load(open(os.path.join(HERE, 'params.json')))}
 FONTS = '../../Resources/fonts'   # (relative: the html sits in docs/manual)
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 
 GROUND = {'kt1': '#c9b53b', 'kt2': '#f4f2ec', 'bd1': '#b88a26', 'sd2': '#9cc788', 'rm3': '#8ec3e6', 'hh4': '#8d9bd6', 'cp6': '#a9bccf',
           'pc7': '#f6c590', 'cl8': '#eef6fa', 'tm9': '#76a582', 'mc3': '#ee8e6e', 'dl4': '#fbfbf8', 'rv5': '#f4f9fb', 'sw6': '#79e04a',
@@ -91,7 +91,7 @@ LOOP = {'slices': 'how many slices the loop is cut into', 'slicemode': 'grid: eq
         'curve': 'the clock curve (after AERIA OS / norns\' clockabout): over each loop the steps speed up or slow down along a shape — accel: long steps first; decel: the other way; arch: slow ends, fast middle; bulge: fast ends, slow middle; wave: a push-pull; rand: a fixed random set. The loop keeps its length, so step 1 always lands on time',
         'curveamt': 'how far the clock curve bends the steps (100% ≈ ± 90% of a step)',
         'pitch1': 'pitch of each step in semitones, added to <i>pitch</i>: sixteen parameters, step 1 pitch … step 16 pitch (cmd-drag or scroll on a step). The patterns share them'}
-SEQ = {'outs': 'separate outputs: each voice to its own output 2–9 (VST3 does this by itself when you route an output; AU / VST2 hosts need this switch on, otherwise everything plays on the main pair)', 'run': 'internal clock (standalone, or when the host is stopped)', 'bpm': 'internal tempo', 'swing': 'offbeat 16ths later, 50% = straight',
+SEQ = {'outs': 'separate outputs: each voice to its own output 2–9 (VST3 does this by itself when you route an output; AU hosts need this switch on, otherwise everything plays on the main pair)', 'run': 'internal clock (standalone, or when the host is stopped)', 'bpm': 'internal tempo', 'swing': 'offbeat 16ths later, 50% = straight',
        'micro': 'how far the per-step microtiming reaches (± ms)', 'pattern': 'current pattern a1–a8 — automate it to arrange', 'master': 'output level',
        'len': 'pattern length of the track in steps (different lengths = polymeter)', 'prob': 'probability multiplier for every step of the track',
        'shift': 'moves the whole track earlier or later in ms', 'mute': 'silences the track'}
@@ -224,7 +224,7 @@ add('''<section class="page"><h2>contents</h2><ol class="toc">
 <li><a href="#intro">introduction</a></li><li><a href="#install">installing</a></li><li><a href="#using">using the controls</a></li>
 <li><a href="#auto">automation in ableton</a></li><li><a href="#midi">midi</a></li>
 <li><a href="#kt1">kt1 kit</a></li><li><a href="#kt2">kt2 loop</a></li><li><a href="#modules">the drum modules</a> — bd1 sd2 rm3 hh4 cp6 pc7 cl8 tm9</li>
-<li><a href="#fx">the processes</a> — mc3 dl4 rv5 sw6 fl7 gl8</li><li><a href="#wb1">wb1 wub</a></li><li><a href="#ms0">ms0 master</a></li><li><a href="#ballon">ballonwinkel · ballonpaleis</a></li><li><a href="#sndstudio">sndstudio</a></li><li><a href="#recipes">recipes</a></li><li><a href="#tech">technical notes</a></li></ol>
+<li><a href="#fx">the processes</a> — mc3 dl4 rv5 sw6 fl7 gl8</li><li><a href="#wb1">wb1 wub</a></li><li><a href="#ms0">ms0 master</a></li><li><a href="#deep">deep mode</a></li><li><a href="#sndstudio">sndstudio</a></li><li><a href="#recipes">recipes</a></li><li><a href="#tech">technical notes</a></li></ol>
 <h2 id="intro">introduction</h2>
 <p>faltung is a set of eighteen instruments and effects for the sound of 2000s minimal and microhouse — Perlon, [a:rpia:r], Villalobos, the Romanian
 labels — and for the bass of early dubstep and neuro. Everything is synthesized or processed live; there are no sample libraries.</p>
@@ -247,17 +247,16 @@ lines, stdio's chevrons and tracklists. The pictures are not decoration: they ar
 <tr><td class="n">ConvoSolution</td><td>dual true-stereo convolution reverb with three lfos and a modulation matrix</td><td>convosolution Manual.pdf</td></tr>
 <tr><td class="n">ObliqSound</td><td>polyphonic synthesizer and field-recording instrument with a pin matrix and swarm modulation</td><td>obliqsound Manual.pdf</td></tr>
 <tr><td class="n">ObliqSonic</td><td>ObliqSound as a sound source for third-order Ambisonics (16 channels)</td><td>obliqsound Manual.pdf</td></tr></table>
-<h3>faltung deep: the dark mode</h3>
-<p><b>faltung deep</b> is the deep house twin of this suite — the same engines, retuned and re-preset, seventeen plug-ins named
-<i>faltung deep …</i> that install beside these. It is drawn as faltung's dark mode: the same layout, type and shapes on the dark
-counterpart of each plug-in's colour field. Its manual is <i>faltung deep Manual.pdf</i>.</p></section>''')
+<h3>deep mode: faltung deep inside every plug-in</h3>
+<p><b>faltung deep</b> is the deep house flavour of this suite — the same engines, retuned and re-preset. Since version 1.5.0 it is not a
+second set of plug-ins any more: every faltung plug-in except ms0 has a <b>deep</b> button that switches it to its deep mode, drawn as
+faltung's dark mode (see <a href="#deep">deep mode</a>). The deep sounds are described in <i>faltung deep Manual.pdf</i>.</p></section>''')
 
 add('''<section class="page"><h2 id="install">installing</h2>
-<p>Each plug-in comes as VST3, Audio Unit and VST2, plus a standalone app. On this Mac they are already installed:</p>
+<p>Each plug-in comes as VST3 and Audio Unit (VST3 on Windows, VST3 and LV2 on Linux), plus a standalone app; there is no VST2 since version 1.5.0. On this Mac they are already installed:</p>
 <table class="params"><tr><th>format</th><th>folder</th></tr>
 <tr><td class="n">VST3</td><td>~/Library/Audio/Plug-Ins/VST3/faltung kt1.vst3 …</td></tr>
 <tr><td class="n">Audio Unit</td><td>~/Library/Audio/Plug-Ins/Components/faltung kt1.component …</td></tr>
-<tr><td class="n">VST2</td><td>~/Library/Audio/Plug-Ins/VST/faltung kt1.vst …</td></tr>
 <tr><td class="n">apps</td><td>/Applications/faltung/faltung kt1.app …</td></tr></table>
 <p>To reinstall after building from source, run <code>scripts/install-mac.sh</code> in the faltung folder. In Ableton Live, open
 <i>Settings → Plug-Ins</i>, make sure <i>Use VST3 Plug-In System Folders</i> (or Audio Units) is on, and press <i>Rescan</i>. The plug-ins appear
@@ -274,6 +273,8 @@ Choose the audio and midi devices with the options button at the top of the wind
 <tr><td class="n">presets</td><td>top right: <b>&lt;</b> and <b>&gt;</b> step through, click the name for the list. A preset sets every control; anything it does not
 mention returns to its default. The same list appears in the host's program menu.</td></tr>
 <tr><td class="n">picture</td><td>in the modules, click the picture to play the sound (hh4: left half closed, right half open). In kt1 click a strip; in kt2 click a slice.</td></tr>
+<tr><td class="n">deep</td><td>the parallelogram labelled <b>deep</b> (beside the presets; in kt1 beside <i>separate outs</i>): filled = deep mode.
+See <a href="#deep">deep mode</a>.</td></tr>
 <tr><td class="n">size</td><td>drag the bottom-right corner; the window scales between half and double size.</td></tr></table>
 <p>Hover over any control for its full name.</p>
 
@@ -655,52 +656,29 @@ nothing after ms0 should change the level.</p></section>'''
 add(divider('ms0 master', 'linear-phase mastering bus · mid / side · imaging · true-peak limiter', '#1a242c', chevrons('#5aaad8', 5), '#e9eef0', '#e9eef0'))
 add(ms0_html)
 
-# ---- ballonwinkel + ballonpaleis ----------------------------------------------------------------------------
-add(divider('ballonwinkel · ballonpaleis', 'the balloon shop and the balloon palace, in the faltung series', '#c9567f', wire('#f3c1d1'), '#1d1d1d', '#ffffff'))
-add('''<section class="page" id="ballon"><h2>ballonwinkel</h2>
-<p class="lead">ballonwinkel (Dutch: balloon shop) and ballonpaleis (balloon palace) are the faltung-series twins of <b>Pinkie Pie's Balloon Shop</b>
-and <b>Pinkie Pie's Balloon Palace</b>. The originals carry on as they are, in their own repository and with their own installs; the twins have their
-own names, plug-in codes and saved state, so both generations can sit in one session side by side.</p>
-<p>The engine is the original's, unchanged, and so is every control: the same 109 parameters (118 in ballonpaleis), with the same ids, ranges and
-defaults, the same programs, bus layouts, latency (71 samples at 48 khz) and tail. <code>ballonwinkelTest</code> runs the original's own processor
-and the twin's on the same input and the same parameter script — every program, every control moving, all the weather — and the two outputs are
-the same samples. Only the window is new.</p>
-<img class="shot" src="img/ballonwinkel.png" alt="ballonwinkel">
-<h3>playing it</h3>
-<table class="params"><tr><th>gesture</th><th>what it does</th></tr>
-<tr><td class="n">balloon</td><td>every balloon is a control. How far the colour has risen in it is its value; drag it to move it and let go to watch it
-float back on its thread; scroll over it to fill it or let some out; shift-drag up or down to set it by hand (alt as well for finer steps);
-double-click to reset. A setting (shape, octave) steps on with a click; a switch (freeze) is whole when on and only its edges when off.</td></tr>
-<tr><td class="n">strip</td><td>each bunch hangs from a folded strip in its colour (sm1 smear, pt2 pitch, gr3 grains, rv4 reverb …); drag a strip to move the bunch.</td></tr>
-<tr><td class="n">order</td><td>move the cursor to the left edge: the effects slide out as strips, top (in) to bottom (out); drag to reorder, shuffle rolls one.</td></tr>
-<tr><td class="n">pumps</td><td>hold the pump on the left to blow up a balloon that plays plucks until it pops; hold the one on the right to catch the sound
-in a balloon that plays it as frozen grains (six at most; click one to type its interval; drag the pin onto one to pop it).</td></tr>
-<tr><td class="n">store</td><td>top right: eleven more effects and the stutter, each a box of four balloons (two controls, level, width) that joins the chain.</td></tr>
-<tr><td class="n">weather</td><td>the row along the top: cloudy, rain, snow, heatwave, fog, wind, hail, aurora, twister and auto (right-click snow or heatwave
-for their fade times); a rainbow after rain.</td></tr>
-<tr><td class="n">boom</td><td>the white dart under help and reset: a dive, a sonic boom and a rainbow of seven bands of your sound. Right-click for what else sets one off.</td></tr>
-<tr><td class="n">sliders</td><td>every control again as the suite's slider, one row per effect (the original's gumball menu).</td></tr>
-<tr><td class="n">board</td><td>the sheet on the floor: draw the grain shape, or the master eq.</td></tr>
-<tr><td class="n">card</td><td>move the cursor to the name at the top left: presets, scale, bypass.</td></tr></table>
-<p>New instances start the same way every time, on the first program, with nothing random and no remembered patch. The help (top right) has a
-chapter for everything above.</p>
-<img class="shot" src="img/ballonwinkel-sliders.png" alt="ballonwinkel sliders"></section>
-<section class="page"><h2>ballonpaleis</h2>
-<p>ballonpaleis is the same shop inside a sphere, and an Ambisonics encoder: its output is 1st to 7th order (4, 9, 16 … 64 channels, ACN order, SN3D
-normalisation), 3rd order by default. Put an Ambisonics decoder after it at the same order (for example the IEM AllRADecoder for loudspeakers or the
-BinauralDecoder for headphones). On a stereo track the first two channels of the scene come out and the map says the track is too small.</p>
-<p>Formats and channels, as measured in REAPER: the VST2 gives all 64 channels (7th order) on a track that has them; the Audio Unit publishes up to 16 (3rd order); the VST3 opens there as stereo in, stereo out, as the original Balloon Palace does, so for Ambisonics in REAPER use the VST2 (or the Audio Unit).</p>
-<img class="shot" src="img/ballonpaleis.png" alt="ballonpaleis">
-<table class="params"><tr><th>part</th><th>what it does</th></tr>
-<tr><td class="n">the sphere</td><td>drag the empty sphere to turn the view, scroll to zoom, double-click to set it back. The view never changes the sound.</td></tr>
-<tr><td class="n">grains</td><td>up to 16; click the jar (the wire box on the left) for one more, drag one out and drop it anywhere, drag it back to take it away. The dry sound is the speaker mark.</td></tr>
-<tr><td class="n">grain mode</td><td>spatial (every grain carries its own copy of the effects), scatter (one copy, the granulator's grains spread over all of them) or copies (every grain the whole shop).</td></tr>
-<tr><td class="n">flight</td><td>20 ways to move: still, orbit, lorenz, flock, random, spiral, lissajous, rossler, breathe, fall, ping-pong; after Bernhard Leitner line,
-pendulum, column and soundcube; after Iannis Xenakis sonotron, paraboloid, gas, nomos and screens. Speed sets how fast.</td></tr>
-<tr><td class="n">distance</td><td>the bubble you're in, 1 to 50 metres: delay, level, air and the answer of a room, after the IEM RoomEncoder; doppler on or off.</td></tr>
-<tr><td class="n">energy</td><td>the map at the top left and the glow on the sphere show where the sound is loudest, from periwinkle (quiet) to coral (loudest).</td></tr></table>
-<p>The weather happens in 3-d here (patches of cloud, rain, snow and heat drift through the sphere and shake up the grains they pass), and the boom
-breaks where the dive ends, its rings opening out through the sphere.</p></section>''')
+# ---- deep mode ---------------------------------------------------------------------------------------------
+add(divider('deep mode', 'faltung deep inside every plug-in: the deep button', '#2a2a14', wire('#c9b53b'), '#f6f6f0', '#f6f6f0'))
+add(f'''<section class="page" id="deep"><h2>deep mode</h2>
+<p class="lead">Every faltung plug-in except ms0 carries a second flavour, <b>faltung deep</b>: deep house sounds, presets and grooves,
+drawn as faltung's dark mode. The <b>deep</b> button switches the instance you are playing; switch it back and your faltung settings are as you left them.</p>
+{shot('kt1-deep')}
+<table class="params"><tr><th>plug-in</th><th>in deep mode</th></tr>
+<tr><td class="n">kt1 kit</td><td>the deep kit: kick, rim, clap, closed hat, open hat, shaker, conga, tom (bd1 rm2 cp3 ch4 oh5 sh6 cg7 tm8, the same notes C1–G1 and outputs); grooves warehouse, jazzy, minimal deep, broken</td></tr>
+<tr><td class="n">kt2 loop</td><td>its built-in break played by the deep kit, deep slice patterns (a loaded sample stays)</td></tr>
+<tr><td class="n">bd1 … tm9</td><td>deep house presets of each engine (cl8 is called <i>dust</i>: vinyl crackle, ticks, pops)</td></tr>
+<tr><td class="n">mc3 … gl8</td><td>deep presets: chord echo, tape space, warm room, plate, deep swing 56, dj sweep, warm glue, pumping …</td></tr>
+<tr><td class="n">wb1 → sb1 stabs</td><td>the bass synth as a chord-stab and sub synth: one key plays a whole chord (minor 9, minor 7, 6/9 … in close, open or drop-2 voicing); organ, electric piano, pad, stab and sub presets</td></tr>
+<tr><td class="n">ms0, Partials, Cloudfin, ConvoSolution, ObliqSound</td><td>no deep flavour, no button</td></tr></table>
+<h3>how it works</h3><ul>
+<li><b>Each mode keeps its own settings.</b> In deep mode the plug-in plays from a second set of every control, with its own presets, patterns
+and (kt2) built-in break. The host sees them as <i>deep …</i> parameters (ids <code>deep_…</code>); kt1's <i>separate outputs</i> is shared.</li>
+<li><b>deep mode</b> (id <code>deep</code>) is itself a host parameter: automate it, and it is saved with the session.</li>
+<li>The host's program list holds the faltung presets, then the deep ones (<i>deep: warehouse</i> …). Choosing one switches the plug-in to its
+mode; the preset bar in the window steps through the presets of the mode you are in.</li>
+<li>A new instance with deep on sounds exactly as the separate <i>faltung deep</i> plug-in did on its first preset.</li>
+<li><b>Sessions from before 1.5.0:</b> those with faltung plug-ins open as they were, with deep off. The separate <i>faltung deep …</i> plug-ins
+(versions 1.0 – 1.4) are gone, so a set that used one will not find it: insert the faltung plug-in of the same name and switch <b>deep</b> on.</li>
+<li>sndstudio is unchanged: its device list has every faltung device and every faltung deep device, chosen per device.</li></ul></section>''')
 
 # ---- sndstudio -------------------------------------------------------------------------------------------
 import sys
