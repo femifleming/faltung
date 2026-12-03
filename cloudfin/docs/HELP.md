@@ -84,7 +84,7 @@ The presets are at the top right: *<* and *>* step through them, and clicking th
 
 ## Day, dusk and night
 
-*Day*, *dusk* and *night* under the presets change the light: a pale ground with blues and pinks, a warm ground with oranges and lilac, or the dark ground of the series with pale lines and a full moon (the default since faltung 1.5.0: a new instance and the app's first launch open at night). It's saved with your session, so a session that chose another light keeps it. The clouds breathe with the drift and the water swells with the sound.
+*Day*, *dusk* and *night* under the presets change the light: a pale ground with blues and pinks, a warm ground with oranges and lilac (the default), or the dark ground of the series with pale lines and a full moon. It's saved with your session. The clouds breathe with the drift and the water swells with the sound.
 
 ![Day](help/day.jpg)
 ![Night](help/night.jpg)

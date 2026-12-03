@@ -189,7 +189,7 @@ private:
 
     CloudfinProcessor& proc;
     CfLook look;
-    CfTheme th = CfTheme::forMode (2);
+    CfTheme th = CfTheme::forMode (1);
     Content content { *this };
 
     std::vector<std::unique_ptr<Row>> rows;

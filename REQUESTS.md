@@ -323,10 +323,6 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 
 (1.5.0: ballonwinkel, ballonpaleis, ballonwinkel deep and ballonpaleis deep are gone from the suite — sources, builds, tests, packaging, install script, icons, manual chapter (Pinkie Pie's Balloon Shop and Balloon Palace, in their own repository, are untouched). The seventeen *faltung deep* plug-ins are gone as plug-ins: every faltung plug-in except ms0 has a **deep** button that switches the instance to its deep mode at run time — the deep sounds, presets, grooves and kit (wb1 becomes sb1 stabs), drawn as faltung's dark mode. Each mode keeps its own settings (a second set of every parameter, `deep_…`); `deep mode` (id `deep`) is a host parameter, automatable and saved; the host's program list has the faltung presets, then the deep ones. The faltung plug-ins keep their ids and codes, and sessions from before 1.5.0 open with deep off; sets that used a *faltung deep …* plug-in must put the faltung plug-in of the same name in its place and switch deep on. No VST2 anywhere (faltung, Partials, Cloudfin, ConvoSolution, ObliqSound / ObliqSonic): VST3 + AU on macOS, VST3 on Windows, VST3 + LV2 on Linux, and the apps. sndstudio is built and tested on macOS, Windows and Linux; putz stays a Mac-only cleaner. One download per system: `faltung-macOS.zip`, `faltung-Windows.zip`, `faltung-Linux.tar.gz`.)
 
-> 2026-12-03: spatial plug-ins at high resolution + CLAP
-
-(ObliqSonic 2.4.0: up to 7th order Ambisonics, 7th by default, an Ambisonic Order parameter (the Audio Unit starts at 3rd; saved sessions keep their order), encoding every 16 samples, a cubic Doppler delay.)
-
 > 2026-12-03: putz for Windows and Linux
 
 (putz/cross: putz for Windows and Linux, in JUCE with faltung's look (the Mac putz stays Swift and unchanged), a different cleaner per system. Windows: temp folders, browser caches, app caches under AppData, the Windows Update cache and Windows temp (read-only unless run as administrator), the Recycle Bin, large and old files. Linux: ~/.cache, thumbnails, browser and flatpak caches, the Trash, the journal and the apt / dnf / pacman caches through their own tools and pkexec, large and old files. Dry run first, the recycle bin / trash by default, links never followed, nothing removed outside a rule's folders; putz --selftest and putz --scan run headless in CI, which packages putz-Windows.zip and putz-Linux.tar.gz.)
@@ -336,11 +332,3 @@ umleitung now lives in its own repository, github.com/femifleming/umleitung (its
 > 2026-12-03: sndstudio must actually run on windows and linux
 
 (Every release also carries one archive per product and system under a name without the version (faltung-kt1-macOS.zip … faltung-sndstudio-Linux.tar.gz, Partials-…, Cloudfin-…, ConvoSolution-…, ObliqSound-…, ObliqSonic-…, putz-…): just that product's formats, its manual and an INSTALL.txt; a download table in the README links releases/latest/download/<file>; SHA256SUMS.txt covers every file. sndstudio --smoke: the packaged app opens its window, adds a faltung and a faltung deep kit, plays four bars offline and checks the sound; CI runs it on macOS, Windows and Linux, and loads the packaged kt1 / dl4 VST3 (and kt1 AU on macOS) in faltungHostCheck.)
-
-> 2026-12-03: Cloudfin opens in the night theme by default
-
-(Cloudfin: a new instance and the app's first launch open in the night theme; a session that saved day or dusk keeps it.)
-
-> 2026-12-03: forget clap on everything
-
-(No CLAP build: ObliqSonic stays VST3 / AU / LV2 / app, with the 7th-order default and the finer encoding.)

@@ -6,7 +6,7 @@ int main (int, char** argv)
 {
     for (const char* def : { "tfilt", "tpoly", "tadd", "tenc" })
     {
-        const bool enc = std::string (def) == "tenc"; const int nch = enc ? 64 : 2;
+        const bool enc = std::string (def) == "tenc"; const int nch = enc ? 16 : 2;
         ScEngine e;
         if (! e.start (48000.0, nch, argv[1])) { std::puts ("start failed"); return 1; }
         if (! e.loadDefs (argv[2])) { std::puts ("defs failed"); return 1; }
@@ -22,7 +22,7 @@ int main (int, char** argv)
         }
         double secs = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
         std::printf ("%-6s x%-2d rms L %.4f R %.4f peak %.3f finite %d  cpu %.2f%% of real time\n", def, voices, std::sqrt (sum[0] / n), std::sqrt (sum[1] / n), peak, (int) finite, secs / 3 * 100);
-        if (enc) { std::printf ("       channel / W:"); for (int c = 0; c < 64; ++c) std::printf (" %+.2f", dotW[(size_t) c] / dotW[0]); std::puts (""); }
+        if (enc) { std::printf ("       channel / W:"); for (int c = 0; c < 16; ++c) std::printf (" %+.2f", dotW[(size_t) c] / dotW[0]); std::puts (""); }
         e.stop();
     }
     return 0;

@@ -4,7 +4,7 @@
 
 <p align="center">
 A polyphonic synthesizer and field-recording instrument, and its spatial twin:<br>
-the same instrument as an Ambisonics sound source, up to 7th order, for the IEM and SPARTA plug-ins.<br>
+the same instrument as a third-order Ambisonics sound source for the IEM and SPARTA plug-ins.<br>
 Part of the <a href="https://github.com/femifleming/faltung">faltung</a> bundle: built, released and installed with it.
 </p>
 
@@ -28,7 +28,7 @@ ObliqSound and ObliqSonic live in this folder of the faltung repository and ship
 - **Swarm modulation:** a boid flock and a Lorenz attractor moving every parameter.
 - **The faltung look.** The same mirror-symmetric panel as before, drawn as vectors: a flat colour field (pale sage, its icon colour; deep green for ObliqSonic), every knob a short skewed bar with a white tick, the pages on a row of folded paper strips, the matrix a grid of chips, Inter and IBM Plex Mono, everything lowercase. No bitmaps, so every window size is sharp.
 
-**ObliqSonic** is the same instrument as a **sound source for Ambisonics, up to 7th order** (ACN / SN3D). It plays from MIDI and sends up to 64 channels to a decoder, with 22 moving points:
+**ObliqSonic** is the same instrument as a **sound source for a 16-channel, third-order Ambisonics** set-up (ACN / SN3D). It plays from MIDI and sends 16 channels to a decoder, with 22 moving points:
 
 - Every voice is a point.
 - Six copies of the field recording each have their own wandering loop points.
@@ -45,12 +45,12 @@ The points fly on a 3-D flock, deviated Lorenz attractors or gravity wells, with
 - **Audio and MIDI:** the **Options** button at the top left of the window opens the audio and MIDI settings. Every MIDI input is turned on automatically, including devices you plug in later.
 - **Computer keyboard:** A W S E D F T G Y H U J K O L P ; ' play the notes. Z / X change the octave and C / V the velocity.
 - **Memory:** each app remembers its sound and devices.
-- **ObliqSonic output:** the size list at the top right also chooses the output: **stereo**, a decode to a virtual cardioid pair (the default in the app), or **Ambisonics** on every output of the interface or virtual device (16 outputs: 3rd order, 64: 7th), and below them the **Ambisonic order**.
+- **ObliqSonic output:** the size list at the top right also chooses the output: **stereo**, a decode to a virtual cardioid pair (the default in the app), or **16-channel Ambisonics** for an interface or virtual device with 16 outputs.
 
 ### obliqsonic with IEM / SPARTA (REAPER)
 
-1. Insert ObliqSonic on a track and set the track to **64 channels** for 7th order (Route > Track channels: 64; 16 gives 3rd order).
-2. After it, add a decoder at **the same order, SN3D**: IEM **BinauralDecoder** for headphones, or IEM **AllRADecoder** / SPARTA **AmbiDEC** for speakers.
+1. Insert ObliqSonic on a track and set the track to **16 channels** (Route > Track channels: 16).
+2. After it, add a decoder at **order 3, SN3D**: IEM **BinauralDecoder** for headphones, or IEM **AllRADecoder** / SPARTA **AmbiDEC** for speakers.
 3. Optionally add IEM **EnergyVisualizer** to watch the sound move.
 
 ## Build from source
@@ -66,7 +66,7 @@ cmake --build build --target ObliqSound_All ObliqSonic_All ObliqSoundTest ObliqS
 How it fits together:
 
 - **The engine is scsynth**, SuperCollider's synthesis server, linked into the plug-in and run block by block from the host's audio callback (`sc/ScEngine.cpp`), through a small driver of our own that is the same on all three systems. It opens no audio device and no network port; the server's CoreAudio, PortAudio and JACK back ends are not used.
-- **`sc/ugens/OblqUGens.cpp`** holds the custom UGens: the morphing zero-delay filter, the polygon oscillator, the 128-partial additive bank and the Ambisonics encoder (up to 7th order) with distance.
+- **`sc/ugens/OblqUGens.cpp`** holds the custom UGens: the morphing zero-delay filter, the polygon oscillator, the 128-partial additive bank and the third-order Ambisonics encoder with distance.
 - **`sc/defs/oblq.scd`** holds the SynthDefs; they are precompiled in `sc/defs-compiled`, so no `sclang` is needed to build. A voice is a small group of synths (oscillator stack, polygon, additive, field recording, filter) on a private bus.
 - **`plugin/Source/Engine.cpp`** manages the 16 voices and computes every modulator in C++ (envelopes, LFOs, the pin matrix, the swarm, ObliqSonic's motion), writing straight into the server's control buses once per 64-sample block.
 - **`plugin/Source/PluginEditor.cpp`** draws the whole panel as one component from `layout.json`, in the faltung look, with the bundle's fonts and shapes (`Source/Ui.h` at the top of the repository). Nothing is loaded from disk for the art.

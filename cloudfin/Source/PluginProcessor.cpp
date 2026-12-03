@@ -557,7 +557,7 @@ void CloudfinProcessor::setStateInformation (const void* data, int sizeInBytes)
             else if (tree.hasProperty ("night"))            // sessions saved before night mode existed
                 themeMode.store ((bool) tree.getProperty ("night") ? 1 : 0);
             apvts.replaceState (tree);
-            fal::ui::snapRestoredValues (*this);
+            fal::ui::snapRestoredValues (*this);   // (switches and choices exact again after a restore in a host)
 
             float t[kShapeN];
             StringArray parts;

@@ -47,10 +47,6 @@ public:
     std::atomic<int> presetVersion { 0 };
     // ObliqSonic: decode to a stereo pair (virtual cardioids at +-60 degrees). On in the desktop app, off in a DAW.
     std::atomic<bool> stereoMonitor { false };
-    // ObliqSonic: the Ambisonic order asked for (1-7, 7th by default; a host parameter). What comes out is the
-    // highest order up to it that the track's channels hold (orderNow, 0 while the stereo monitor is on).
-    juce::AudioParameterChoice* ambiOrder = nullptr;
-    std::atomic<int> orderNow { 0 };
 
 private:
     void applyValues (const juce::var& obj);

@@ -145,16 +145,13 @@ int main (int argc, char** argv)
         a.apvts.getParameter (ids::psScale)->setValueNotifyingHost (0.5f);
         a.apvts.getParameter (ids::rvDecay)->setValueNotifyingHost (0.8f);
         a.setOrder ({ fp::stReverb, fp::stGrains, fp::stComp, fp::stGate, fp::stDelay, fp::stPitch, fp::stFormant });
-        const bool nightFirst = a.themeMode.load() == 2;   // a new instance opens at night (since faltung 1.5.0)
-        std::printf ("a new instance opens in the night theme: %d\n", nightFirst);
-        if (! nightFirst) ++fails;
-        a.themeMode = 0;   // (a session that saved day keeps day)
+        a.themeMode = 2;
         MemoryBlock mb; a.getStateInformation (mb);
         b.setStateInformation (mb.getData(), (int) mb.getSize());
         const bool same = std::abs (a.apvts.getParameter (ids::psScale)->getValue() - b.apvts.getParameter (ids::psScale)->getValue()) < 1e-6
                        && std::abs (a.apvts.getParameter (ids::rvDecay)->getValue() - b.apvts.getParameter (ids::rvDecay)->getValue()) < 1e-6
-                       && a.getOrder() == b.getOrder() && b.themeMode.load() == 0;
-        std::printf ("state round trip (incl. order + a saved day theme): %d\n", same);
+                       && a.getOrder() == b.getOrder() && b.themeMode.load() == 2;
+        std::printf ("state round trip (incl. order + theme): %d\n", same);
         if (! same) ++fails;
     }
 

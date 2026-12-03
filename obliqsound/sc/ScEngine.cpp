@@ -117,7 +117,7 @@ bool ScEngine::start (double sampleRate, int numOutputs, const std::string& plug
     o.mMaxNodes = 4096;
     o.mMaxGraphDefs = 256;
     o.mMaxWireBufs = 1024;
-    o.mNumAudioBusChannels = 512;
+    o.mNumAudioBusChannels = 256;
     o.mNumInputBusChannels = 2;
     o.mNumOutputBusChannels = (uint32) numOutputs;
     o.mNumControlBusChannels = 4096;

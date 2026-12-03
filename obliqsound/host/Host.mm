@@ -50,12 +50,6 @@ public:
         if (! inst) { std::printf ("create failed: %s\n", err.toRawUTF8()); return 1; }
         std::printf ("buses out=%d in=%d totalOut=%d mainOut=%d\n", inst->getBusCount (false), inst->getBusCount (true), inst->getTotalNumOutputChannels(), inst->getBusCount (false) ? inst->getBus (false, 0)->getNumberOfChannels() : 0);
         if (inst->getBusCount (false)) { auto* b = inst->getBus (false, 0); for (int n : {2, 16, 36, 64}) std::printf ("  %d ch supported: %d\n", n, (int) b->isLayoutSupported (AudioChannelSet::discreteChannels (n))); }
-        if (const int want = String (std::getenv ("KH_BUS") ? std::getenv ("KH_BUS") : "").getIntValue(); want > 0)
-        {   // KH_BUS=n: give the main output n channels (an Ambisonic layout when n is (N+1)^2)
-            int o = 0; while ((o + 1) * (o + 1) < want) ++o;
-            const auto set = (o + 1) * (o + 1) == want && want >= 4 ? AudioChannelSet::ambisonic (o) : AudioChannelSet::discreteChannels (want);
-            std::printf ("bus %d: %s\n", want, inst->setChannelLayoutOfBus (false, 0, set) ? "ok" : "refused");
-        }
         if (inst->getTotalNumOutputChannels() > 2) { if (std::getenv ("KH_ENABLEBUSES")) inst->enableAllBuses(); inst->setRateAndBufferSizeDetails (sr, block); } else inst->setPlayConfigDetails (0, 2, sr, block);
         inst->prepareToPlay (sr, block);
         {   // let Cabbage finish its start-up resets before touching parameters
@@ -141,9 +135,7 @@ public:
         if (wavPath.isNotEmpty())
         {
             const int total = (int) (secs * sr);
-            const int nch = jmax (2, inst->getTotalNumOutputChannels()); std::vector<double> chPeak ((size_t) nch, 0.0);
-            const int nw = std::getenv ("KH_WAVALL") ? nch : 2;   // KH_WAVALL: write every output channel (32-bit float)
-            AudioBuffer<float> out (nw, total), b (nch, block); double busy = 0;
+            const int nch = jmax (2, inst->getTotalNumOutputChannels()); AudioBuffer<float> out (2, total), b (nch, block); std::vector<double> chPeak ((size_t) nch, 0.0);
             MidiBuffer all;
             for (auto& [nn, st, du, ve] : notes)
             {
@@ -159,12 +151,9 @@ public:
                 for (const auto meta : all)
                     if (meta.samplePosition >= done && meta.samplePosition < done + block)
                         m.addEvent (meta.getMessage(), meta.samplePosition - done);
-                const double t0 = Time::getMillisecondCounterHiRes();
                 inst->processBlock (b, m);
-                busy += Time::getMillisecondCounterHiRes() - t0;
                 for (int c = 0; c < nch; ++c) chPeak[(size_t) c] = jmax (chPeak[(size_t) c], (double) b.getMagnitude (c, 0, block));
                 const int n = jmin (block, total - done);
-                for (int c = 2; c < nw; ++c) out.copyFrom (c, done, b, c, 0, n);
                 for (int c = 0; c < 2; ++c)
                 {
                     out.copyFrom (c, done, b, c, 0, n);
@@ -176,11 +165,10 @@ public:
             }
             { std::printf ("chpeaks:"); for (auto v : chPeak) std::printf (" %.3f", v); std::printf ("\n"); }
             std::printf ("render: peak=%.4f rms=%.5f finite=%d\n", peak, std::sqrt (sum / (2.0 * total)), (int) finite);
-            std::printf ("processing: %.2f %% of one core (%d channels)\n", busy / (10.0 * secs), nch);
             File f (wavPath); f.deleteFile();
             WavAudioFormat wav;
             std::unique_ptr<OutputStream> os (f.createOutputStream().release());
-            auto w = wav.createWriterFor (os, AudioFormatWriterOptions{}.withSampleRate (sr).withNumChannels (nw).withBitsPerSample (nw > 2 ? 32 : 24));
+            auto w = wav.createWriterFor (os, AudioFormatWriterOptions{}.withSampleRate (sr).withNumChannels (2).withBitsPerSample (24));
             w->writeFromAudioSampleBuffer (out, 0, total);
         }
 
