@@ -78,11 +78,19 @@ int main (int argc, char** argv)
     const auto names = p.presetNames();
     check (names.size() > 100, juce::String (names.size()) + " factory presets");
 
-    const int chans = OBLIQ_SONIC ? 16 : 2;
+    // ObliqSonic: 7th order Ambisonics by default (64 channels; an Audio Unit starts at 3rd)
+    const int chans = OBLIQ_SONIC ? 64 : 2;
+    if (OBLIQ_SONIC)
+    {
+        check (p.getMainBusNumOutputChannels() == 64, "opens with 64 channels (7th order): " + juce::String (p.getMainBusNumOutputChannels()));
+        check (p.ambiOrder != nullptr && p.ambiOrder->getIndex() == 6, "Ambisonic Order parameter, 7th by default");
+        for (int k = 1; k <= 7; ++k)
+            check (p.checkBusesLayoutSupported ({ {}, { juce::AudioChannelSet::ambisonic (k) } }), "takes order " + juce::String (k));
+    }
     p.setPlayConfigDetails (0, chans, 48000.0, 512);
     p.prepareToPlay (48000.0, 512);
     check (p.engine->ready(), "server started: " + p.engine->lastError);
-    float pk[16] {};
+    float pk[64] {};
     const float silent = play (p, 1, false, pk, chans);
     check (silent < 0.2f, "quiet without notes (peak " + juce::String (silent, 3) + ")");
     const float loud = play (p, 3, true, pk, chans);
@@ -90,8 +98,27 @@ int main (int argc, char** argv)
     if (OBLIQ_SONIC)
     {
         int moving = 0;
-        for (int c = 0; c < 16; ++c) if (pk[c] > 1.0e-4f) ++moving;
-        check (moving >= 12, juce::String (moving) + " of 16 Ambisonics channels carry signal");
+        for (int c = 0; c < 64; ++c) if (pk[c] > 1.0e-5f) ++moving;
+        check (moving >= 60, juce::String (moving) + " of 64 Ambisonics channels carry signal (7th order)");
+        // asked for 3rd order: the channels above 16 fall silent
+        p.ambiOrder->setValueNotifyingHost (p.ambiOrder->convertTo0to1 (2.0f));
+        play (p, 1, true, pk, chans);
+        play (p, 2, true, pk, chans);
+        int low = 0; float high = 0.0f;
+        for (int c = 0; c < 64; ++c) { if (c < 16 && pk[c] > 1.0e-5f) ++low; if (c >= 16) high = std::max (high, pk[c]); }
+        check (low >= 12 && high < 1.0e-6f, "3rd order: " + juce::String (low) + " of 16 channels, above them peak " + juce::String (high, 7));
+        // the order is saved; a session from before it existed (no attribute) gets 7th, the track's width deciding
+        juce::MemoryBlock st; p.getStateInformation (st);
+        p.ambiOrder->setValueNotifyingHost (1.0f);
+        p.setStateInformation (st.getData(), (int) st.getSize());
+        check (p.ambiOrder->getIndex() == 2, "the saved order comes back (3rd)");
+        if (auto xml = juce::AudioProcessor::getXmlFromBinary (st.getData(), (int) st.getSize()))
+        {
+            xml->removeAttribute ("ambiOrder");
+            juce::MemoryBlock old; juce::AudioProcessor::copyXmlToBinary (*xml, old);
+            p.setStateInformation (old.getData(), (int) old.getSize());
+            check (p.ambiOrder->getIndex() == 6, "a session from before the order parameter opens at 7th (a 16-channel track still gets 3rd)");
+        }
     }
 
     // a few presets

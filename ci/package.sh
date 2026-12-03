@@ -40,6 +40,17 @@ product() {   # product <folder name> <target> <file name>
     return 0   # optional formats above may be missing; that is not a failure
 }
 
+clap() {   # clap <folder name> <target> <file name>: the CLAP of a product (and, outside macOS, its resources beside it)
+    local name="$1" tgt="$2" file="$3"
+    local A; A="$(art "$tgt")"
+    local P="$OUT/$name"; mkdir -p "$P"
+    cp -R "$A/CLAP/$file.clap" "$P/"
+    case "$OS" in
+        macOS) codesign --force --deep -s - "$P/$file.clap" ;;
+        *) [ -d "$A/CLAP/$file Resources" ] && cp -R "$A/CLAP/$file Resources" "$P/" || true ;;
+    esac
+}
+
 app_only() {   # app_only <folder name> <target> <file name>: a standalone application without plug-in formats
     local name="$1" tgt="$2" file="$3"
     local A; A="$(art "$tgt")"
@@ -62,6 +73,7 @@ cp "$ROOT/convosolution/Resources/IR-CREDITS.txt" "$OUT/ConvoSolution/"
 if [ -d "$B/obliqsound/ObliqSound_artefacts" ]; then   # (needs SuperCollider's server: skipped when it was not built)
     product ObliqSound ObliqSound ObliqSound
     product ObliqSonic ObliqSonic ObliqSonic
+    clap ObliqSonic ObliqSonic ObliqSonic   # (ObliqSonic is also a CLAP; ObliqSound is not)
     cp "$ROOT/obliqsound/docs/manual/obliqsound Manual.pdf" "$OUT/"
 fi
 cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual-deep/faltung deep Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"

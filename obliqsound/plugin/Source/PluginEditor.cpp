@@ -683,13 +683,22 @@ void ObliqPanel::showMenu (int item)
         {
             m.addSeparator();
             m.addItem (100, "output: stereo (decoded from the ambisonics)", true, proc.stereoMonitor.load());
-            m.addItem (101, "output: 16-channel ambisonics (acn / sn3d)", true, ! proc.stereoMonitor.load());
+            m.addItem (101, "output: ambisonics (acn / sn3d), every channel of the track", true, ! proc.stereoMonitor.load());
+            juce::PopupMenu orders;
+            const int asked = proc.ambiOrder != nullptr ? proc.ambiOrder->getIndex() + 1 : 7;
+            const char* names[] = { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th" };
+            for (int o = 1; o <= 7; ++o)
+                orders.addItem (200 + o, juce::String (names[o - 1]) + " order (" + juce::String ((o + 1) * (o + 1)) + " channels)", true, asked == o);
+            const int now = proc.orderNow.load();
+            m.addSubMenu ("ambisonic order: " + juce::String (names[asked - 1]) + (now > 0 && now < asked ? " (the track holds " + juce::String (names[now - 1]) + ")" : ""), orders);
         }
         m.showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea (area), [safe] (int r)
         {
             const float sz[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
             if (safe == nullptr || r <= 0) return;
-            if (r >= 100) safe->proc.stereoMonitor = r == 100;
+            if (r > 200 && r <= 207 && safe->proc.ambiOrder != nullptr)
+                safe->proc.ambiOrder->setValueNotifyingHost (safe->proc.ambiOrder->convertTo0to1 ((float) (r - 201)));
+            else if (r >= 100) safe->proc.stereoMonitor = r == 100;
             else if (safe->onScale) safe->onScale (sz[r - 1]);
         });
     }

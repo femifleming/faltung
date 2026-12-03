@@ -4,7 +4,7 @@
 #   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target ObliqSound_All ObliqSonic_All ObliqTest
 # The sound engine is scsynth, embedded. OBLIQ_SC_ROOT is the folder holding supercollider/ (source) and
 # sc-build/ (the built server); without it these two plug-ins are skipped and the rest of the bundle builds.
-set(OBLIQ_VERSION 2.3.0)
+set(OBLIQ_VERSION 2.4.0)
 set(OBLIQ_SC_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party" CACHE PATH "folder with supercollider/ and sc-build/ (from sc/fetch_sc.sh)")
 if(NOT TARGET FaltungData)
     message(FATAL_ERROR "ObliqSound builds as part of faltung: configure the repository root, not obliqsound/")
@@ -109,6 +109,10 @@ endif()
 add_executable(obliq_smoke sc/voicetest.cpp)
 set_target_properties(obliq_smoke PROPERTIES CXX_STANDARD 17)
 target_link_libraries(obliq_smoke PRIVATE scengine)
+# ObliqSonic's engine: 16 moving voices encoded up to 7th order, through the SynthDefs
+add_executable(obliq_sonic sc/sonictest.cpp)
+set_target_properties(obliq_sonic PROPERTIES CXX_STANDARD 17)
+target_link_libraries(obliq_sonic PRIVATE scengine)
 
 # ---- what the plug-ins load at run time: server plug-ins, SynthDefs, the recordings, the layout, the presets, the manual.
 # Staged once per product and copied into every built bundle (Contents/Resources, or a Resources folder beside the program).
@@ -219,5 +223,16 @@ function(obliq NAME SONIC CODE ICON DESC)
 endfunction()
 
 obliq(ObliqSound 0 Obsd icon.png "Polyphonic synthesizer and field-recording instrument")
-obliq(ObliqSonic 1 Obsc icon_sonic.png "ObliqSound as a third-order Ambisonics sound source")
+obliq(ObliqSonic 1 Obsc icon_sonic.png "ObliqSound as an Ambisonics sound source, up to 7th order")
 add_custom_target(obliq_all DEPENDS ObliqSound_All ObliqSonic_All)
+
+# ObliqSonic is also a CLAP (VST3 / AU / app as before; ObliqSound stays VST3 / AU / app), through clap-juce-extensions
+# (the submodule third_party/clap-juce-extensions, pinned to 3837f4a; cmake/Clap.cmake patches its wrapper for
+# Ambisonic ports). The .clap carries the same Resources as the VST3: inside its bundle on macOS, beside it elsewhere.
+include(${CMAKE_SOURCE_DIR}/cmake/Clap.cmake)
+clap_add(ObliqSonic "com.obliqsound.ObliqSonic" instrument synthesizer ambisonic)
+if(APPLE)
+    obliq_give_resources(ObliqSonic_CLAP ObliqSonic TRUE)
+else()
+    obliq_give_resources(ObliqSonic_CLAP ObliqSonic FALSE)
+endif()

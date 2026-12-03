@@ -140,10 +140,11 @@ static const HelpTopic kHelp[] = {
 
 { "SPACE",
   "# A spatial sound source\n"
-  "ObliqSonic sends 16 channels of third-order Ambisonics (ACN order, SN3D normalisation), the format of the IEM Plug-in Suite and SPARTA. "
-  "It does not decode: put a decoder after it (IEM BinauralDecoder for headphones, IEM AllRADecoder or SPARTA AmbiDEC for loudspeakers), set to order 3, SN3D.\n"
-  "In REAPER: set the track to 16 channels (Route > Track channels).\n"
-  "The desktop app plays a stereo decode by default; the size list at the top right switches between stereo and 16 channels.\n"
+  "ObliqSonic sends Ambisonics up to 7th order (64 channels; ACN order, SN3D normalisation), the format of the IEM Plug-in Suite and SPARTA. "
+  "7th order is the default; on a track with fewer channels the highest order that fits comes out (16 channels: 3rd order). "
+  "It does not decode: put a decoder after it (IEM BinauralDecoder for headphones, IEM AllRADecoder or SPARTA AmbiDEC for loudspeakers), set to the same order, SN3D.\n"
+  "In REAPER: set the track to 64 channels for 7th order, 16 for 3rd (Route > Track channels).\n"
+  "The size list at the top right switches the output between a stereo decode (the default in the desktop app) and Ambisonics, and chooses the Ambisonic order.\n"
   "# The points\n"
   "22 points fly round the listener: 12 for the notes, 6 copies of the field recording (each with its own wandering loop), "
   "2 for the delay and reverb, 2 for the nature scene. The radar shows them from above; bigger dots are higher.\n"
@@ -179,9 +180,9 @@ static const HelpTopic kHelp[] = {
   "No sound: check OUTPUT, the mixer levels and CUTOFF A; in the app check Options > output device.\n"
   "A stuck note: play and release it again, or send all-notes-off.\n"
   "A CC does nothing: the number box of its matrix row must match the controller, and a pin in that row must be pulled up or down.\n"
-  "ObliqSonic sounds flat: the track needs 16 channels and a decoder at order 3, SN3D.\n"
+  "ObliqSonic sounds flat: the track needs 16 channels or more and a decoder at the same order, SN3D (64 channels: 7th order).\n"
   "# About\n"
-  "Version 2.3, part of the faltung bundle. The sound is made by SuperCollider's synthesis server (scsynth), built into the plug-in, with custom filter, polygon, additive "
+  "Version 2.4, part of the faltung bundle. The sound is made by SuperCollider's synthesis server (scsynth), built into the plug-in, with custom filter, polygon, additive "
   "and Ambisonics units. Nothing else needs to be installed. 16 voices, 16-bit output stage.\n"
   "# More\n"
   "The manual link below opens the full manual (PDF). Source and downloads, with the rest of faltung: github.com/femifleming/faltung", false },

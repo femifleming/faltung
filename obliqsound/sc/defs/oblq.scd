@@ -21,6 +21,9 @@ var kFreq = 0, kPw = 1, kDetune = 2, kDrift = 3, kSpread = 4, kVco = 5, kSub = 6
     kFLevel = 49, kFRate = 50, kFPos = 51, kFSize = 52, kReson = 53,
     kX = 54, kY = 55, kZ = 56, kSpSpread = 57, kSpAir = 58;      // (space: ObliqSonic only)
 var kn = 60;
+// ObliqSonic: the Ambisonic bus is 64 channels (up to 7th order); control bus 40 (gb + 40 of the master block) holds
+// the order in use, which the plug-in sets from its Ambisonic Order parameter and the width of the host's track
+var kAmbCh = 64, kOrdBus = 40;
 var ctl = { |kb, i, lagTime| var v = In.kr(kb + i); if (lagTime.isNil) { Lag.kr(v, lag) } { if (lagTime > 0) { Lag.kr(v, lagTime) } { v } } };
 
 // ---------------------------------------------------------------- oscillator stack, one def per waveform
@@ -159,7 +162,7 @@ SynthDef(\ovField, { |kb = 0, vbus = 16, buf = 0, scatter = 0|
         Out.ar(dly, sig * ctl.(kb, kDly));
         Out.ar(rev, sig * ctl.(kb, kRev));
         mono = (sig[0] + sig[1]) * 0.7071;
-        Out.ar(amb, OblqEncode.ar(mono, In.kr(kb + kX), In.kr(kb + kY), In.kr(kb + kZ), In.kr(kb + kSpSpread), In.kr(kb + kSpAir), \dopp.kr(0.5), \ref.kr(2)));
+        Out.ar(amb, OblqEncode.ar(mono, In.kr(kb + kX), In.kr(kb + kY), In.kr(kb + kZ), In.kr(kb + kSpSpread), In.kr(kb + kSpAir), \dopp.kr(0.5), \ref.kr(2), In.kr(kOrdBus), kAmbCh));
     }).writeDefFile(out);
 };
 
@@ -246,7 +249,7 @@ SynthDef(\oBedS, { |amb = 32, buf = 0, rate = 1, rev = 0, gain = 1, norm = 1, dr
         Select.ar(ch, BufRd.ar(2, buf, start + (p * len), 1, 4)) * (p * pi).sin.squared
     }.sum;
     var xyz = In.kr(kpos, 3);
-    Out.ar(amb, OblqEncode.ar(sig * Lag.kr(gain, 0.05) * norm * 0.62, xyz[0], xyz[1], xyz[2], spread, air, dopp, ref));
+    Out.ar(amb, OblqEncode.ar(sig * Lag.kr(gain, 0.05) * norm * 0.62, xyz[0], xyz[1], xyz[2], spread, air, dopp, ref, In.kr(kOrdBus), kAmbCh));
 }).writeDefFile(out);
 
 // ---------------------------------------------------------------- master: chorus > ping-pong delay > reverb > limiter > 16 bit
@@ -290,7 +293,7 @@ SynthDef(\oFxS, { |gb = 0, amb = 32, dly = 2, rev = 4, natbus = 14, outbus = 0|
     var g = { |i, l = 0.02| Lag.kr(In.kr(gb + i), l) };
     var dsend = In.ar(dly, 2), rsend = In.ar(rev, 2);
     var nat = In.ar(natbus, 2) * g.(7, 0.05);
-    var tapL, tapR, fb, dt, rv, sp, wet, fx, enc, w, gain, sig, spread = In.kr(gb + 36), air = In.kr(gb + 37), dopp = In.kr(gb + 38), ref = In.kr(gb + 39);
+    var tapL, tapR, fb, dt, rv, sp, wet, fx, enc, ord, w, gain, sig, spread = In.kr(gb + 36), air = In.kr(gb + 37), dopp = In.kr(gb + 38), ref = In.kr(gb + 39);
     var pos = { |i| In.kr(gb + 24 + (i * 3), 3) };
     dt = (g.(2, 0.2) + (SinOsc.kr(0.6) * 0.0006)).clip(0.01, 2.9);
     fb = LocalIn.ar(2);
@@ -302,13 +305,14 @@ SynthDef(\oFxS, { |gb = 0, amb = 32, dly = 2, rev = 4, natbus = 14, outbus = 0|
     rv = LPF.ar(rv, 3500 + (sp * 9000));
     wet = g.(4) * 1.7;
     fx = [tapL, tapR] + (rv * wet);
-    enc = In.ar(amb, 16)
-        + OblqEncode.ar(fx[0], pos.(0)[0], pos.(0)[1], pos.(0)[2], 0.55 + (spread * 0.45), air, dopp, ref)
-        + OblqEncode.ar(fx[1], pos.(1)[0], pos.(1)[1], pos.(1)[2], 0.55 + (spread * 0.45), air, dopp, ref)
-        + OblqEncode.ar(nat[0], pos.(2)[0], pos.(2)[1], pos.(2)[2], 0.35 + (spread * 0.65), air, dopp, ref)
-        + OblqEncode.ar(nat[1], pos.(3)[0], pos.(3)[1], pos.(3)[2], 0.35 + (spread * 0.65), air, dopp, ref);
+    ord = In.kr(kOrdBus);
+    enc = In.ar(amb, kAmbCh)
+        + OblqEncode.ar(fx[0], pos.(0)[0], pos.(0)[1], pos.(0)[2], 0.55 + (spread * 0.45), air, dopp, ref, ord, kAmbCh)
+        + OblqEncode.ar(fx[1], pos.(1)[0], pos.(1)[1], pos.(1)[2], 0.55 + (spread * 0.45), air, dopp, ref, ord, kAmbCh)
+        + OblqEncode.ar(nat[0], pos.(2)[0], pos.(2)[1], pos.(2)[2], 0.35 + (spread * 0.65), air, dopp, ref, ord, kAmbCh)
+        + OblqEncode.ar(nat[1], pos.(3)[0], pos.(3)[1], pos.(3)[2], 0.35 + (spread * 0.65), air, dopp, ref, ord, kAmbCh);
     enc = enc * g.(6) / 3;
-    // linked limiter driven by the omni (W) channel keeps the 16 channels in proportion
+    // linked limiter driven by the omni (W) channel keeps all the channels in proportion
     w = LeakDC.ar(enc[0]);
     gain = (0.89 / Amplitude.ar(w, 0.001, 0.15).max(0.89));
     sig = enc * gain;

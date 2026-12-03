@@ -20,7 +20,8 @@ public:
     void release();
     void process (juce::AudioBuffer<float>& out, const juce::MidiBuffer& midi, double bpm);
     void allNotesOff();
-    int numOutputs() const { return sonic ? 16 : 2; }
+    int numOutputs() const { return sonic ? 64 : 2; }     // ObliqSonic: up to 7th order Ambisonics
+    void setOrder (int o) { order.store (juce::jlimit (0, 7, o)); }
     bool ready() const { return sc.isRunning(); }
     juce::String lastError;
 
@@ -131,6 +132,8 @@ private:
     int lastRnd = 0, lastLRnd = 0;
 
     // space (ObliqSonic)
+    std::atomic<int> order { 7 };                   // the Ambisonic order in use (written to control bus kOrdBus every block)
+    enum { kOrdBus = 40 };
     struct Pt { float fx, fy, fz, vx, vy, vz, lx, ly, lz, gx, gy, gz, qx, qy, qz, ox, oy, oz, wx, wy, wz, ds, dr, tx, ty, tz, x, y, z; };
     std::array<Pt, kPoints> pts;
     float spT = 0, wellT = 0, leadT = 0, yaw = 0, spAcc = 0;

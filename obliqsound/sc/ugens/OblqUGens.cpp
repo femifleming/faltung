@@ -4,8 +4,8 @@
 //   OblqPoly    - polygonal oscillator traced in X/Y (after the Polygogo), 2x oversampled.
 //   OblqAdd     - additive bank of up to 128 partials in two banks (after the Odessa):
 //                 tilt, tension, density comb with warp and peaking, bank split, factor, group gates.
-//   OblqEncode  - third-order Ambisonics point encoder (ACN / SN3D, 16 outputs) with distance:
-//                 propagation delay (Doppler), 1/r, air absorption, near-field spread.
+//   OblqEncode  - Ambisonics point encoder, up to 7th order (ACN / SN3D, 64 outputs) with distance:
+//                 propagation delay (Doppler, cubic), 1/r, air absorption, near-field spread.
 #include "SC_PlugIn.h"
 #include <cmath>
 #include <cstring>
@@ -270,26 +270,65 @@ static void OblqAdd_Ctor (OblqAdd* unit)
 }
 
 // =====================================================================================  OblqEncode
-// inputs: 0 in, 1 x, 2 y, 3 z (metres; x front, y left, z up), 4 spread, 5 air, 6 doppler, 7 reference distance
-// outputs: 16 channels, ACN order, SN3D
+// inputs: 0 in, 1 x, 2 y, 3 z (metres; x front, y left, z up), 4 spread, 5 air, 6 doppler, 7 reference distance,
+//         8 order (0-7; without it: 3rd)
+// outputs: as many as the SynthDef gives it (16 for 3rd order, 64 for 7th), ACN order, SN3D. The channels of the
+//          orders above 'order' stay silent, and cost nothing.
+// Since 2.3: a new encoding every 16 samples from the position glided across the block (it was once per 64), its
+// gains ramped sample by sample in between, and the moving delay (Doppler) read with 4-point cubic interpolation.
 struct OblqEncode : public Unit
 {
     float* dl; int dlMask, dlPos;
     float x, y, z, lp;
-    float g[16];
+    float g[64];
     bool first;
 };
 
-static void shGains (float x, float y, float z, float w1, float w2, float w3, float* g)
+static constexpr int kEncMaxOrder = 7, kEncSub = 16;
+
+// SN3D real spherical harmonics of a unit direction up to 'order', ACN order, no Condon-Shortley phase, each
+// order l weighted by w^l (the near-field spread). The same recurrence as Leitner's and openfield's encoders.
+static void shGains (float x, float y, float z, float w, int order, float* g)
 {
-    const float x2 = x * x, y2 = y * y, z2 = z * z;
-    g[0] = 1.f;
-    g[1] = y * w1; g[2] = z * w1; g[3] = x * w1;
-    g[4] = 1.7320508f * x * y * w2; g[5] = 1.7320508f * y * z * w2; g[6] = 0.5f * (3.f * z2 - 1.f) * w2;
-    g[7] = 1.7320508f * x * z * w2; g[8] = 0.8660254f * (x2 - y2) * w2;
-    g[9] = 0.7905694f * y * (3.f * x2 - y2) * w3; g[10] = 3.8729833f * x * y * z * w3; g[11] = 0.6123724f * y * (5.f * z2 - 1.f) * w3;
-    g[12] = 0.5f * z * (5.f * z2 - 3.f) * w3; g[13] = 0.6123724f * x * (5.f * z2 - 1.f) * w3; g[14] = 1.9364917f * z * (x2 - y2) * w3;
-    g[15] = 0.7905694f * x * (x2 - 3.f * y2) * w3;
+    struct Norm { double v[kEncMaxOrder + 1][kEncMaxOrder + 1]; };
+    static const Norm N = []
+    {
+        Norm t {};
+        auto fact = [] (int k) { double f = 1.0; for (int i = 2; i <= k; ++i) f *= i; return f; };
+        for (int l = 0; l <= kEncMaxOrder; ++l)
+            for (int m = 0; m <= l; ++m) t.v[l][m] = std::sqrt ((m == 0 ? 1.0 : 2.0) * fact (l - m) / fact (l + m));
+        return t;
+    }();
+    double wl[kEncMaxOrder + 1]; wl[0] = 1.0;
+    for (int l = 1; l <= order; ++l) wl[l] = wl[l - 1] * w;
+    double cm = 1.0, sm = 0.0, qmm = 1.0;
+    for (int m = 0; m <= order; ++m)
+    {
+        if (m > 0) { const double c = cm * x - sm * y, s = cm * y + sm * x; cm = c; sm = s; qmm *= (2.0 * m - 1.0); }
+        double q2 = 0.0, q1 = qmm;
+        for (int l = m; l <= order; ++l)
+        {
+            double q;
+            if (l == m) q = qmm;
+            else if (l == m + 1) q = z * (2.0 * m + 1.0) * qmm;
+            else q = ((2.0 * l - 1.0) * z * q1 - (l + m - 1.0) * q2) / (double) (l - m);
+            if (l > m) { q2 = q1; q1 = q; }
+            const double nq = N.v[l][m] * q * wl[l];
+            g[l * l + l + m] = (float) (nq * cm);
+            if (m > 0) g[l * l + l - m] = (float) (nq * sm);
+        }
+    }
+}
+
+// the gains for a position (metres), and the cutoff of the air
+static void encodeAt (float x, float y, float z, float spread, float ref, int order, float* g)
+{
+    const float r = std::sqrt (x * x + y * y + z * z) + 1e-4f;
+    const float near = r > 1.f ? 1.f : r;
+    shGains (x / r, y / r, z / r, near * (1.f - spread), order, g);
+    float gain = ref / (r < 0.5f ? 0.5f : r); if (gain > 2.f) gain = 2.f;
+    const int nc = (order + 1) * (order + 1);
+    for (int c = 0; c < nc; ++c) g[c] *= gain;
 }
 
 static void OblqEncode_next (OblqEncode* unit, int n)
@@ -299,42 +338,62 @@ static void OblqEncode_next (OblqEncode* unit, int n)
     const float xT = IN0 (1), yT = IN0 (2), zT = IN0 (3);
     const float spread = clampf (IN0 (4), 0.f, 1.f), air = clampf (IN0 (5), 0.f, 1.f), dopp = clampf (IN0 (6), 0.f, 1.f);
     const float ref = IN0 (7) < 0.1f ? 0.1f : IN0 (7);
+    const int numOut = unit->mNumOutputs < 64 ? (int) unit->mNumOutputs : 64;
+    int order = unit->mNumInputs > 8 ? (int) (IN0 (8) + 0.5f) : 3;
+    order = order < 0 ? 0 : (order > kEncMaxOrder ? kEncMaxOrder : order);
+    while (order > 0 && (order + 1) * (order + 1) > numOut) --order;
+    const int nc = (order + 1) * (order + 1);
     const float inv = 1.f / (float) n;
+    const float x0 = unit->x, y0 = unit->y, z0 = unit->z;
     // distance at the start and end of the block (the delay glides, which is the Doppler shift)
-    const float r0 = std::sqrt (unit->x * unit->x + unit->y * unit->y + unit->z * unit->z) + 1e-4f;
+    const float r0 = std::sqrt (x0 * x0 + y0 * y0 + z0 * z0) + 1e-4f;
     const float r1 = std::sqrt (xT * xT + yT * yT + zT * zT) + 1e-4f;
     const float d0 = (r0 > 30.f ? 30.f : r0) / 343.f * sr * dopp, d1 = (r1 > 30.f ? 30.f : r1) / 343.f * sr * dopp;
-    // target gains at the end of the block
-    const float near = r1 > 1.f ? 1.f : r1;
-    const float w = near * (1.f - spread);
-    float gT[16]; shGains (xT / r1, yT / r1, zT / r1, w, w * w, w * w * w, gT);
-    float gain = ref / (r1 < 0.5f ? 0.5f : r1); if (gain > 2.f) gain = 2.f;
-    for (int c = 0; c < 16; ++c) gT[c] *= gain;
-    if (unit->first) { std::memcpy (unit->g, gT, sizeof (gT)); unit->first = false; }
+    if (unit->first) { encodeAt (xT, yT, zT, spread, ref, order, unit->g); unit->first = false; }
     const float cut = 20000.f * std::exp (-(r1 > 40.f ? 40.f : r1) * air * 0.12f);
     const float lc = 1.f - std::exp (-6.2831853f * (cut > sr * 0.45f ? sr * 0.45f : cut) / sr);
 
     float tmp[512];                                    // server blocks are 64 frames
     float lp = unit->lp, d = d0; const float dd = (d1 - d0) * inv;
+    const float* dl = unit->dl; const int mask = unit->dlMask;
     for (int i = 0; i < n && i < 512; ++i)
     {
-        unit->dl[unit->dlPos & unit->dlMask] = in[i];
+        unit->dl[unit->dlPos & mask] = in[i];
         d += dd;
-        float rp = (float) unit->dlPos - d; if (rp < 0.f) rp += (float) (unit->dlMask + 1);
-        const int i0 = (int) rp; const float fr = rp - (float) i0;
-        const float a = unit->dl[i0 & unit->dlMask], b = unit->dl[(i0 + 1) & unit->dlMask];
-        lp += lc * ((a + (b - a) * fr) - lp);
+        float rp = (float) unit->dlPos - d; if (rp < 0.f) rp += (float) (mask + 1);
+        const int i0 = (int) rp; const float f = rp - (float) i0;
+        const float xm = dl[(i0 - 1) & mask], a = dl[i0 & mask], b = dl[(i0 + 1) & mask], c = dl[(i0 + 2) & mask];
+        float v;
+        if (d < 1.f) v = a + (b - a) * f;              // (under a sample of delay the next point isn't written yet)
+        else
+        {   // 4-point cubic (Hermite) read of the moving delay
+            const float c1 = 0.5f * (b - xm), c2 = xm - 2.5f * a + 2.f * b - 0.5f * c, c3 = 0.5f * (c - xm) + 1.5f * (a - b);
+            v = ((c3 * f + c2) * f + c1) * f + a;
+        }
+        lp += lc * (v - lp);
         tmp[i] = lp;
-        unit->dlPos = (unit->dlPos + 1) & unit->dlMask;
+        unit->dlPos = (unit->dlPos + 1) & mask;
     }
     unit->lp = zapgremlins (lp);
-    for (int c = 0; c < 16; ++c)
+
+    // a new encoding every kEncSub samples, from the position glided across the block
+    for (int c = nc; c < numOut; ++c) std::memset (OUT (c), 0, sizeof (float) * (size_t) n);
+    float gT[64];
+    for (int s0 = 0; s0 < n; s0 += kEncSub)
     {
-        float* out = OUT (c);
-        float g = unit->g[c]; const float dg = (gT[c] - g) * inv;
-        for (int i = 0; i < n; ++i) { g += dg; out[i] = tmp[i] * g; }
-        unit->g[c] = gT[c];
+        const int m = n - s0 < kEncSub ? n - s0 : kEncSub;
+        const float t = (float) (s0 + m) * inv;
+        encodeAt (x0 + (xT - x0) * t, y0 + (yT - y0) * t, z0 + (zT - z0) * t, spread, ref, order, gT);
+        const float im = 1.f / (float) m;
+        for (int c = 0; c < nc; ++c)
+        {
+            float* out = OUT (c) + s0;
+            float g = unit->g[c]; const float dg = (gT[c] - g) * im;
+            for (int i = 0; i < m; ++i) { g += dg; out[i] = tmp[s0 + i] * g; }
+            unit->g[c] = gT[c];
+        }
     }
+    for (int c = nc; c < 64; ++c) unit->g[c] = 0.f;
     unit->x = xT; unit->y = yT; unit->z = zT;
 }
 
@@ -344,6 +403,7 @@ static void OblqEncode_Ctor (OblqEncode* unit)
     unit->dl = (float*) RTAlloc (unit->mWorld, sizeof (float) * (size_t) size);
     if (unit->dl == nullptr) { SETCALC (ft->fClearUnitOutputs); ClearUnitOutputs (unit, 1); return; }
     std::memset (unit->dl, 0, sizeof (float) * (size_t) size);
+    std::memset (unit->g, 0, sizeof (unit->g));
     unit->dlMask = size - 1; unit->dlPos = 0; unit->lp = 0.f; unit->first = true;
     unit->x = IN0 (1); unit->y = IN0 (2); unit->z = IN0 (3);
     SETCALC (OblqEncode_next);

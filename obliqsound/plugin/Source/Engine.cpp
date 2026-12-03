@@ -101,7 +101,7 @@ bool Engine::prepare (double sampleRate, const juce::File& res)
     release();
     sr = sampleRate; dt = 64.0f / (float) sr;
     const int nOut = numOutputs();
-    aBase = nOut + 2; aMix = aBase; aDly = aBase + 2; aRev = aBase + 4; aField = aBase + 6; aNat = aBase + 8; aAmb = aBase + 10; aVoice0 = aBase + 26;
+    aBase = nOut + 2; aMix = aBase; aDly = aBase + 2; aRev = aBase + 4; aField = aBase + 6; aNat = aBase + 8; aAmb = aBase + 10; aVoice0 = aAmb + (sonic ? 64 : 16);
     if (! sc.start (sr, nOut, res.getChildFile ("plugins").getFullPathName().toStdString())) { lastError = "The synthesis server could not start."; return false; }
     if (! sc.loadDefs (res.getChildFile ("defs").getFullPathName().toStdString())) { lastError = "The SynthDefs could not be loaded."; sc.stop(); return false; }
     loadSamples (res.getChildFile ("samples"));
@@ -288,7 +288,7 @@ void Engine::tick()
     if ((int) params.get (id->rndAll) != lastRnd) { lastRnd = (int) params.get (id->rndAll); randomize(); }
 
     updateSampler();
-    if (sonic) updateSpace (dt);
+    if (sonic) { updateSpace (dt); const float o = (float) order.load(); sc.setControls (kOrdBus, &o, 1); }
 
     int active = 0;
     for (auto& v : voices)

@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))           # the fal
 FONTS = os.path.join(ROOT, 'Resources', 'fonts')
 IMG = HERE + '/img/'
 OUT = HERE + '/obliqsound Manual.pdf'
-VERSION = '2.3.0'
+VERSION = '2.4.0'
 
 pdfmetrics.registerFont(TTFont('Inter', os.path.join(FONTS, 'Inter-Regular.ttf')))
 pdfmetrics.registerFont(TTFont('Inter-Medium', os.path.join(FONTS, 'Inter-Medium.ttf')))
@@ -151,11 +151,11 @@ def cover(c, d):
     c.setFillColor(INK); c.setFont('Plex', 9.5)
     y = 92 * mm
     for line in ('polyphonic synthesizer and field-recording instrument',
-                 'its twin: the same instrument as a third-order ambisonics sound source',
-                 'vst3 · au · lv2 · desktop app   macos, windows, linux'):
+                 'its twin: the same instrument as an ambisonics sound source, up to 7th order',
+                 'vst3 · au · lv2 · clap (obliqsonic) · desktop app   macos, windows, linux'):
         c.drawString(22 * mm, y, line); y -= 5.5 * mm
     c.setFont('Plex', 8); c.setFillColor(GREEN)
-    c.drawString(22 * mm, 20 * mm, 'version %s · november 2026 · github.com/femifleming/faltung' % VERSION)
+    c.drawString(22 * mm, 20 * mm, 'version %s · december 2026 · github.com/femifleming/faltung' % VERSION)
 
 def page(c, d):
     W, H = A4
@@ -184,7 +184,7 @@ P('<b>ObliqSound</b> is a polyphonic synthesizer and field-recording instrument:
   'a sampler of 8 synthesized nature scenes and 18 field recordings, two LFOs, envelopes, a huge pin matrix '
   'in the spirit of the EMS Synthi, and a "swarm" of boids and a Lorenz attractor that can move every parameter.')
 P('<b>ObliqSonic</b> is the same instrument as a <b>spatial sound source</b>. It plays from MIDI exactly like '
-  'ObliqSound, but instead of a stereo pair it sends <b>16 channels of third-order Ambisonics</b> (ACN channel order, '
+  'ObliqSound, but instead of a stereo pair it sends <b>Ambisonics up to 7th order, 64 channels</b> (ACN channel order, '
   'SN3D normalisation, the format of the IEM Plug-in Suite and SPARTA). Every voice you play, six copies of the '
   'field recording, the effects returns and the nature bed are points that fly round the listener on a flock, '
   'deviated Lorenz attractors or gravity wells, with distance, Doppler and air absorption.')
@@ -203,12 +203,13 @@ TABLE([['item', 'where it goes'],
        ['ObliqSound.vst3, ObliqSonic.vst3', 'macOS: ~/Library/Audio/Plug-Ins/VST3/<br/>Windows: C:\\Program Files\\Common Files\\VST3\\<br/>Linux: ~/.vst3/'],
        ['ObliqSound.component, ObliqSonic.component (Audio Units, macOS only)', '~/Library/Audio/Plug-Ins/Components/'],
        ['ObliqSound.lv2, ObliqSonic.lv2 (LV2, Linux only)', '~/.lv2/'],
+       ['ObliqSonic.clap (CLAP)', 'macOS: ~/Library/Audio/Plug-Ins/CLAP/<br/>Windows: C:\\Program Files\\Common Files\\CLAP\\<br/>Linux: ~/.clap/<br/>(on Windows and Linux copy the <b>ObliqSonic Resources</b> folder beside it too)'],
        ['desktop apps', 'macOS: ObliqSound.app and ObliqSonic.app in /Applications/<br/>Windows and Linux: a folder holding the program and its <b>ObliqSound Resources</b> (or <b>ObliqSonic Resources</b>) folder; keep the two together, anywhere you like'],
        ['factory presets', 'inside each plug-in'],
        ['your presets', 'presets.json in a folder named after the instrument, in<br/>macOS: ~/Library/Application Support/<br/>Windows: AppData\\Roaming\\<br/>Linux: ~/.config/']],
       [70, 100], lower=())
 P('A .vst3 is a folder on every system (a "bundle"): copy the whole folder, not only the file inside it. The layout, presets and recordings live in it. '
-  'There is no VST2 since faltung 1.5.0.')
+  'ObliqSonic is also a CLAP plug-in. There is no VST2 since faltung 1.5.0.')
 P('Both are instruments, listed under the manufacturer <b>ObliqSound</b>. The sound engine is SuperCollider\'s synthesis server, '
   'embedded in the plug-in: nothing else needs to be installed.')
 H2('Requirements')
@@ -216,7 +217,7 @@ UL(['<b>macOS</b> 11 or later, Apple silicon or Intel.',
     '<b>Windows</b> 10 or 11, 64-bit. If the plug-in does not load, install the Microsoft Visual C++ Redistributable (x64).',
     '<b>Linux</b>, x86-64, built on Ubuntu 22.04 (glibc 2.35 or later); the app uses ALSA or JACK.',
     'A host that loads VST3, Audio Unit or LV2 instruments (REAPER, Ableton Live, Logic, Bitwig ...), or the desktop apps.',
-    'For ObliqSonic: a host that can run a 16-channel track and an Ambisonics decoder (REAPER with the IEM Plug-in Suite or SPARTA '
+    'For ObliqSonic: a host that can run a 64-channel track (16 for 3rd order) and an Ambisonics decoder (REAPER with the IEM Plug-in Suite or SPARTA '
     'is the reference set-up; see chapter 10).',
     'CPU: light. Sixteen voices with every layer on use roughly an eighth of one core at 48 kHz.'])
 
@@ -233,8 +234,8 @@ UL(['Open <b>ObliqSound</b> or <b>ObliqSonic</b> from /Applications/faltung. The
     'With no keyboard attached, play from the computer keyboard (chapter 13).',
     'The app remembers the sound and the devices.'])
 H2('ObliqSonic in REAPER (spatial)')
-UL(['Insert <b>ObliqSonic</b> on a track. Click the track\'s <b>Route</b> button and set <b>Track channels: 16</b>.',
-    'After it insert a decoder at <b>order 3, SN3D</b>: <b>IEM BinauralDecoder</b> for headphones or <b>IEM AllRADecoder</b> / '
+UL(['Insert <b>ObliqSonic</b> on a track. Click the track\'s <b>Route</b> button and set <b>Track channels: 64</b> (7th order; 16 gives 3rd).',
+    'After it insert a decoder at <b>the same order, SN3D</b>: <b>IEM BinauralDecoder</b> for headphones or <b>IEM AllRADecoder</b> / '
     '<b>SPARTA AmbiDEC</b> for loudspeakers. Optionally add <b>IEM EnergyVisualizer</b> to watch the sound move.',
     'Play. Open the <b>SPACE</b> page to set how the points move.'])
 
@@ -507,23 +508,24 @@ P('After the IEM RoomEncoder: each point has a propagation delay (distance / 343
   'fade so a source near your head spreads round you and gets up to 6 dB louder.')
 H2('Output format')
 TABLE([['', ''],
-       ['Order', 'Third order: 16 channels'],
-       ['Channel order', 'ACN (W, Y, Z, X, then the 2nd and 3rd order harmonics)'],
-       ['Normalisation', 'SN3D (AmbiX). Set decoders to SN3D, order 3.'],
+       ['Order', '7th order, 64 channels, by default. On a track with fewer channels the highest order that fits comes out (16 channels: 3rd order). The Ambisonic Order parameter (also in the size list at the top right) chooses a lower one. The Audio Unit starts at 3rd order (16 channels) and takes up to 7th if its host asks. Sessions saved before the parameter existed open at 7th, the track width deciding, so a 16-channel track keeps its 3rd order.'],
+       ['Channel order', 'ACN (W, Y, Z, X, then the 2nd to 7th order harmonics)'],
+       ['Normalisation', 'SN3D (AmbiX). Set decoders to SN3D and the same order.'],
+       ['Resolution', 'Each point is encoded anew every 16 samples from its glided position (before: once per 64-sample block), its gains ramped sample by sample in between; the moving Doppler delay is read with cubic interpolation.'],
        ['Axes', 'x front, y left, z up (azimuth counter-clockwise, as in IEM and SPARTA)'],
-       ['Output buses', '8 stereo buses = 16 channels. Hosts show 16 output pins; pin n goes to channel n.'],
-       ['Limiter', 'A linked peak limiter driven by the omni (W) channel keeps the 16 channels in proportion.']], [40, 130], head=False)
+       ['Output buses', 'One bus of 64 channels (16 in the Audio Unit). Hosts show one output pin per channel; pin n goes to channel n.'],
+       ['Limiter', 'A linked peak limiter driven by the omni (W) channel keeps all the channels in proportion.']], [40, 130], head=False)
 P('The VU meters show a virtual cardioid pair (W+Y, W-Y), and the scopes and audio followers listen to the omni channel.')
 
 # ============================================================== 10 routing
 H1('10  Using ObliqSonic with IEM and SPARTA')
 H2('REAPER (recommended)')
-UL(['Insert ObliqSonic on a track. Track <b>Route</b> > <b>Track channels: 16</b>. Check the plug-in\'s pin connector (the "2 in 16 out" button in the FX window): outputs 1-16 should go to track channels 1-16 (the default).',
-    'Headphones: insert <b>IEM BinauralDecoder</b> (order 3, SN3D) after ObliqSonic. Loudspeakers: <b>IEM AllRADecoder</b> or <b>SPARTA AmbiDEC</b>, with your speaker layout, and route the track to as many hardware outputs as speakers.',
+UL(['Insert ObliqSonic on a track. Track <b>Route</b> > <b>Track channels: 64</b> (7th order; 16 for 3rd). Check the plug-in\'s pin connector (the "0 in 64 out" button in the FX window): outputs 1-64 should go to track channels 1-64 (the default).',
+    'Headphones: insert <b>IEM BinauralDecoder</b> (same order, SN3D) after ObliqSonic. Loudspeakers: <b>IEM AllRADecoder</b> or <b>SPARTA AmbiDEC</b>, with your speaker layout, and route the track to as many hardware outputs as speakers.',
     'Optional: <b>IEM SceneRotator</b> to rotate with a head tracker, <b>IEM FdnReverb</b> for an Ambisonic room, <b>IEM EnergyVisualizer</b> to see the energy.',
-    'To mix several Ambisonic tracks, send them (16 channels) to one bus that holds the decoder.'])
+    'To mix several Ambisonic tracks, send them (all 64 channels) to one bus that holds the decoder.'])
 H2('Other hosts')
-P('Any host that can give an instrument 16 outputs and run a 16-channel decoder works (Bitwig, Nuendo, Pro Tools Ultimate in Ambisonics mode, Max, '
+P('Any host that can give an instrument 16 to 64 outputs and run a decoder of that order works (Bitwig, Nuendo, Pro Tools Ultimate in Ambisonics mode, Max, '
   'Plogue Bidule). Hosts that only use the first stereo bus will hear W and Y only: that is the omni channel plus left/right difference, a usable '
   'mid/side stereo, but not the full scene.')
 NOTE('<b>Order and normalisation must match.</b> A decoder left at 1st order still works (it uses channels 1-4) but the image is blurrier. A decoder set '
@@ -560,7 +562,7 @@ CTRL([['Options (top left)', '', 'Audio output, sample rate, buffer size and MID
       ['Computer keyboard', '', 'Plays notes (below). Click the panel first so it has the keyboard.'],
       ['Help', 'F1', 'The same help window as in the plug-ins (chapter 12).'],
       ['ObliqSonic: output', 'size list', 'The size list at the top right also chooses the output: <b>stereo</b> (a decode to two virtual cardioids, the default in the app) '
-       'or <b>16-channel Ambisonics</b> for an interface or virtual device with 16 outputs.']])
+       'or <b>Ambisonics</b> on every output of an interface or virtual device (16 outputs: 3rd order, 64: 7th); below them, the <b>Ambisonic order</b>.']])
 TABLE([['Keys', 'Notes'],
        ['A  W  S  E  D  F  T  G  Y  H  U  J  K  O  L  P  ;  \'', 'C  C#  D  D#  E  F  F#  G  G#  A  A#  B  C  C#  D  D#  E  F'],
        ['Z / X', 'Octave down / up'],
@@ -572,7 +574,7 @@ H1('14  Technical reference')
 TABLE([['', ''],
        ['version', VERSION + ', part of faltung'],
        ['Engine', 'scsynth, the SuperCollider synthesis server (3.13), embedded in the plug-in and run in the host\'s audio callback. Both ObliqSound and ObliqSonic use it for all synthesis and sample playback; there is no other sound engine'],
-       ['Custom UGens', 'Morphing zero-delay state-variable filter with drive and comb; 2x oversampled polygon oscillator; 128-partial additive bank; third-order Ambisonics encoder with distance'],
+       ['Custom UGens', 'Morphing zero-delay state-variable filter with drive and comb; 2x oversampled polygon oscillator; 128-partial additive bank; Ambisonics encoder up to 7th order with distance'],
        ['Modulation', 'Computed in C++ once per 64 samples (envelopes, LFOs, pin matrix, swarm, motion) and written straight to the server\'s control buses; filter cutoff is smoothed per sample'],
        ['Polyphony', '16 voices with oldest-note stealing; a held VCA INIT chord keeps at most 8 notes'],
        ['Output stage', 'Look-ahead limiter, then 16-bit quantisation with dither'],
@@ -581,16 +583,16 @@ TABLE([['', ''],
        ['Matrix', '22 sources x 36 destinations (ObliqSound), x 42 (ObliqSonic); up to 128 active pins'],
        ['MIDI', 'Notes, velocity, pitch bend, mod wheel, channel pressure, any 4 CCs (any channel)'],
        ['ObliqSound output', 'Stereo'],
-       ['ObliqSonic output', '16 channels, 3rd-order Ambisonics, ACN / SN3D; 22 moving point sources'],
-       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, desktop app. Windows (x64): VST3, desktop app. Linux (x86-64): VST3, LV2, desktop app'],
+       ['ObliqSonic output', 'Up to 64 channels, 7th-order Ambisonics (by default), ACN / SN3D; 22 moving point sources'],
+       ['formats', 'macOS (Apple silicon and Intel): VST3, Audio Unit, desktop app. Windows (x64): VST3, desktop app. Linux (x86-64): VST3, LV2, desktop app. ObliqSonic also CLAP on all three'],
        ['source', 'github.com/femifleming/faltung. From the faltung root: <font name="Plex">obliqsound/sc/fetch_sc.sh</font> once, then '
         '<font name="Plex">cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build --target ObliqSound_All ObliqSonic_All ObliqSoundTest ObliqSonicTest</font>. '
         'The two Test tools check the sound, the presets, the state and every page, and write the pictures in this manual']], [40, 130], head=False)
 
 H1('15  Troubleshooting')
 TABLE([['Problem', 'What to do'],
-       ['ObliqSonic sounds only in stereo or from one side', 'The track has fewer than 16 channels, or the decoder is missing. Set Track channels: 16 and insert a decoder at order 3, SN3D.'],
-       ['ObliqSonic image is blurred or too bright', 'Check the decoder\'s order (3) and normalisation (SN3D).'],
+       ['ObliqSonic sounds only in stereo or from one side', 'The track has fewer than 16 channels, or the decoder is missing. Set Track channels: 64 (or 16) and insert a decoder at the same order (7, or 3), SN3D.'],
+       ['ObliqSonic image is blurred or too bright', 'Check the decoder\'s order (the order ObliqSonic sends: 7 on 64 channels, 3 on 16) and normalisation (SN3D).'],
        ['Crackles', 'Raise the host\'s buffer size (256 or 512).'],
        ['A CC does nothing', 'Check the number box in the matrix spine matches the CC your controller sends, and that a pin in that row is pulled up or down.'],
        ['Stuck notes', 'Send MIDI all-notes-off (CC 123), or play and release the note again.'],
