@@ -64,7 +64,7 @@ if [ -d "$B/obliqsound/ObliqSound_artefacts" ]; then   # (needs SuperCollider's 
     product ObliqSonic ObliqSonic ObliqSonic
     cp "$ROOT/obliqsound/docs/manual/obliqsound Manual.pdf" "$OUT/"
 fi
-cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"
+cp "$ROOT/docs/manual/faltung Manual.pdf" "$ROOT/docs/manual-deep/faltung deep Manual.pdf" "$ROOT/docs/manual/ms0 master Manual.pdf" "$ROOT/docs/manual/sndstudio Manual.pdf" "$OUT/"
 cp "$ROOT/partials/docs/manual/manual.pdf" "$OUT/Partials Manual.pdf"
 cp "$ROOT/cloudfin/docs/manual/Cloudfin Manual.pdf" "$OUT/"
 cp "$ROOT/convosolution/docs/manual/convosolution Manual.pdf" "$OUT/"
