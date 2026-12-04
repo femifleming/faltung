@@ -42,7 +42,7 @@ public:
         constexpr int order = 11, N = 1 << order;
         juce::dsp::FFT fft (order); std::vector<float> fr ((size_t) N * 2);
         const auto& d = src->data; const int ns = d.getNumSamples();
-        const auto lo = theme.ground, hi = theme.ink, hot = hotColour();
+        const auto lo = fieldC(), hi = theme.ink, hot = hotColour();
         for (int x = 0; x < a.getWidth(); ++x)
         {
             const int pos = (int) ((double) x / a.getWidth() * ns) - N / 2;
@@ -60,7 +60,7 @@ public:
     void resized() override { makeImage(); }
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground.withAlpha (0.99f));
+        g.fillAll (fieldC());
         const auto a = area();
         if (img.isValid()) g.drawImageAt (img, a.getX(), a.getY());
         // frequency axis

@@ -6,18 +6,24 @@
 #include "../Ui.h"
 #include "../Editor.h"
 #include "../dsp/Bass.h"
+#include "StudioData.h"
 
 namespace fal::daw
 {
-/** the studio's theme comes from the suite's own palette code (fal::themeFor), fed with the studio's entry in the product
-    table (studioInfo, Products.cpp): whatever a suite's look becomes there, the studio follows */
-/** colour themes: the field, the ink, the fill (lit things), the edges, and three accents (hot: cables, warnings, the
-    automation; cool: markers, frozen, warp; warm: gain lines, controllers). 0 is the suite's own look */
-struct StudioPalette { const char* name; juce::uint32 ground, ink, fill, edge, hot, cool, warm; };
+/** The look (after Lotse and Luftlinie): three flat fields and one orange. Field A is the main one (side columns,
+    panels), field B the second (lists, boards), field C the deepest (the header, the footer, where the work happens).
+    Nothing is slanted, nothing has a border or a shadow; areas are told apart by their field and by hairlines. Names
+    are set in Inter, every number, unit, label and code in IBM Plex Mono. Orange means "this one".
+
+    A colour theme gives the fields, the ink, the fill (lit things, the bars of sliders and meters), the edge (ticks)
+    and three data colours (hot: automation, modulation, cables, warnings; cool: markers, frozen, warp; warm: gain
+    lines, controllers). Fields B and C, the dim ink and the accent are worked out from the ground where a theme does
+    not give them. 0 is the look itself, dark; "light" is its paper counterpart; the rest are other colourings of it. */
+struct StudioPalette { const char* name; juce::uint32 ground, ink, fill, edge, hot, cool, warm; juce::uint32 fieldB = 0, fieldC = 0, dim = 0, accent = 0; };
 inline const std::vector<StudioPalette>& studioPalettes()
 {
     static const std::vector<StudioPalette> p {
-        { "faltung (the suite's)", 0, 0, 0, 0, 0xffee8e6e, 0xff8ec3e6, 0xfff6c590 },
+        { "dark", 0xff252321, 0xffe9e5dc, 0xffe9e5dc, 0xffe9e5dc, 0xfff2a71d, 0xff9fb6c4, 0xffd8c8a2, 0xff1a1917, 0xff0d0d0c, 0xff8e8982, 0xfff2a71d },
         { "deep night",   0xff14191c, 0xffd8e2e6, 0xff6e9fb8, 0xff2a3338, 0xffe07a5f, 0xff7fb7d6, 0xffd9b26f },
         { "paper",        0xfff2efe8, 0xff1d1d1b, 0xff2f5d8a, 0xffcfc9bd, 0xffc4452c, 0xff2f6f9f, 0xffb3862b },
         { "terminal",     0xff050805, 0xff9cf09c, 0xff3fbf5f, 0xff163016, 0xffffb000, 0xff4fd1c5, 0xffd0f070 },
@@ -28,6 +34,8 @@ inline const std::vector<StudioPalette>& studioPalettes()
         { "ultraviolet",  0xff120b24, 0xffe8dcff, 0xff9a6bff, 0xff2a1d4a, 0xffff5fa2, 0xff5fd1ff, 0xffffc857 },
         { "sand",         0xffe4d6bd, 0xff3b2f22, 0xffa4572f, 0xffc9b998, 0xffb4361f, 0xff3d6a73, 0xff8f6a14 },
         { "high contrast",0xff000000, 0xffffffff, 0xffffe600, 0xff444444, 0xffff3b30, 0xff00c8ff, 0xffffe600 },
+        { "light", 0xffb5aea9, 0xff131311, 0xff131311, 0xff131311, 0xffc26a00, 0xff2f5f7a, 0xff7a5c12, 0xffd3cec6, 0xffedeae2, 0xff5c5854, 0xfff2a71d },
+        { "faltung", 0xff2b3a40, 0xfff6f6f0, 0xff8ec3e6, 0xffffffff, 0xffee8e6e, 0xff8ec3e6, 0xfff6c590 },
     };
     return p;
 }
@@ -35,24 +43,276 @@ inline int& studioThemeIndex() { static int i = 0; return i; }
 inline const StudioPalette& studioPalette() { const auto& p = studioPalettes(); return p[(size_t) juce::jlimit (0, (int) p.size() - 1, studioThemeIndex())]; }
 inline ui::Theme studioTheme()
 {
-    static const ui::Theme suite = []
-    {
-        const auto& si = studioInfo();
-        const ProductInfo pi { Pid::kt1, si.code, si.name, si.blurb, fal::Kind::Machine, Style::Snd, si.ground, si.accent, VType::Kick, si.w, si.h };
-        return themeFor (pi);
-    }();
     const auto& p = studioPalette();
-    if (p.ground == 0) return suite;
-    ui::Theme t = suite; t.ground = juce::Colour (p.ground); t.ink = juce::Colour (p.ink); t.fill = juce::Colour (p.fill); t.edge = juce::Colour (p.edge);
+    ui::Theme t; t.ground = juce::Colour (p.ground); t.ink = juce::Colour (p.ink); t.fill = juce::Colour (p.fill); t.edge = juce::Colour (p.edge);
+    t.flat = true; t.accent = juce::Colour (p.accent ? p.accent : p.hot); t.onAccent = ui::inkFor (t.accent).withAlpha (1.0f);
+    if (p.accent == 0xfff2a71d) t.onAccent = juce::Colour (0xff131311);
     return t;
 }
 inline juce::Colour hotColour() { return juce::Colour (studioPalette().hot); }
 inline juce::Colour coolColour() { return juce::Colour (studioPalette().cool); }
 inline juce::Colour warmColour() { return juce::Colour (studioPalette().warm); }
-/** the brightest mark (the playhead, what is selected): white on dark themes, the ink on light ones */
-inline juce::Colour brightColour() { const auto g = studioTheme().ground; return g.getPerceivedBrightness() > 0.55f ? studioTheme().ink : juce::Colours::white; }
-inline juce::Font uiFont (float size, bool medium = false) { return studioTheme().mirror ? ui::cond (size + 1.5f, medium) : ui::mono (size, medium); }
+// ---- the fields, the hairline, the accent --------------------------------------------------------------
+inline bool lightTheme() { return juce::Colour (studioPalette().ground).getPerceivedBrightness() > 0.55f; }
+/** field A: the main field (side columns, panels) */
+inline juce::Colour fieldA() { return juce::Colour (studioPalette().ground); }
+/** field B: the second field (lists, boards) */
+inline juce::Colour fieldB() { const auto& p = studioPalette(); if (p.fieldB) return juce::Colour (p.fieldB); const auto g = juce::Colour (p.ground); return lightTheme() ? g.brighter (0.25f) : g.darker (0.22f); }
+/** field C: the deepest (the header, the footer, where the work happens) */
+inline juce::Colour fieldC() { const auto& p = studioPalette(); if (p.fieldC) return juce::Colour (p.fieldC); const auto g = juce::Colour (p.ground); return lightTheme() ? g.brighter (0.55f) : g.darker (0.45f); }
+/** the header and the footer strips: near-black in the look's two themes, field C elsewhere */
+inline juce::Colour stripColour() { return studioPalette().fieldC ? juce::Colour (0xff0d0d0c) : fieldC(); }
+inline juce::Colour stripInk() { return studioPalette().fieldC ? juce::Colour (0xffe9e5dc) : juce::Colour (studioPalette().ink); }
+/** dim ink: labels, column heads, hints */
+inline juce::Colour dimInk() { const auto& p = studioPalette(); return p.dim ? juce::Colour (p.dim) : juce::Colour (p.ink).withAlpha (0.6f); }
+/** the hairline between areas */
+inline juce::Colour hairline() { return juce::Colour (studioPalette().ink).withAlpha (lightTheme() ? 0.16f : 0.13f); }
+/** the one accent: the selected, the playing, the hovered action */
+inline juce::Colour accentColour() { return studioTheme().accent; }
+inline juce::Colour onAccent() { return studioTheme().onAccent; }
+/** the brightest mark (handles, points, what is lit): white on dark themes, the ink on light ones */
+inline juce::Colour brightColour() { return lightTheme() ? juce::Colour (studioPalette().ink) : (studioPalette().fieldC ? juce::Colour (0xfffdfaf2) : juce::Colours::white); }
+// ---- type ----------------------------------------------------------------------------------------------
+/** IBM Plex Mono: every number, unit, code, label, shortcut and status */
+inline juce::Font uiFont (float size, bool medium = false) { return ui::mono (size, medium); }
+/** Inter: names, headlines and sentences */
+inline juce::Font nameFont (float size, bool medium = false) { return ui::sans (size, medium); }
+/** IBM Plex Mono Light: the big numbers */
+inline juce::Font bigFont (float size)
+{
+    static auto l = juce::Typeface::createSystemTypefaceFor (StudioData::IBMPlexMonoLight_ttf, (size_t) StudioData::IBMPlexMonoLight_ttfSize);
+    return juce::Font (juce::FontOptions (l).withHeight (size));
+}
 inline juce::Colour trackColour (const Track& t) { return juce::Colour (t.colour); }
+/** a block of something that has a colour of its own (a clip, a cell, a step): quiet as a tint of it, loud as the colour */
+inline juce::Colour tint (juce::Colour c, bool loud, bool muted = false) { return c.withAlpha (muted ? 0.10f : loud ? 0.92f : 0.26f); }
+/** the type on such a block: the theme's ink on a tint, the colour's own contrast when it is loud */
+inline juce::Colour tintInk (juce::Colour c, bool loud) { return loud ? ui::inkFor (c) : juce::Colour (studioPalette().ink); }
+/** a rectangle as a path (where the former look drew its parallelogram) */
+inline juce::Path box (juce::Rectangle<float> r, float = 0.0f) { juce::Path p; p.addRectangle (r); return p; }
+/** a toggle's mark: a small square, filled when on */
+inline void drawSquare (juce::Graphics& g, float x, float cy, bool on, juce::Colour ink, float s = 8.0f)
+{
+    const juce::Rectangle<float> r (x, cy - s * 0.5f, s, s);
+    g.setColour (ink); if (on) g.fillRect (r); else g.drawRect (r, 1.0f);
+}
+
+// ---- motion: mechanical and short ------------------------------------------------------------------------
+inline double nowSeconds() { return juce::Time::getMillisecondCounterHiRes() / 1000.0; }
+/** a flap board: a changed text cycles through glyphs and settles left to right */
+class Flap
+{
+public:
+    juce::String get (const juce::String& target, double now)
+    {
+        if (target != want) { want = target; t0 = now; }
+       #if FALTUNG_TEST
+        return want;   // (the tests and the pictures made from them see the text as it settles)
+       #endif
+        const double age = now - t0;
+        if (settled (now)) return want;
+        static const char* pool = "abcdefghijklmnopqrstuvwxyz0123456789#%&*+-/";
+        juce::String out;
+        const int n = std::min (want.length(), 64);
+        for (int i = 0; i < want.length(); ++i)
+        {
+            const auto tc = want[i];
+            if (i >= n || tc == ' ' || age >= 0.06 + 0.2 * (double) i / (double) std::max (1, n)) out += tc;
+            else out += (juce::juce_wchar) pool[juce::Random::getSystemRandom().nextInt (43)];
+        }
+        return out;
+    }
+    bool settled (double now) const { return now - t0 > 0.3; }
+private:
+    juce::String want; double t0 = -100;
+};
+/** a rectangle that glides to where it is wanted */
+struct RectGlide
+{
+    juce::Rectangle<float> r; bool init = false;
+    juce::Rectangle<float> to (juce::Rectangle<float> t, float k)
+    {
+        if (! init || r.isEmpty()) { r = t; init = true; return r; }
+        r = { r.getX() + (t.getX() - r.getX()) * k, r.getY() + (t.getY() - r.getY()) * k, r.getWidth() + (t.getWidth() - r.getWidth()) * k, r.getHeight() + (t.getHeight() - r.getHeight()) * k };
+        if (std::abs (r.getX() - t.getX()) < 0.4f && std::abs (r.getY() - t.getY()) < 0.4f && std::abs (r.getWidth() - t.getWidth()) < 0.4f && std::abs (r.getHeight() - t.getHeight()) < 0.4f) r = t;
+        return r;
+    }
+};
+/** the measuring frame: dotted, with eight handles and a small tag at its right */
+inline void drawMeasure (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& label, juce::Colour c, juce::Colour onC, juce::Colour under)
+{
+    if (r.isEmpty()) return;
+    { g.setColour (c); const float d[] = { 2.0f, 2.0f }; juce::Path p, out; p.addRectangle (r); juce::PathStrokeType (1.0f).createDashedStroke (out, p, d, 2); g.fillPath (out); }
+    for (float fx : { 0.0f, 0.5f, 1.0f })
+        for (float fy : { 0.0f, 0.5f, 1.0f })
+            if (! (fx == 0.5f && fy == 0.5f))
+            {
+                const float x = r.getX() + r.getWidth() * fx, y = r.getY() + r.getHeight() * fy, s = 4.5f;
+                g.setColour (under); g.fillRect (x - s / 2, y - s / 2, s, s);
+                g.setColour (c); g.drawRect (x - s / 2, y - s / 2, s, s, 1.0f);
+            }
+    if (label.isNotEmpty())
+    {
+        const auto f = uiFont (9.0f, true); const float w = juce::GlyphArrangement::getStringWidth (f, label) + 8.0f;
+        juce::Rectangle<float> tr (r.getRight() + 5.0f, r.getCentreY() - 6.5f, w, 13.0f);
+        g.setColour (c); g.fillRect (tr); g.setColour (onC); g.setFont (f); g.drawText (label, tr, juce::Justification::centred, false);
+    }
+}
+
+/** everything JUCE draws itself (menus, dialogs, call-outs, text boxes, tooltips, scroll bars) in the look: flat
+    fields, a hairline, mono type, the orange block for the row under the pointer */
+class StudioLook : public juce::LookAndFeel_V4
+{
+public:
+    StudioLook() { refresh(); }
+    /** the window's corner grip: three small squares on a step (nothing slanted) */
+    void drawCornerResizer (juce::Graphics& g, int w, int h, bool, bool over) override
+    {
+        g.setColour (over ? accentColour() : juce::Colour (0xffe9e5dc).withAlpha (0.45f));
+        const float s = 2.0f, x = (float) w - 4.0f, y = (float) h - 4.0f;
+        g.fillRect (x, y, s, s); g.fillRect (x - 4.0f, y, s, s); g.fillRect (x, y - 4.0f, s, s);
+    }
+    /** take the colours of the theme that is on now */
+    void refresh()
+    {
+        const auto ink = juce::Colour (studioPalette().ink), a = fieldA(), b = fieldB(), c = fieldC(), or_ = accentColour(), onOr = onAccent();
+        setColour (juce::PopupMenu::backgroundColourId, c); setColour (juce::PopupMenu::textColourId, ink);
+        setColour (juce::PopupMenu::headerTextColourId, dimInk()); setColour (juce::PopupMenu::highlightedBackgroundColourId, or_); setColour (juce::PopupMenu::highlightedTextColourId, onOr);
+        setColour (juce::AlertWindow::backgroundColourId, a); setColour (juce::AlertWindow::textColourId, ink); setColour (juce::AlertWindow::outlineColourId, ink.withAlpha (0.2f));
+        setColour (juce::ResizableWindow::backgroundColourId, a); setColour (juce::DocumentWindow::backgroundColourId, a);
+        setColour (juce::TextEditor::backgroundColourId, c); setColour (juce::TextEditor::textColourId, ink); setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
+        setColour (juce::TextEditor::focusedOutlineColourId, or_); setColour (juce::TextEditor::highlightColourId, or_.withAlpha (0.45f)); setColour (juce::TextEditor::highlightedTextColourId, ink);
+        setColour (juce::CaretComponent::caretColourId, or_);
+        setColour (juce::Label::textColourId, ink);
+        setColour (juce::TextButton::buttonColourId, b); setColour (juce::TextButton::buttonOnColourId, or_); setColour (juce::TextButton::textColourOffId, ink); setColour (juce::TextButton::textColourOnId, onOr);
+        setColour (juce::ComboBox::backgroundColourId, c); setColour (juce::ComboBox::textColourId, ink); setColour (juce::ComboBox::outlineColourId, juce::Colours::transparentBlack);
+        setColour (juce::ComboBox::arrowColourId, dimInk()); setColour (juce::ComboBox::buttonColourId, c); setColour (juce::ComboBox::focusedOutlineColourId, or_);
+        setColour (juce::ListBox::backgroundColourId, c); setColour (juce::ListBox::textColourId, ink); setColour (juce::ListBox::outlineColourId, juce::Colours::transparentBlack);
+        setColour (juce::ScrollBar::thumbColourId, ink.withAlpha (0.35f)); setColour (juce::ScrollBar::trackColourId, juce::Colours::transparentBlack);
+        setColour (juce::TooltipWindow::backgroundColourId, lightTheme() ? juce::Colour (0xff131311) : juce::Colour (0xffe9e5dc)); setColour (juce::TooltipWindow::textColourId, lightTheme() ? juce::Colour (0xffe9e5dc) : juce::Colour (0xff131311));
+        setColour (juce::ToggleButton::textColourId, ink); setColour (juce::ToggleButton::tickColourId, ink); setColour (juce::ToggleButton::tickDisabledColourId, dimInk());
+        setColour (juce::Slider::thumbColourId, ink); setColour (juce::Slider::trackColourId, ink.withAlpha (0.5f)); setColour (juce::Slider::backgroundColourId, c);
+        setColour (juce::GroupComponent::textColourId, dimInk()); setColour (juce::GroupComponent::outlineColourId, ink.withAlpha (0.15f));
+        setColour (juce::DirectoryContentsDisplayComponent::highlightColourId, or_); setColour (juce::DirectoryContentsDisplayComponent::textColourId, ink); setColour (juce::DirectoryContentsDisplayComponent::highlightedTextColourId, onOr);
+        setColour (juce::FileBrowserComponent::currentPathBoxBackgroundColourId, c); setColour (juce::FileBrowserComponent::currentPathBoxTextColourId, ink); setColour (juce::FileBrowserComponent::filenameBoxBackgroundColourId, c); setColour (juce::FileBrowserComponent::filenameBoxTextColourId, ink);
+    }
+    juce::Typeface::Ptr getTypefaceForFont (const juce::Font& f) override { return (f.isBold() ? nameFont (12.0f, true) : uiFont (12.0f)).getTypefacePtr(); }
+    // ---- menus: rows of mono on the deepest field, the row under the pointer an orange block --------------
+    juce::Font getPopupMenuFont() override { return uiFont (11.5f); }
+    void drawPopupMenuBackground (juce::Graphics& g, int w, int h) override { g.fillAll (findColour (juce::PopupMenu::backgroundColourId)); g.setColour (juce::Colour (studioPalette().ink).withAlpha (0.2f)); g.drawRect (0, 0, w, h, 1); }
+    void drawPopupMenuBackgroundWithOptions (juce::Graphics& g, int w, int h, const juce::PopupMenu::Options&) override { drawPopupMenuBackground (g, w, h); }
+    int getMenuWindowFlags() override { return 0; }   // (no drop shadow under a menu: the look has none)
+    int getPopupMenuBorderSize() override { return 1; }
+    int getPopupMenuBorderSizeWithOptions (const juce::PopupMenu::Options&) override { return 1; }
+    void getIdealPopupMenuItemSize (const juce::String& text, bool isSeparator, int, int& idealWidth, int& idealHeight) override
+    {
+        if (isSeparator) { idealWidth = 50; idealHeight = 9; return; }
+        idealHeight = 22; idealWidth = (int) juce::GlyphArrangement::getStringWidth (getPopupMenuFont(), text) + 62;
+    }
+    void drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator, bool isActive, bool isHighlighted, bool isTicked, bool hasSubMenu,
+                            const juce::String& text, const juce::String& shortcut, const juce::Drawable*, const juce::Colour*) override
+    {
+        const auto ink = juce::Colour (studioPalette().ink);
+        if (isSeparator) { g.setColour (ink.withAlpha (0.14f)); g.fillRect (area.getX() + 1, area.getCentreY(), area.getWidth() - 2, 1); return; }
+        const bool hot = isHighlighted && isActive;
+        if (hot) { g.setColour (accentColour()); g.fillRect (area.reduced (1, 0)); }
+        const auto fg = hot ? onAccent() : ink.withAlpha (isActive ? 1.0f : 0.4f);
+        // what is chosen: a small filled square
+        if (isTicked) { g.setColour (fg); g.fillRect (area.getX() + 9, area.getCentreY() - 3, 7, 7); }
+        g.setColour (fg); g.setFont (getPopupMenuFont());
+        auto r = area.withTrimmedLeft (24).withTrimmedRight (hasSubMenu ? 22 : 10);
+        if (shortcut.isNotEmpty()) { g.setColour (hot ? fg : dimInk()); g.drawText (shortcut, r, juce::Justification::centredRight, false); g.setColour (fg); }
+        g.drawText (text, r, juce::Justification::centredLeft, true);
+        if (hasSubMenu) g.drawText (">", area.withTrimmedRight (8), juce::Justification::centredRight, false);
+    }
+    void drawPopupMenuSectionHeader (juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& name) override
+    {
+        g.setFont (uiFont (9.5f)); g.setColour (dimInk()); g.drawText (name, area.withTrimmedLeft (24), juce::Justification::centredLeft, true);
+    }
+    void drawMenuBarBackground (juce::Graphics& g, int w, int h, bool, juce::MenuBarComponent&) override { g.setColour (stripColour()); g.fillRect (0, 0, w, h); }
+    juce::Font getMenuBarFont (juce::MenuBarComponent&, int, const juce::String&) override { return uiFont (12.0f); }
+    void drawMenuBarItem (juce::Graphics& g, int w, int h, int, const juce::String& text, bool over, bool down, bool open, juce::MenuBarComponent& bar) override
+    {
+        const bool hot = over || down || open;
+        if (hot) { g.setColour (accentColour()); g.fillRect (0, 2, w, h - 4); }
+        g.setColour (hot ? onAccent() : stripInk()); g.setFont (getMenuBarFont (bar, 0, text)); g.drawText (text, 0, 0, w, h, juce::Justification::centred, false);
+    }
+    // ---- dialogs ------------------------------------------------------------------------------------------
+    juce::Font getAlertWindowTitleFont() override { return nameFont (17.0f, true); }
+    juce::Font getAlertWindowMessageFont() override { return uiFont (11.5f); }
+    juce::Font getAlertWindowFont() override { return uiFont (11.5f); }
+    void drawAlertBox (juce::Graphics& g, juce::AlertWindow& w, const juce::Rectangle<int>& textArea, juce::TextLayout& layout) override
+    {
+        g.fillAll (fieldA());
+        g.setColour (juce::Colour (studioPalette().ink).withAlpha (0.22f)); g.drawRect (w.getLocalBounds(), 1);
+        g.setColour (accentColour()); g.fillRect (0, 0, w.getWidth(), 2);
+        layout.draw (g, textArea.toFloat());
+    }
+    int getAlertWindowButtonHeight() override { return 26; }
+    juce::Font getTextButtonFont (juce::TextButton&, int) override { return uiFont (11.5f); }
+    void drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour&, bool over, bool down) override
+    {
+        const bool on = b.getToggleState();
+        g.setColour (down ? juce::Colour (studioPalette().ink) : (over || on) ? accentColour() : fieldB());
+        g.fillRect (b.getLocalBounds());
+    }
+    void drawButtonText (juce::Graphics& g, juce::TextButton& b, bool over, bool down) override
+    {
+        g.setFont (getTextButtonFont (b, b.getHeight()));
+        g.setColour (down ? fieldC() : (over || b.getToggleState()) ? onAccent() : juce::Colour (studioPalette().ink).withAlpha (b.isEnabled() ? 1.0f : 0.4f));
+        g.drawText (b.getButtonText(), b.getLocalBounds().reduced (6, 0), juce::Justification::centred, true);
+    }
+    void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool, bool) override
+    {
+        const auto ink = juce::Colour (studioPalette().ink).withAlpha (b.isEnabled() ? 1.0f : 0.4f);
+        drawSquare (g, 4.0f, (float) b.getHeight() * 0.5f, b.getToggleState(), ink, 9.0f);
+        g.setColour (ink); g.setFont (uiFont (11.5f)); g.drawText (b.getButtonText(), b.getLocalBounds().withTrimmedLeft (20), juce::Justification::centredLeft, true);
+    }
+    void fillTextEditorBackground (juce::Graphics& g, int w, int h, juce::TextEditor& t) override { g.setColour (t.findColour (juce::TextEditor::backgroundColourId)); g.fillRect (0, 0, w, h); }
+    void drawTextEditorOutline (juce::Graphics& g, int w, int h, juce::TextEditor& t) override
+    {
+        if (t.hasKeyboardFocus (true) && ! t.isReadOnly()) { g.setColour (accentColour()); g.fillRect (0, h - 2, w, 2); }
+        else { g.setColour (hairline()); g.fillRect (0, h - 1, w, 1); }
+    }
+    juce::Font getComboBoxFont (juce::ComboBox&) override { return uiFont (11.5f); }
+    juce::Font getLabelFont (juce::Label& l) override { return l.getFont().getHeight() > 15.5f ? nameFont (l.getFont().getHeight(), true) : uiFont (std::min (12.0f, l.getFont().getHeight())); }
+    void drawComboBox (juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox& box) override
+    {
+        g.setColour (box.findColour (juce::ComboBox::backgroundColourId)); g.fillRect (0, 0, w, h);
+        g.setColour (box.hasKeyboardFocus (true) ? accentColour() : hairline()); g.fillRect (0, h - 1, w, 1);
+        g.setColour (dimInk()); juce::Path p; const float cx = (float) w - 12.0f, cy = (float) h * 0.5f; p.addTriangle (cx - 4.0f, cy - 2.0f, cx + 4.0f, cy - 2.0f, cx, cy + 3.0f); g.fillPath (p);
+    }
+    // ---- call-outs, tooltips, scroll bars ---------------------------------------------------------------------
+    int getCallOutBoxBorderSize (const juce::CallOutBox&) override { return 10; }
+    float getCallOutBoxCornerSize (const juce::CallOutBox&) override { return 0.0f; }
+    void drawCallOutBoxBackground (juce::CallOutBox& box, juce::Graphics& g, const juce::Path&, juce::Image&) override
+    {
+        const auto r = box.getLocalBounds().reduced (9);
+        g.setColour (fieldB()); g.fillRect (r);
+        g.setColour (juce::Colour (studioPalette().ink).withAlpha (0.22f)); g.drawRect (r, 1);
+        g.setColour (accentColour()); g.fillRect (r.getX(), r.getY(), r.getWidth(), 2);
+    }
+    juce::Rectangle<int> getTooltipBounds (const juce::String& tip, juce::Point<int> pos, juce::Rectangle<int> parent) override
+    {
+        const auto f = uiFont (10.5f); const int maxW = 420;
+        juce::AttributedString as; as.append (tip, f); juce::TextLayout tl; tl.createLayout (as, (float) maxW);
+        const int w = (int) std::ceil (tl.getWidth()) + 16, h = (int) std::ceil (tl.getHeight()) + 10;
+        return juce::Rectangle<int> (pos.x > parent.getCentreX() ? pos.x - (w + 12) : pos.x + 20, pos.y > parent.getCentreY() ? pos.y - (h + 6) : pos.y + 18, w, h).constrainedWithin (parent);
+    }
+    void drawTooltip (juce::Graphics& g, const juce::String& text, int w, int h) override
+    {
+        g.fillAll (findColour (juce::TooltipWindow::backgroundColourId));
+        juce::AttributedString as; as.append (text, uiFont (10.5f), findColour (juce::TooltipWindow::textColourId)); juce::TextLayout tl; tl.createLayout (as, (float) w - 16.0f);
+        tl.draw (g, juce::Rectangle<float> (8.0f, 5.0f, (float) w - 16.0f, (float) h - 10.0f));
+    }
+    void drawScrollbar (juce::Graphics& g, juce::ScrollBar& sb, int x, int y, int w, int h, bool vertical, int thumbStart, int thumbSize, bool over, bool down) override
+    {
+        g.setColour (juce::Colour (studioPalette().ink).withAlpha (0.06f)); g.fillRect (x, y, w, h);
+        if (thumbSize <= 0) return;
+        g.setColour (down ? accentColour() : sb.findColour (juce::ScrollBar::thumbColourId).withMultipliedAlpha (over ? 1.6f : 1.0f));
+        if (vertical) g.fillRect (x + 2, thumbStart, w - 4, thumbSize); else g.fillRect (thumbStart, y + 2, thumbSize, h - 4);
+    }
+};
 
 /** a generic "label · value" row: drag to change, click a choice for its menu, double-click to reset */
 class ValueRow : public juce::Component, public juce::SettableTooltipClient
@@ -79,32 +339,34 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto t = studioTheme(); auto b = getLocalBounds().toFloat();
-        g.setColour (t.ink); g.setFont (uiFont (11.0f));
+        const auto label = t.ink.withAlpha (dragging ? 1.0f : 0.66f);
+        g.setFont (uiFont (10.5f));
         if (isBool())
         {
-            const auto r = juce::Rectangle<float> (0.0f, b.getCentreY() - 5.0f, 18.0f, 10.0f);
-            auto p = ui::skewRect (r);
-            if (value > 0.5f) { g.setColour (t.fill); g.fillPath (p); }
-            g.setColour (t.ink); g.strokePath (p, juce::PathStrokeType (1.0f));
-            g.drawText (name, b.withTrimmedLeft (26.0f), juce::Justification::centredLeft, true);
+            // a toggle: a small square, filled when on
+            drawSquare (g, 1.0f, b.getCentreY(), value > 0.5f, value > 0.5f ? t.fill : t.ink.withAlpha (0.6f));
+            g.setColour (value > 0.5f ? t.ink : label);
+            g.drawText (name, b.withTrimmedLeft (16.0f), juce::Justification::centredLeft, true);
             return;
         }
+        g.setColour (label);
         g.drawText (name, b.removeFromLeft ((float) labelW), juce::Justification::centredLeft, true);
         if (! choices.isEmpty())
         {
-            g.setFont (uiFont (11.0f, true)); g.drawText (text(), b, juce::Justification::centredLeft, true);
-            g.setColour (t.ink.withAlpha (0.35f)); g.fillRect (b.getX(), b.getBottom() - 2.0f, std::min (b.getWidth(), 90.0f), 1.0f);
+            g.setColour (t.ink); g.setFont (uiFont (10.5f, true)); g.drawText (text(), b, juce::Justification::centredLeft, true);
+            g.setColour (t.ink.withAlpha (0.16f)); g.fillRect (b.getX(), b.getBottom() - 2.0f, std::min (b.getWidth(), 90.0f), 1.0f);
             return;
         }
+        g.setColour (t.ink);
         g.drawText (text(), b.removeFromRight (64.0f), juce::Justification::centredRight, true);
         const auto tr = b.reduced (4.0f, 0.0f); const float cy = tr.getCentreY();
-        g.setColour (t.ink.withAlpha (0.35f)); g.fillRect (tr.getX(), cy, tr.getWidth(), 1.0f);
+        g.setColour (t.ink.withAlpha (0.16f)); g.fillRect (tr.getX(), cy, tr.getWidth(), 1.0f);
         const float v01 = (value - lo_) / std::max (1.0e-6f, hi_ - lo_);
         const bool bipolar = lo_ < 0 && hi_ > 0;
         const float zero = bipolar ? (0 - lo_) / (hi_ - lo_) : 0.0f;
         const float a = tr.getX() + tr.getWidth() * std::min (zero, v01), e = tr.getX() + tr.getWidth() * std::max (zero, v01);
-        if (e - a > 0.5f) { g.setColour (t.fill.withAlpha (0.92f)); if (t.mirror) g.fillRect (a, cy - 1.0f, e - a, 2.0f); else g.fillPath (ui::skewRect ({ a, cy - 4.5f, e - a, 9.0f })); }
-        g.setColour (t.edge); g.fillRect (tr.getX() + tr.getWidth() * v01 - 1.0f, cy - 5.5f, 2.0f, 11.0f);
+        if (e - a > 0.5f) { g.setColour (dragging ? t.accent : t.fill); g.fillRect (a, cy - 1.0f, e - a, 3.0f); }
+        g.setColour (dragging ? t.accent : t.edge); g.fillRect (tr.getX() + tr.getWidth() * v01 - 1.0f, cy - 5.0f, 2.0f, 11.0f);
     }
     void mouseDown (const juce::MouseEvent& e) override
     {
@@ -119,7 +381,7 @@ public:
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [safe] (int r) { if (safe && r > 0) safe->set ((float) (r - 1), true); });
             return;
         }
-        dragStart = value; dragging = true; if (onGesture) onGesture (true);
+        dragStart = value; dragging = true; repaint(); if (onGesture) onGesture (true);
     }
     void mouseDrag (const juce::MouseEvent& e) override
     {
@@ -129,7 +391,7 @@ public:
         const float d = ((float) e.getDistanceFromDragStartX() - (float) e.getDistanceFromDragStartY() * 0.6f) / w * sens;
         set (dragStart + d * (hi_ - lo_), true);
     }
-    void mouseUp (const juce::MouseEvent&) override { if (dragging) { dragging = false; if (onGesture) onGesture (false); } }
+    void mouseUp (const juce::MouseEvent&) override { if (dragging) { dragging = false; repaint(); if (onGesture) onGesture (false); } }
     void mouseDoubleClick (const juce::MouseEvent&) override { set (def_, true); }
     void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override
     {
@@ -208,17 +470,17 @@ public:
         const auto value = param.getCurrentValueAsText();
         const float vw = std::min (text.getWidth() * 0.62f, juce::GlyphArrangement::getStringWidth (uiFont (10.0f), value) + 4.0f);
         g.drawText (value, text.withLeft (text.getRight() - vw), juce::Justification::centredRight, false);
-        g.setColour (t.ink.withAlpha (0.75f)); g.drawText (label, text.withRight (text.getRight() - vw - 2.0f), juce::Justification::centredLeft, true);
+        g.setColour (t.ink.withAlpha (0.66f)); g.drawText (label, text.withRight (text.getRight() - vw - 2.0f), juce::Justification::centredLeft, true);
         const float y = b.getBottom() - 4.5f;
-        g.setColour (t.ink.withAlpha (0.25f)); g.fillRect (b.getX(), y, b.getWidth(), 3.0f);
-        g.setColour (t.fill.withAlpha (dragging ? 1.0f : 0.9f)); g.fillRect (b.getX(), y, b.getWidth() * value01, 3.0f);
+        g.setColour (t.ink.withAlpha (0.14f)); g.fillRect (b.getX(), y, b.getWidth(), 3.0f);
+        g.setColour (dragging ? t.accent : t.fill); g.fillRect (b.getX(), y, b.getWidth() * value01, 3.0f);
         const float lo = device.modMin (index), hi = device.modMax (index);
         if (hi - lo > 0.002f)
         {
             const float a = b.getX() + b.getWidth() * juce::jlimit (0.0f, 1.0f, value01 + lo), e = b.getX() + b.getWidth() * juce::jlimit (0.0f, 1.0f, value01 + hi);
             g.setColour (hotColour()); g.fillRect (a, y + 3.0f, std::max (2.0f, e - a), 1.5f);
         }
-        g.setColour (t.edge); g.fillRect (b.getX() + b.getWidth() * value01 - 1.0f, y - 2.0f, 2.0f, 7.0f);
+        g.setColour (dragging ? t.accent : t.edge); g.fillRect (b.getX() + b.getWidth() * value01 - 1.0f, y - 2.0f, 2.0f, 7.0f);
     }
     void mouseDown (const juce::MouseEvent& e) override
     {
@@ -261,10 +523,10 @@ public:
             const float dbv = juce::Decibels::gainToDecibels (pk, -60.0f);
             const float h = juce::jlimit (0.0f, 1.0f, (dbv + 60.0f) / 60.0f) * b.getHeight();
             auto r = juce::Rectangle<float> (b.getX() + c * cw, b.getBottom() - h, std::max (1.0f, cw - 1.0f), h);
-            g.setColour (t.ink.withAlpha (0.18f)); g.fillRect (juce::Rectangle<float> (b.getX() + c * cw, b.getY(), std::max (1.0f, cw - 1.0f), b.getHeight()));
+            g.setColour (fieldC()); g.fillRect (juce::Rectangle<float> (b.getX() + c * cw, b.getY(), std::max (1.0f, cw - 1.0f), b.getHeight()));
             g.setColour (dbv > -1.0f ? hotColour() : t.fill); g.fillRect (r);
         }
-        g.setColour (t.ink.withAlpha (0.5f));
+        g.setColour (t.ink.withAlpha (0.28f));
         const float y0 = b.getBottom() - (60.0f - 18.0f) / 60.0f * b.getHeight(), y6 = b.getBottom() - (60.0f - 6.0f) / 60.0f * b.getHeight();
         g.fillRect (b.getX(), y0, b.getWidth(), 1.0f); g.fillRect (b.getX(), y6, b.getWidth(), 1.0f);
     }
@@ -366,8 +628,8 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto t = studioTheme();
-        g.fillAll (t.ground.brighter (t.mirror ? 0.25f : 0.12f));
-        g.setColour (t.ink); g.setFont (uiFont (11.0f, true));
+        g.fillAll (fieldB());
+        g.setColour (t.ink); g.setFont (nameFont (12.5f, true));
         g.drawText ("modulator " + juce::String (id) + ui::U ("  ·  ") + session.targetName (target()), 8, 4, getWidth() - 16, 16, juce::Justification::centredLeft);
         if (! stepBox.isEmpty())
         {
@@ -376,12 +638,12 @@ public:
             for (int i = 0; i < n; ++i)
             {
                 const float h = steps[(size_t) i] * (float) stepBox.getHeight();
-                g.setColour (t.ink.withAlpha (0.12f)); g.fillRect ((float) stepBox.getX() + w * (float) i, (float) stepBox.getY(), w - 2.0f, (float) stepBox.getHeight());
+                g.setColour (fieldC()); g.fillRect ((float) stepBox.getX() + w * (float) i, (float) stepBox.getY(), w - 2.0f, (float) stepBox.getHeight());
                 g.setColour (t.fill); g.fillRect ((float) stepBox.getX() + w * (float) i, (float) stepBox.getBottom() - h, w - 2.0f, h);
             }
         }
         // one cycle of what the source does, as far as it can be drawn (shapes, gates and steps; the rest is live only)
-        g.setColour (t.ink.withAlpha (0.1f)); g.fillRect (traceBox);
+        g.setColour (fieldC()); g.fillRect (traceBox);
         const int s = src->getInt();
         if (s == MOD_LFO || s == MOD_GATE || s == MOD_RANDOM || s == MOD_STEPS)
         {
@@ -601,13 +863,13 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto t = studioTheme();
-        g.setColour (t.ink.withAlpha (0.08f)); g.fillRect (getLocalBounds());
-        g.setColour (t.ink); g.setFont (uiFont (11.0f, true));
+        g.setColour (fieldB()); g.fillRect (getLocalBounds());
+        g.setColour (t.ink); g.setFont (nameFont (13.0f, true));
         juce::String title = device.name;
         if (device.kind == Device::Kind::Hosted || device.kind == Device::Kind::Studio) title << "  " << device.inWidth << ui::U (" → ") << device.outWidth;
         if (auto* h = dynamic_cast<SampleHolder*> (device.processor())) if (h->sampleFile().isNotEmpty()) title << ui::U ("  ·  ") << juce::File (h->sampleFile()).getFileName();
         g.drawText (title, 8, 4, getWidth() - 300, 20, juce::Justification::centredLeft, true);
-        g.setColour (t.ink.withAlpha (0.25f)); g.fillRect (4, 26, getWidth() - 8, 1);
+        g.setColour (hairline()); g.fillRect (0, 26, getWidth(), 1);
     }
     void tick() { for (auto* s : sliders) s->refresh(); bypass.setLit (device.bypass.load()); }
     Session& session; Track& track; Device& device;

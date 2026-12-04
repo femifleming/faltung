@@ -7,7 +7,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS")
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
-project(Faltung VERSION 1.5.0 LANGUAGES C CXX)
+project(Faltung VERSION 1.5.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -37,6 +37,9 @@ juce_add_binary_data(FaltungData SOURCES
     Resources/fonts/IBMPlexMono-Regular.ttf Resources/fonts/IBMPlexMono-Medium.ttf
     Resources/fonts/BarlowCondensed-Regular.ttf Resources/fonts/BarlowCondensed-Medium.ttf
     Resources/fonts/Barlow-Light.ttf Resources/fonts/Barlow-Regular.ttf)
+
+# sndstudio's own: IBM Plex Mono Light, the big numbers of its look (the plug-ins do not carry it)
+juce_add_binary_data(StudioData NAMESPACE StudioData HEADER_NAME StudioData.h SOURCES Resources/fonts/IBMPlexMono-Light.ttf)
 
 set(FAL_SOURCES Source/Products.cpp Source/Processor.cpp Source/Ui.cpp Source/Art.cpp Source/Editor.cpp)
 set(FAL_DEFS JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0
@@ -148,7 +151,7 @@ function(faltung_studio)
         JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
     target_include_directories(${T} PRIVATE Source)
     target_link_libraries(${T}
-        PRIVATE FaltungData juce::juce_audio_utils juce::juce_dsp
+        PRIVATE FaltungData StudioData juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
     if(APPLE)
         target_link_libraries(${T} PRIVATE "-framework CoreAudioKit")
@@ -184,8 +187,8 @@ if(FALTUNG_BUILD_TESTS)
     target_include_directories(faltungTest PRIVATE Source)
     target_compile_definitions(faltungTest PRIVATE ${FAL_DEFS} JucePlugin_Name="faltung" JucePlugin_Build_Standalone=1
         JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0
-        JucePlugin_ManufacturerCode=0x46726b70 JucePlugin_PluginCode=0x466b7431 JucePlugin_VersionString="1.5.0"
-        JucePlugin_Manufacturer="faltung" JucePlugin_Desc="faltung" JucePlugin_VersionCode=0x10500 FALTUNG_TEST=1)
+        JucePlugin_ManufacturerCode=0x46726b70 JucePlugin_PluginCode=0x466b7431 JucePlugin_VersionString="1.5.1"
+        JucePlugin_Manufacturer="faltung" JucePlugin_Desc="faltung" JucePlugin_VersionCode=0x10501 FALTUNG_TEST=1)
     target_link_libraries(faltungTest PRIVATE FaltungData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
 
     # loads the built plug-ins like a DAW and checks their output (mac: VST3 + AU)
@@ -210,7 +213,7 @@ if(FALTUNG_BUILD_TESTS)
         if(MSVC)
             target_link_options(${T} PRIVATE /STACK:16777216)   # (the test's main holds many projects at once; Windows' default stack is 1 MB)
         endif()
-        target_link_libraries(${T} PRIVATE FaltungData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+        target_link_libraries(${T} PRIVATE FaltungData StudioData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
     endfunction()
     faltung_studio_test(sndstudioTest)   # (both flavours: the faltung and the faltung deep devices)
 endif()

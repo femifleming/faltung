@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 MAIN = open(os.path.join(HERE, 'make.py')).read()
 FONTS = '../../Resources/fonts'   # (relative: the html sits in docs/manual)
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 e = html.escape
 g = globals()
 exec(MAIN[MAIN.index('def ptable'):MAIN.index('def shot')], g)
@@ -43,7 +43,7 @@ add(f'''<section class="cover">{chevrons('#8ec3e6')}
 <svg class="cube" viewBox="0 0 104 112"><polygon points="0,30 52,0 104,30 52,60" fill="#8ec3e6"/><polygon points="0,30 52,60 52,112 0,82" fill="#6e80c8"/>
 <polygon points="52,60 104,30 104,82 52,112" fill="#2b3a40"/><text x="52" y="35" text-anchor="middle" font-size="11" font-weight="600" fill="#1d1c15" font-family="Inter">sndstudio</text></svg>
 <div class="ct"><h1>sndstudio</h1><p class="sub">the faltung studio: tracks, scenes, song, sends, modulators, 128 outputs</p>
-<p class="ver">manual · version {VERSION} · november 2026</p></div>
+<p class="ver">manual · version {VERSION} · december 2026</p></div>
 <div class="tl">''' + ''.join(f'<div><span class="chip" style="background:{c}"></span><span>{i + 1:02d}</span><b>{n}</b><span>{d}</span></div>' for i, (c, n, d) in enumerate([
     ('#8ec3e6', 'session', 'the scene grid'), ('#6e80c8', 'arrange', 'timeline, clips, automation'), ('#5e8f6a', 'seq', 'steps, locks, devices'),
     ('#ee8e6e', 'mix', 'strips, outputs, routes'), ('#f6c590', 'mod', 'modulators, macros, midi'), ('#cfe6f0', 'browse', 'devices, plug-ins, files')])) + '</div></section>')
@@ -167,11 +167,22 @@ Hosted plug-ins are told the signature and where the bar started. The steps of a
 ''' + shot('sndstudio-ui-125') + '''
 <p>The window can be any size. <b>cmd+=</b> and <b>cmd+-</b> (the view menu) make everything bigger or smaller, from 50 % to 200 % (cmd+0: actual size); the size is
 remembered. Smaller leaves more room for the timeline and the mixer; bigger is easier to read. When the window is too small for the size chosen, sndstudio draws
-everything as large as still fits, and says so; make the window bigger to get the rest. In a narrow window the header puts the master, punch and capture on its second row.</p>
+everything as large as still fits, and says so; make the window bigger to get the rest. In a narrow window the sliders of the transport row are drawn shorter.</p>
+<h2 id="look">the look</h2>
+<p>Since 1.5.1 sndstudio is drawn in the look of Lotse and Luftlinie: flat dark fields, one orange, names in Inter, numbers and labels in IBM Plex Mono, nothing slanted.
+The near-black strip at the top holds the name, the six pages (the open one is the orange block; an orange line under the strip glides to it), the click and the count-in,
+the project's name, the position, the time, the tempo and the signature, and at the right a pill with the page's number (<i>2/6</i>: click it for the next page, or press tab).
+Under it the transport row: play, stop, rec, fill, loop, the tempo and swing, the mode, produce / multi-out, write, the master's level, punch, capture, and at the right
+panic, audio, file and save. The strip at the bottom says what just happened (or the main keys) and shows the tracks, returns, latency and the cpu meter.</p>
+<p>Orange always means <i>this one</i>: the page that is open, the track that is selected (a bar at its left), the step, clip or note that is selected, the scene that plays,
+the row under the pointer, a slider while it is dragged. Switches are small squares, filled when on. A dotted orange frame with its width in pixels glides to the slider
+under the pointer. Tracks keep their own colours as a small square beside the name and as the tint of their clips and cells. Everything does what it did before: the same
+pages, controls, menus, keys and files.</p>
 <h2 id="themes">colour themes</h2>
 ''' + shot('sndstudio-themes') + '''
-<p><b>view → colour theme</b>: eleven themes: <i>faltung</i> (the suite's own), <i>deep night</i>, <i>paper</i>, <i>terminal</i>, <i>riso</i>, <i>concrete</i>, <i>amber cell</i>, <i>moss</i>,
-<i>ultraviolet</i>, <i>sand</i> and <i>high contrast</i>. Each sets the field, the ink, the lit controls and edges, and three accents (cables, warnings and the automation;
+<p><b>view → colour theme</b>: thirteen themes: <i>dark</i> (the look's own, what a new installation shows) and <i>light</i> (the same look on warm paper greys), <i>faltung</i>
+(the blue-grey sndstudio had until 1.5.0), <i>deep night</i>, <i>paper</i>, <i>terminal</i>, <i>riso</i>, <i>concrete</i>, <i>amber cell</i>, <i>moss</i>,
+<i>ultraviolet</i>, <i>sand</i> and <i>high contrast</i>. Each sets the fields, the ink, the lit controls, and three accents (cables, warnings and the automation;
 markers, frozen tracks and warp markers; gain lines and controllers). The window is drawn again in the new colours at once, on the same page; the choice is kept for the
 next time sndstudio opens. Tracks keep their own colours (set them per track and per clip).</p></section>''')
 

@@ -24,15 +24,15 @@ public:
     {
         const float load = s.cpu.load(), peak = s.cpuPeak.load(); const int over = s.overruns.load();
         auto r = getLocalBounds().toFloat();
-        g.setFont (uiFont (9.5f, true)); g.setColour (theme.ink);
+        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.6f));
         g.drawText ("cpu", r.removeFromLeft (24.0f), juce::Justification::centredLeft);
-        auto bar = r.removeFromLeft (64.0f).reduced (0.0f, 4.0f);
-        g.setColour (theme.ink.withAlpha (0.18f)); g.fillRect (bar);
+        auto bar = r.removeFromLeft (64.0f).reduced (0.0f, 7.0f);
+        g.setColour (theme.ink.withAlpha (0.16f)); g.fillRect (bar);
         const auto hot = hotColour();
         g.setColour (load > 0.8f ? hot : theme.ink.withAlpha (0.85f)); g.fillRect (bar.withWidth (bar.getWidth() * juce::jlimit (0.0f, 1.0f, load)));
         g.setColour (peak > 0.8f ? hot : theme.ink); g.fillRect (bar.getX() + bar.getWidth() * juce::jlimit (0.0f, 1.0f, peak) - 1.0f, bar.getY() - 2.0f, 2.0f, bar.getHeight() + 4.0f);
         r.removeFromLeft (5.0f);
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink);
+        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.85f));
         g.drawText (juce::String (juce::roundToInt (load * 100)) + "%  pk " + juce::String (juce::roundToInt (peak * 100)) + "%", r.removeFromLeft (70.0f), juce::Justification::centredLeft);
         g.setColour (over > 0 ? hot : theme.ink.withAlpha (0.55f)); g.setFont (uiFont (9.5f, over > 0));
         g.drawText (juce::String (over) + " over", r, juce::Justification::centredLeft);
@@ -41,12 +41,31 @@ public:
     Session& s; ui::Theme theme;
 };
 
+/** the measuring frame: a dotted orange frame with handles and a tag that glides to the control under the pointer */
+class MeasureOverlay : public juce::Component
+{
+public:
+    MeasureOverlay() { setInterceptsMouseClicks (false, false); }
+    /** where the frame is wanted (empty: nowhere) and what its tag says; called every tick */
+    void aim (juce::Rectangle<float> want, const juce::String& tag)
+    {
+        if (want.isEmpty()) { if (! shown.isEmpty()) { repaint (dirty (shown)); shown = {}; glide.init = false; } return; }
+        const auto next = glide.to (want, 0.38f);
+        if (next != shown || tag != label) { repaint (dirty (shown)); shown = next; label = tag; repaint (dirty (shown)); }
+    }
+    void paint (juce::Graphics& g) override { if (! shown.isEmpty()) drawMeasure (g, shown, label, accentColour(), onAccent(), fieldB()); }
+private:
+    static juce::Rectangle<int> dirty (juce::Rectangle<float> r) { return r.isEmpty() ? juce::Rectangle<int>() : r.expanded (6.0f).withTrimmedRight (-90.0f).getSmallestIntegerContainer(); }
+    juce::Rectangle<float> shown; juce::String label; RectGlide glide;
+};
+
 class StudioView : public juce::Component
 {
 public:
     explicit StudioView (StudioProcessor& p)
         : proc (p), s (p.session), theme (studioTheme()),
           ctx { p, p.session, [this] { return selected(); }, [this] (Track* t) { select (t); }, [this] (int pg) { setPage (pg); }, [this] (Device& d) { openWindow (d); }, [this] (Track& t, Device& d) { removeDevice (t, d); }, [this] (const juce::String& m) { status = m; repaint (0, getHeight() - 20, getWidth(), 20); } },
+          strip (stripThemeNow()),
           play ("play", theme), stop ("stop", theme), rec ("rec", theme), loop ("loop", theme), mode ("session", theme), outMode ("produce", theme), save ("save", theme), panic ("panic", theme), autoWrite ("write", theme), audio ("audio", theme), file ("file", theme), punch ("punch", theme), capture ("capture", theme),
           fill ("fill", theme, [this] (bool on) { s.fill.store (on); }),
           bpm (s, *s.master, *s.global, GP_TEMPO, "bpm", 34), swing (s, *s.master, *s.global, GP_SWING, "swing", 44), master (s, *s.master, *s.global, GP_MASTER, "master", 50)
@@ -54,7 +73,9 @@ public:
         pages.add (new SessionPage (ctx)); pages.add (new ArrangePage (ctx)); pages.add (new SeqPage (ctx)); pages.add (new MixPage (ctx)); pages.add (new ModPage (ctx)); pages.add (new BrowsePage (ctx));
         for (auto* pg : pages) addChildComponent (pg);
         const char* names[6] = { "session", "arrange", "seq", "mix", "mod", "browse" };
-        for (int i = 0; i < 6; ++i) { auto* t = tabs.add (new ui::TextLink (names[i], theme)); t->onClick = [this, i] { setPage (i); }; addAndMakeVisible (t); }
+        for (int i = 0; i < 6; ++i) { auto* t = tabs.add (new ui::TextLink (names[i], strip)); t->accent = true; t->size = 12.5f; t->onClick = [this, i] { setPage (i); }; addAndMakeVisible (t); }
+        play.accent = true; rec.warn = true; capture.warn = true;
+        addChildComponent (measure); measure.setVisible (true); measure.setAlwaysOnTop (true);
         addAndMakeVisible (cpuMeter); addAndMakeVisible (click); addAndMakeVisible (countIn);
         for (auto* l : std::initializer_list<juce::Component*> { &play, &stop, &rec, &loop, &mode, &outMode, &save, &panic, &autoWrite, &audio, &file, &punch, &capture, &fill, &bpm, &swing, &master }) addAndMakeVisible (l);
         capture.onClick = [this] { captureJam(); };
@@ -101,6 +122,8 @@ public:
         if (t) { const int i = s.indexOf (t); s.selectedTrack.store (i == -1 ? 0 : i); }
         structure = -1;   // rebuild the pages that show the selection
     }
+    /** the header and footer strips' own ink (near-black strips in the look's two themes, whatever the fields are) */
+    static ui::Theme stripThemeNow() { auto t = studioTheme(); t.ground = stripColour(); t.ink = stripInk(); t.fill = stripInk(); t.edge = stripInk(); return t; }
     void setPage (int pg)
     {
         status.clear();
@@ -684,7 +707,8 @@ public:
             else autoDevice = 0;
         }
         bpm.refresh(); swing.refresh(); master.refresh();
-        repaint (0, 0, getWidth(), 48);
+        aimMeasure();
+        repaint (0, 0, getWidth(), kHeader);
         repaint (0, getHeight() - 20, getWidth(), 20); cpuMeter.repaint();
         // momentary keys
         const bool f = juce::KeyPress::isKeyCurrentlyDown ('f') && hasKeyboardFocus (true) && ! keyMapped ('f');
@@ -694,60 +718,109 @@ public:
     }
 
     // ---- layout and paint ------------------------------------------------------------------------------
+    static constexpr int kTitle = 40, kHeader = 70, kFooter = 20;
+    juce::Rectangle<int> pillRect() const { return { getWidth() - 58, 10, 44, 20 }; }
     void resized() override
     {
         const int w = getWidth();
-        int x = 150;
-        for (auto* l : { &play, &stop, &rec }) { l->setBounds (x, 12, 46, 20); x += 48; }
-        fill.setBounds (x, 12, 40, 20); x += 44;
-        loop.setBounds (x, 12, 44, 20); x += 48;
-        bpm.setBounds (x, 12, 156, 20); x += 166;
-        swing.setBounds (x, 12, 136, 20); x += 144;
-        mode.setBounds (x, 12, 70, 20); x += 74;
-        outMode.setBounds (x, 12, 76, 20); x += 80;
-        autoWrite.setBounds (x, 12, 50, 20); x += 54;
-        const bool narrow = w < 1430;   // (a big ui scale or a small window: the rest goes on the second row)
-        if (! narrow) { master.setBounds (x, 12, 160, 20); x += 166; punch.setBounds (x, 12, 50, 20); x += 52; capture.setBounds (x, 12, 60, 20); x += 66; }
-        panic.setBounds (std::max (x, w - 240), 12, 50, 20); audio.setBounds (w - 188, 12, 50, 20); file.setBounds (w - 136, 12, 50, 20); save.setBounds (w - 82, 12, 50, 20);
-        int tx = 12;
-        for (auto* t : tabs) { t->setBounds (tx, 46, 70, 20); tx += 72; }
-        click.setBounds (tx + 16, 46, 44, 20); countIn.setBounds (tx + 64, 46, 92, 20);
-        if (narrow) { int x2 = tx + 172; master.setBounds (x2, 46, 160, 20); x2 += 166; punch.setBounds (x2, 46, 50, 20); x2 += 52; capture.setBounds (x2, 46, 60, 20); }
-        for (auto* p : pages) p->setBounds (0, 70, w, getHeight() - 70 - 20);
+        // the title strip: the name, the page tabs, the click and the count-in; the project, the position and the page counter on the right
+        int tx = 150;
+        for (auto* t : tabs) { const int tw = (int) juce::GlyphArrangement::getStringWidth (ui::mono (12.5f), t->text) + 20; t->setBounds (tx, 8, tw, 24); tx += tw + 4; }
+        click.setBounds (tx + 18, 10, 46, 20); countIn.setBounds (tx + 66, 10, 92, 20);
+        // the transport strip
+        const bool narrow = w < 1430;   // (a big ui scale or a small window: the sliders give way)
+        int x = 12;
+        for (auto* l : { &play, &stop, &rec }) { l->setBounds (x, 45, 46, 20); x += 48; }
+        fill.setBounds (x, 45, 40, 20); x += 44;
+        loop.setBounds (x, 45, 44, 20); x += 54;
+        bpm.setBounds (x, 45, narrow ? 132 : 156, 20); x += narrow ? 140 : 166;
+        swing.setBounds (x, 45, narrow ? 118 : 136, 20); x += narrow ? 126 : 146;
+        mode.setBounds (x, 45, 70, 20); x += 74;
+        outMode.setBounds (x, 45, 76, 20); x += 80;
+        autoWrite.setBounds (x, 45, 50, 20); x += 60;
+        master.setBounds (x, 45, narrow ? 136 : 160, 20); x += narrow ? 144 : 170;
+        punch.setBounds (x, 45, 50, 20); x += 52; capture.setBounds (x, 45, 60, 20); x += 66;
+        panic.setBounds (std::max (x, w - 222), 45, 50, 20); audio.setBounds (std::max (x + 52, w - 170), 45, 50, 20); file.setBounds (std::max (x + 104, w - 118), 45, 50, 20); save.setBounds (std::max (x + 156, w - 66), 45, 54, 20);
+        for (auto* p : pages) p->setBounds (0, kHeader, w, getHeight() - kHeader - kFooter);
         cpuMeter.setBounds (w - 222, getHeight() - 19, 214, 18);
+        measure.setBounds (getLocalBounds());
+    }
+    /** the measuring frame follows the control under the pointer */
+    void aimMeasure()
+    {
+        juce::Rectangle<float> want; juce::String tag;
+        if (isShowing() && ! juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown())
+        {
+            const auto m = getMouseXYRelative();
+            if (getLocalBounds().contains (m))
+                if (auto* c = getComponentAt (m))
+                    if (c != this && c != &measure && (dynamic_cast<ValueRow*> (c) || dynamic_cast<ui::ParamSlider*> (c) || dynamic_cast<BarSlider*> (c)))
+                    {
+                        want = getLocalArea (c, c->getLocalBounds()).toFloat().expanded (2.0f, 1.0f);
+                        tag = juce::String (c->getWidth()) + " px";
+                    }
+        }
+        measure.aim (want, tag);
     }
     void paint (juce::Graphics& g) override
     {
+        const int w = getWidth(), h = getHeight();
+        const auto sInk = strip.ink; const double now = nowSeconds();
         g.fillAll (theme.ground);
-        if (theme.mirror) { g.setColour (theme.ink.withAlpha (0.08f)); for (int y = 90; y < getHeight(); y += 90) g.fillRect (0, y, getWidth(), 1); }
-        g.setColour (theme.ink); g.setFont (theme.mirror ? ui::cond (15.0f, true) : ui::sans (14.0f, true));
-        g.drawText (juce::String (studioInfo().code), 12, 8, 120, 18, juce::Justification::centredLeft);
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.75f));
-        g.drawText (s.projectName + (s.dirty.load() ? " *" : ""), 12, 26, 136, 14, juce::Justification::centredLeft, true);
-        // position
-        const double bar = s.currentBar();
-        g.setFont (uiFont (11.0f, true)); g.setColour (s.playPpq.load() >= 0 ? brightColour() : theme.ink);
+        // ---- the title strip ----
+        g.setColour (stripColour()); g.fillRect (0, 0, w, kTitle);
+        g.setColour (sInk); g.setFont (nameFont (20.0f, true));
+        g.drawText (juce::String (studioInfo().code), 14, 8, 130, 24, juce::Justification::centredLeft);
+        // the page counter
         {
-            // the counters: the main ruler's format, then the second's (like a main and a sub counter)
+            const auto pr = pillRect().toFloat();
+            g.setColour (studioPalette().fieldC ? juce::Colour (0xff2e2c29) : sInk.withAlpha (0.16f)); g.fillRoundedRectangle (pr, 10.0f);
+            g.setColour (sInk); g.setFont (uiFont (11.0f, true)); g.drawText (juce::String (page + 1) + "/" + juce::String (pages.size()), pr, juce::Justification::centred, false);
+        }
+        // the position: the main ruler's format, then the second's (a main and a sub counter), the tempo and the meter
+        const double bar = s.currentBar();
+        juce::String txt;
+        {
             const int m1 = s.rulerMain.load(), m2 = s.rulerSub.load();
-            juce::String txt = s.formatRuler (m1, bar * 4.0);
+            txt = s.formatRuler (m1, bar * 4.0);
             if (m2 != timeline::RULER_NONE && m2 != m1) txt << "   " << s.formatRuler (m2, bar * 4.0);
             if (s.timebase.load() == 0 || m1 == timeline::RULER_BARS) txt << "   " << juce::String (s.bpmShown.load(), 1) << " bpm   " << s.meterMap().sigAt (bar * 4.0).text();
-            g.drawText (txt, positionRect(), juce::Justification::centredLeft);
         }
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.7f));
+        const auto posFont = uiFont (12.5f);
+        posW = (int) juce::GlyphArrangement::getStringWidth (posFont, txt) + 8;
+        const bool playing = s.playPpq.load() >= 0;
+        g.setFont (posFont); g.setColour (playing ? sInk : sInk.withAlpha (0.8f));
+        g.drawText (txt, positionRect(), juce::Justification::centredRight);
+        // the project (a star: not saved yet)
+        {
+            const int x0 = countIn.getRight() + 16, x1 = positionRect().getX() - 14;
+            if (x1 - x0 > 40) { g.setFont (uiFont (12.0f)); g.setColour (s.dirty.load() ? sInk.withAlpha (0.75f) : sInk.withAlpha (0.5f)); g.drawText (nameFlap.get (s.projectName + (s.dirty.load() ? " *" : ""), now), x0, 10, x1 - x0, 20, juce::Justification::centredRight, true); }
+        }
+        // the thin orange line under the strip: where the open page is among the pages
+        {
+            const float pw = (float) w / (float) std::max (1, pages.size());
+            const float want = (float) page * pw; if (lineX < 0) lineX = want; lineX += (want - lineX) * 0.3f; if (std::abs (want - lineX) < 0.5f) lineX = want;
+            g.setColour (accentColour()); g.fillRect (lineX, (float) kTitle - 2.0f, pw, 2.0f);
+        }
+        // ---- the transport strip ----
+        g.setColour (hairline()); g.fillRect (0, kHeader - 1, w, 1);
+        // ---- the footer strip: what was said (or the keys), the counts, the engine's load ----
+        g.setColour (stripColour()); g.fillRect (0, h - kFooter, w, kFooter);
         juce::String info = juce::String (s.tracks.size()) + " tracks  " + juce::String (s.returns.size()) + " returns";
-        info << ui::U ("  ·  latency ") << juce::String (s.totalLatency() * 1000.0 / s.sampleRate(), 1) << " ms" ;
-        if (s.isRecording()) info << ui::U ("  ·  recording");
-        if (s.learning.load()) info << ui::U ("  ·  midi learn: move a controller");
-        if (s.keyLearning.load() != 0) info << ui::U ("  ·  press a key to map it");
-        if (s.previewing()) info << ui::U ("  ·  auditioning");
-        g.drawText (info, 150, 34, getWidth() - 490, 14, juce::Justification::centredLeft, true);
-        g.setColour (theme.ink.withAlpha (0.25f)); g.fillRect (0, 68, getWidth(), 1);
-        g.setColour (theme.ink.withAlpha (0.8f)); g.setFont (uiFont (9.5f));
-        g.drawText (status.isEmpty() ? ui::U ("space: play / stop · cmd+z / cmd+shift+z: undo / redo · 1-8: scenes · shift+1-8: patterns of the selected track · m / s: mute / solo · f: fill · r: record · ↑↓: track · tab: next page") : status, 12, getHeight() - 18, getWidth() - 24 - 230, 14, juce::Justification::centredLeft, true);
+        info << "  latency " << juce::String (s.totalLatency() * 1000.0 / s.sampleRate(), 1) << " ms";
+        juce::String live;
+        if (s.isRecording()) live << "  recording";
+        if (s.learning.load()) live << "  midi learn: move a controller";
+        if (s.keyLearning.load() != 0) live << "  press a key to map it";
+        if (s.previewing()) live << "  auditioning";
+        const int infoW = (int) juce::GlyphArrangement::getStringWidth (uiFont (10.0f), info + live) + 12, infoX = w - 232 - infoW;
+        g.setFont (uiFont (10.0f)); g.setColour (sInk.withAlpha (0.6f)); g.drawText (info, infoX, h - kFooter, infoW, kFooter, juce::Justification::centredLeft, false);
+        if (live.isNotEmpty()) { g.setColour (accentColour()); g.drawText (live, infoX, h - kFooter, infoW, kFooter, juce::Justification::centredRight, false); }
+        const bool said = status.isNotEmpty();
+        g.setColour (sInk.withAlpha (said ? 0.9f : 0.55f));
+        g.drawText (said ? statusFlap.get (status, now) : ui::U ("space: play / stop · cmd+z / cmd+shift+z: undo / redo · 1-8: scenes · shift+1-8: patterns of the selected track · m / s: mute / solo · f: fill · r: record · ↑↓: track · tab: next page"), 12, h - kFooter, std::max (40, infoX - 28), kFooter, juce::Justification::centredLeft, true);
         click.setLit (s.metronome.load()); countIn.setText (s.countInBars.load() == 0 ? "no count-in" : "count-in " + juce::String (s.countInBars.load())); countIn.setLit (s.countInLeft.load() > 0);
-        play.setLit (s.playPpq.load() >= 0); rec.setLit (s.isRecording()); loop.setLit (s.loopOn.load()); autoWrite.setLit (s.autoWrite.load()); punch.setLit (s.punch.load()); capture.setLit (capturing && s.isRecording());
+        play.setLit (playing); rec.setLit (s.isRecording()); loop.setLit (s.loopOn.load()); autoWrite.setLit (s.autoWrite.load()); punch.setLit (s.punch.load()); capture.setLit (capturing && s.isRecording());
         mode.setText (playModeName ((PlayMode) s.mode.load())); outMode.setText (s.multiOut.load() ? "multi-out" : "produce"); outMode.setLit (s.multiOut.load());
     }
     bool keyMapped (int code) const { for (auto& m : *s.keyMaps) if (m.key == code) return true; return false; }
@@ -836,18 +909,19 @@ public:
         if (k.getKeyCode() == juce::KeyPress::returnKey && t) { s.stopTrack (*t); return true; }
         return false;
     }
-    juce::Rectangle<int> positionRect() const { return { getWidth() - 360, 31, 300, 16 }; }
-    void mouseDown (const juce::MouseEvent& e) override { if (positionRect().contains (e.getPosition())) goToDialog(); }
+    juce::Rectangle<int> positionRect() const { return { getWidth() - 70 - posW, 10, posW, 20 }; }
+    void mouseDown (const juce::MouseEvent& e) override { if (positionRect().contains (e.getPosition())) goToDialog(); else if (pillRect().contains (e.getPosition())) setPage ((page + 1) % pages.size()); }
     void pageForTest (int pg) { setPage (pg); }
     int currentPage() const { return page; }
 
     StudioProcessor& proc; Session& s; ui::Theme theme; Ctx ctx;
+    ui::Theme strip; MeasureOverlay measure; Flap statusFlap, nameFlap; float lineX = -1.0f; int posW = 300;
     juce::OwnedArray<Page> pages; juce::OwnedArray<ui::TextLink> tabs; int page = 0;
     ui::TextLink play, stop, rec, loop, mode, outMode, save, panic, autoWrite, audio, file, punch, capture; HoldLink fill;
     bool wasPlayingLoud = false; double lastStart = 0;
     juce::Array<juce::File> backupList;
-    CpuMeter cpuMeter { s, theme };
-    ui::TextLink click { "click", theme }, countIn { "count-in 1", theme };
+    CpuMeter cpuMeter { s, strip };
+    ui::TextLink click { "click", strip }, countIn { "count-in 1", strip };
     DevSlider bpm, swing, master;
     std::vector<int> held; int autoDevice = 0; bool capturing = false; int captureUid = 0;
     std::vector<std::unique_ptr<DeviceWindow>> windows;
@@ -858,6 +932,8 @@ public:
 StudioEditor::StudioEditor (StudioProcessor& p) : AudioProcessorEditor (p), proc (p)
 {
     studioThemeIndex() = juce::jlimit (0, (int) studioPalettes().size() - 1, p.theme);
+    look = std::make_unique<StudioLook>();
+    juce::LookAndFeel::setDefaultLookAndFeel (look.get());
     nominalW = studioInfo().w; nominalH = studioInfo().h;
     makeView();
     uiScale = juce::jlimit (0.5f, 2.0f, p.uiScale);
@@ -870,6 +946,7 @@ void StudioEditor::setTheme (int i)
 {
     i = juce::jlimit (0, (int) studioPalettes().size() - 1, i);
     studioThemeIndex() = i; proc.theme = i; if (proc.onTheme) proc.onTheme (i);
+    if (look) { static_cast<StudioLook*> (look.get())->refresh(); sendLookAndFeelChange(); }
     // the view again, in the new colours (the colours are in every control): the same page and track
     const int pg = root ? root->currentPage() : 0; const int sel = proc.session.selectedTrack.load();
     if (root) { removeChildComponent (root.get()); root.reset(); }
@@ -894,8 +971,12 @@ void StudioEditor::makeView()
         root->say ("size " + juce::String (juce::roundToInt (uiScale * 100)) + "%" + (effectiveScale() < uiScale - 0.001f ? "  (" + juce::String (juce::roundToInt (effectiveScale() * 100)) + "% fits this window: make it bigger for more)" : juce::String()));
     };
 }
-StudioEditor::~StudioEditor() { stopTimer(); root.reset(); }
-void StudioEditor::paint (juce::Graphics& g) { g.fillAll (studioTheme().ground); }
+StudioEditor::~StudioEditor()
+{
+    stopTimer(); root.reset();
+    if (&juce::LookAndFeel::getDefaultLookAndFeel() == look.get()) juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
+}
+void StudioEditor::paint (juce::Graphics& g) { g.fillAll (fieldA()); }
 float StudioEditor::effectiveScale() const
 {
     // the scale asked for, unless the window is too small to give the pages their least room at it

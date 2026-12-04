@@ -42,7 +42,7 @@ public:
     SearchPanel (Session& s, std::function<void (const Hit&)> go) : session (s), onGo (std::move (go)), theme (studioTheme())
     {
         addAndMakeVisible (box); box.setTextToShowWhenEmpty ("a name, part of one, a file ...", theme.ink.withAlpha (0.5f));
-        box.setColour (juce::TextEditor::backgroundColourId, theme.ground); box.setColour (juce::TextEditor::textColourId, theme.ink); box.setColour (juce::TextEditor::outlineColourId, theme.ink.withAlpha (0.4f));
+        box.setColour (juce::TextEditor::backgroundColourId, fieldC()); box.setColour (juce::TextEditor::textColourId, theme.ink);
         box.setFont (uiFont (12.0f));
         box.onTextChange = [this] { find(); };
         box.onReturnKey = [this] { if (! hits.empty() && onGo) onGo (hits[(size_t) std::max (0, chosen)]); };
@@ -70,11 +70,11 @@ public:
     }
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground);
+        g.fillAll (fieldB());
         g.setFont (uiFont (10.5f));
         for (int i = 0; i < (int) hits.size() && 40 + i * 20 < getHeight(); ++i)
         {
-            if (i == chosen) { g.setColour (theme.fill); g.fillRect (4, 40 + i * 20, getWidth() - 8, 20); g.setColour (ui::inkFor (theme.fill)); } else g.setColour (theme.ink);
+            if (i == chosen) { g.setColour (accentColour()); g.fillRect (4, 40 + i * 20, getWidth() - 8, 20); g.setColour (onAccent()); } else g.setColour (theme.ink);
             g.drawText (hits[(size_t) i].text, 10, 40 + i * 20, getWidth() - 20, 20, juce::Justification::centredLeft, true);
         }
         if (hits.empty()) { g.setColour (theme.ink.withAlpha (0.6f)); g.drawText ("nothing by that name", 10, 40, getWidth() - 20, 20, juce::Justification::centredLeft); }
@@ -113,12 +113,12 @@ public:
         for (int i = 0; i < (int) e.size(); ++i)
         {
             const bool past = ! e[(size_t) i].now && e[(size_t) i].index < (int) std::count_if (e.begin(), e.end(), [] (auto& x) { return ! x.now; }) && [&] { for (auto& x : e) if (x.now) return e[(size_t) i].index < x.index; return false; }();
-            if (e[(size_t) i].now) { g.setColour (theme.fill); g.fillRect (0, i * rowH, list.getWidth(), rowH); g.setColour (ui::inkFor (theme.fill)); }
+            if (e[(size_t) i].now) { g.setColour (accentColour()); g.fillRect (0, i * rowH, list.getWidth(), rowH); g.setColour (onAccent()); }
             else g.setColour (theme.ink.withAlpha (past ? 0.9f : 0.45f));
             g.drawText (juce::String (i + 1) + ".  " + e[(size_t) i].label + (e[(size_t) i].now ? "   (now)" : juce::String()), 8, i * rowH, list.getWidth() - 16, rowH, juce::Justification::centredLeft, true);
         }
     }
-    void paint (juce::Graphics& g) override { g.fillAll (theme.ground); g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText ("undo history: click a step to go to it (greyed: undone, can be redone)", 8, 4, getWidth() - 16, 18, juce::Justification::centredLeft); }
+    void paint (juce::Graphics& g) override { g.fillAll (fieldB()); g.setColour (theme.ink); g.setFont (nameFont (12.5f, true)); g.drawText ("Undo history", 8, 4, 110, 18, juce::Justification::centredLeft); g.setColour (dimInk()); g.setFont (uiFont (10.0f)); g.drawText ("click a step to go to it (dim: undone, can be redone)", 104, 5, getWidth() - 112, 18, juce::Justification::centredLeft, true); }
     void resized() override { viewport.setBounds (4, 26, getWidth() - 8, getHeight() - 30); refresh(); }
 private:
     void timerCallback() override { refresh(); }
@@ -131,20 +131,20 @@ struct ShortcutSheet : juce::Component
     ShortcutSheet() : theme (studioTheme())
     {
         addAndMakeVisible (box); box.setTextToShowWhenEmpty ("find a key or an action ...", theme.ink.withAlpha (0.5f));
-        box.setColour (juce::TextEditor::backgroundColourId, theme.ground); box.setColour (juce::TextEditor::textColourId, theme.ink); box.setFont (uiFont (12.0f));
+        box.setColour (juce::TextEditor::backgroundColourId, fieldC()); box.setColour (juce::TextEditor::textColourId, theme.ink); box.setFont (uiFont (12.0f));
         box.onTextChange = [this] { repaint(); };
         setSize (620, 560);
     }
     void resized() override { box.setBounds (6, 6, getWidth() - 12, 24); }
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground); const auto q = box.getText().trim().toLowerCase(); int y = 38; g.setFont (uiFont (10.0f));
+        g.fillAll (fieldB()); const auto q = box.getText().trim().toLowerCase(); int y = 38;
         for (auto& [k, w] : shortcutList())
         {
             if (q.isNotEmpty() && ! k.toLowerCase().contains (q) && ! w.toLowerCase().contains (q)) continue;
             if (y > getHeight() - 16) break;
-            g.setColour (theme.fill); g.drawText (k, 10, y, 190, 16, juce::Justification::centredLeft, true);
-            g.setColour (theme.ink); g.drawText (w, 200, y, getWidth() - 210, 16, juce::Justification::centredLeft, true); y += 17;
+            g.setColour (theme.ink); g.setFont (uiFont (10.0f, true)); g.drawText (k, 10, y, 190, 16, juce::Justification::centredLeft, true);
+            g.setColour (theme.ink.withAlpha (0.82f)); g.setFont (nameFont (11.5f)); g.drawText (w, 200, y, getWidth() - 210, 16, juce::Justification::centredLeft, true); y += 17;
         }
     }
     ui::Theme theme; juce::TextEditor box;

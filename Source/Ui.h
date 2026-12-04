@@ -29,6 +29,10 @@ struct Theme
 {
     juce::Colour ground, ink, fill, edge;
     bool mirror = false;   // (unused: the former faltung deep sleeve look; the dark mode draws like faltung)
+    // sndstudio's look (after Lotse): flat fields, nothing slanted, thin flat bars, one orange for "this one". The
+    // plug-ins leave it off and draw as they always did.
+    bool flat = false;
+    juce::Colour accent { 0xfff2a71d }, onAccent { 0xff131311 };
 };
 
 // ---- light / dark ---------------------------------------------------------------------------------
@@ -122,10 +126,14 @@ public:
     TextLink (juce::String t, Theme th) : text (std::move (t)), theme (th) { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override { if (onClick) onClick(); }
-    void setText (juce::String t) { text = std::move (t); repaint(); }
-    void setLit (bool l) { lit = l; repaint(); }
+    void mouseEnter (const juce::MouseEvent&) override { over = true; if (theme.flat) repaint(); }
+    void mouseExit (const juce::MouseEvent&) override { over = false; if (theme.flat) repaint(); }
+    void setText (juce::String t) { if (theme.flat && t == text) return; text = std::move (t); repaint(); }
+    void setLit (bool l) { if (theme.flat && l == lit) return; lit = l; repaint(); }
     std::function<void()> onClick;
     juce::String text; Theme theme; bool lit = false;
+    // (the flat look) accent: lit is the orange block (the page that is open, what is running); warn: lit is red
+    bool accent = false, warn = false, over = false, check = false; float size = 11.0f;
 };
 
 /** After a state restore in a plug-in host: a switch or a choice the host had set to an in-between value (0.47 for

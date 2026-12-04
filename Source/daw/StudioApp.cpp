@@ -211,7 +211,7 @@ public:
             sel->setSize (560, 640);
             juce::DialogWindow::LaunchOptions lo;
             lo.content.setOwned (sel); lo.dialogTitle = "audio and midi settings"; lo.componentToCentreAround = window.get();
-            lo.dialogBackgroundColour = juce::Colour (studioInfo().ground); lo.useNativeTitleBar = true; lo.resizable = true;
+            lo.dialogBackgroundColour = juce::Colour (0xff252321); lo.useNativeTitleBar = true; lo.resizable = true;
             lo.launchAsync();
         }
     }
@@ -225,7 +225,7 @@ private:
     {
     public:
         explicit MainWindow (StudioApp& a)
-            : DocumentWindow (a.getApplicationName(), juce::Colour (studioInfo().ground), DocumentWindow::allButtons), app (a)
+            : DocumentWindow (a.getApplicationName(), juce::Colour (0xff0d0d0c), DocumentWindow::allButtons), app (a)
         {
             setUsingNativeTitleBar (true);
             editor.reset (a.processor->createEditorIfNeeded());

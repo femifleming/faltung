@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 P = {p['code']: p for p in json.load(open(os.path.join(HERE, 'params.json')))}
 FONTS = '../../Resources/fonts'   # (relative: the html sits in docs/manual)
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 
 GROUND = {'kt1': '#c9b53b', 'kt2': '#f4f2ec', 'bd1': '#b88a26', 'sd2': '#9cc788', 'rm3': '#8ec3e6', 'hh4': '#8d9bd6', 'cp6': '#a9bccf',
           'pc7': '#f6c590', 'cl8': '#eef6fa', 'tm9': '#76a582', 'mc3': '#ee8e6e', 'dl4': '#fbfbf8', 'rv5': '#f4f9fb', 'sw6': '#79e04a',
@@ -216,7 +216,7 @@ add(f'''<section class="cover">{chevrons()}
 <svg class="cube" viewBox="0 0 104 112"><polygon points="0,30 52,0 104,30 52,60" fill="#ffe15a"/><polygon points="0,30 52,60 52,112 0,82" fill="#f2c100"/>
 <polygon points="52,60 104,30 104,82 52,112" fill="#d8a800"/><text x="52" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#2a2100" font-family="Inter">faltung</text></svg>
 <div class="ct"><h1>faltung</h1><p class="sub">drums, processes and bass for minimal, microhouse and dubstep</p>
-<p class="ver">manual · version {VERSION} · november 2026</p></div>
+<p class="ver">manual · version {VERSION} · december 2026</p></div>
 <div class="tl">''' + ''.join(f'<div><span class="chip" style="background:{GROUND[c]}"></span><span>01 : {i:02d} : {(i*17)%60:02d}</span><b>{c}</b><span>{e(P[c]["name"])}</span><span>{e(P[c]["blurb"])}</span></div>'
                       for i, c in enumerate(['kt1', 'kt2', 'bd1', 'sd2', 'rm3', 'hh4', 'cp6', 'pc7', 'cl8', 'tm9', 'mc3', 'dl4', 'rv5', 'sw6', 'fl7', 'gl8', 'wb1', 'ms0'])) + '</div></section>')
 

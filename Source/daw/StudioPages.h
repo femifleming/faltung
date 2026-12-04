@@ -32,12 +32,19 @@ public:
     virtual void rebuild() {}
     Ctx& ctx;
     ui::Theme theme = studioTheme();
+    /** the field the page lies on (A: panels; B: lists and boards; C: where the work happens) */
+    virtual juce::Colour background() const { return fieldA(); }
+    /** a panel: the second field, its title (the part before two spaces is the name, the rest a hint), a hairline under it */
     void paintPanel (juce::Graphics& g, juce::Rectangle<int> r, const juce::String& title)
     {
-        g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (r);
-        g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText (title, r.getX() + 8, r.getY() + 4, r.getWidth() - 16, 16, juce::Justification::centredLeft);
-        g.setColour (theme.ink.withAlpha (0.25f)); g.fillRect (r.getX() + 4, r.getY() + 22, r.getWidth() - 8, 1);
+        g.setColour (fieldB()); g.fillRect (r);
+        const auto name = title.upToFirstOccurrenceOf ("  ", false, false), hint = title.fromFirstOccurrenceOf ("  ", false, false).trim();
+        g.setColour (theme.ink); g.setFont (nameFont (13.0f, true)); g.drawText (name, r.getX() + 8, r.getY() + 3, r.getWidth() - 16, 18, juce::Justification::centredLeft);
+        if (hint.isNotEmpty()) { const int nx = r.getX() + 8 + (int) juce::GlyphArrangement::getStringWidth (nameFont (13.0f, true), name) + 14; g.setColour (dimInk()); g.setFont (uiFont (10.0f)); g.drawText (hint, nx, r.getY() + 4, r.getRight() - nx - 8, 16, juce::Justification::centredLeft, true); }
+        g.setColour (hairline()); g.fillRect (r.getX(), r.getY() + 23, r.getWidth(), 1);
     }
+    /** the selected row's mark: a bar of the accent, three wide, at its left */
+    void selBar (juce::Graphics& g, int x, int y, int h) { g.setColour (accentColour()); g.fillRect (x, y, 3, h); }
 };
 
 // =================================================================================================
@@ -60,65 +67,79 @@ public:
     {
         addTrack.setBounds (8, 30, 64, 20); addAudio.setBounds (76, 30, 64, 20); addReturn.setBounds (8, 8, 70, 20); addScene.setBounds (80, 8, 70, 20);
     }
+    juce::Colour background() const override { return fieldB(); }
     void paint (juce::Graphics& g) override
     {
         auto& s = ctx.s;
-        g.setFont (uiFont (11.0f));
+        g.fillAll (background());
         const int nt = (int) s.tracks.size();
         const int cur = s.currentScene.load();
-        // track headers
+        // the scene column and the heads' row lie on the main field
+        g.setColour (fieldA()); g.fillRect (0, 0, left - 6, getHeight()); g.fillRect (0, 0, getWidth(), top - 4);
+        g.setColour (hairline()); g.fillRect (0, top - 4, getWidth(), 1); g.fillRect (left - 6, top - 4, 1, getHeight() - top + 4);
+        // track heads: a square of the track's colour, its name, what plays it
         for (int i = 0; i < nt; ++i)
         {
             auto& t = *s.tracks[(size_t) i];
             const auto r = juce::Rectangle<int> (left + i * colW - scrollX, 8, colW - 4, top - 14);
+            if (r.getRight() < left - 6) continue;
             const bool sel = ctx.selected() == &t;
-            g.setColour (trackColour (t).withAlpha (sel ? 1.0f : 0.75f));
-            if (theme.mirror) g.fillRect (r.getX(), r.getBottom() - 3, r.getWidth(), 3); else g.fillPath (ui::skewRect (r.toFloat().removeFromBottom (12.0f), 0.3f));
-            g.setColour (theme.ink); g.setFont (uiFont (11.0f, sel));
-            g.drawText (t.name, r.withHeight (18), juce::Justification::centredLeft, true);
-            g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.7f));
+            if (sel) { g.setColour (fieldB()); g.fillRect (r.getX() - 2, 0, colW, top - 4); selBar (g, r.getX() - 2, 0, top - 4); }
+            g.setColour (trackColour (t)); g.fillRect (r.getX() + 6, r.getY() + 5, 7, 7);
+            g.setColour (sel ? theme.ink : theme.ink.withAlpha (0.86f)); g.setFont (nameFont (12.5f, sel));
+            g.drawText (t.name, r.withTrimmedLeft (18).withHeight (18), juce::Justification::centredLeft, true);
+            g.setFont (uiFont (9.5f)); g.setColour (dimInk());
             juce::String sub = t.isAudio() ? "audio" : (t.instrument ? t.instrument->name : "no instrument");
             if (t.muted()) sub = "muted"; else if (t.solo.load()) sub = "solo";
-            g.drawText (sub, r.withTrimmedTop (18).withHeight (14), juce::Justification::centredLeft, true);
+            g.drawText (sub, r.withTrimmedLeft (6).withTrimmedTop (19).withHeight (14), juce::Justification::centredLeft, true);
+            // where its pattern is: sixteen small squares, the one that sounds lit
             const int ps = t.playStep.load();
-            if (ps >= 0) { g.setColour (brightColour()); g.fillRect (r.getX() + (ps % 16) * (r.getWidth() / 16), r.getBottom() - 6, 4, 3); }
+            for (int k = 0; k < 16; ++k) { g.setColour (ps >= 0 && ps % 16 == k ? brightColour() : theme.ink.withAlpha (0.14f)); g.fillRect (r.getX() + 6 + k * 5, r.getBottom() - 8, 3, 3); }
         }
-        // scenes
+        // scenes: rows of a board
         for (int sc = 0; sc < visibleScenes && sc < (int) s.scenes->size(); ++sc)
         {
             const auto& scene = (*s.scenes)[(size_t) sc];
             const int y = top + sc * rowH - scrollY;
             if (y + rowH < top || y > getHeight()) continue;
             const bool playing = sc == cur;
-            g.setColour (theme.ink.withAlpha (playing ? 1.0f : 0.8f)); g.setFont (uiFont (11.0f, playing));
-            g.drawText (juce::String (sc + 1), 8, y, 24, rowH, juce::Justification::centredLeft);
-            g.drawText (scene.name, 34, y, left - 70, rowH, juce::Justification::centredLeft, true);
-            g.setColour (playing ? brightColour() : theme.ink.withAlpha (0.6f));
-            juce::Path tri; tri.addTriangle ((float) left - 22.0f, (float) y + 7.0f, (float) left - 22.0f, (float) y + rowH - 7.0f, (float) left - 10.0f, (float) y + rowH * 0.5f);
+            if (playing) { g.setColour (fieldB()); g.fillRect (0, y, left - 6, rowH); selBar (g, 0, y, rowH); }
+            g.setColour (playing ? theme.ink : dimInk()); g.setFont (uiFont (10.5f));
+            g.drawText (juce::String (sc + 1).paddedLeft ('0', 2), 10, y, 22, rowH, juce::Justification::centredLeft);
+            g.setColour (theme.ink.withAlpha (playing ? 1.0f : 0.86f)); g.setFont (nameFont (12.5f, playing));
+            g.drawText (scene.name, 36, y, left - 72, rowH, juce::Justification::centredLeft, true);
+            g.setColour (playing ? accentColour() : theme.ink.withAlpha (0.45f));
+            juce::Path tri; tri.addTriangle ((float) left - 24.0f, (float) y + 7.0f, (float) left - 24.0f, (float) y + rowH - 7.0f, (float) left - 14.0f, (float) y + rowH * 0.5f);
             g.fillPath (tri);
+            g.setColour (theme.ink.withAlpha (0.05f)); g.fillRect (left - 5, y + rowH - 1, getWidth() - left + 5, 1);
             for (int i = 0; i < nt; ++i)
             {
                 auto& t = *s.tracks[(size_t) i];
                 const int p = scene.patternFor (i);
-                auto r = juce::Rectangle<float> ((float) (left + i * colW - scrollX), (float) y + 2.0f, (float) colW - 6.0f, (float) rowH - 4.0f);
+                auto r = juce::Rectangle<float> ((float) (left + i * colW - scrollX), (float) y + 2.0f, (float) colW - 6.0f, (float) rowH - 5.0f);
+                if (r.getRight() < (float) left - 5.0f) continue;
                 const bool live = t.shownPattern.load() == p && p >= 0 && s.playPpq.load() >= 0;
+                const auto tc = trackColour (t);
                 if (p >= 0)
                 {
-                    g.setColour (trackColour (t).withAlpha (live ? 1.0f : 0.55f));
-                    if (theme.mirror) g.fillRect (r.reduced (0.0f, 4.0f)); else g.fillPath (ui::skewRect (r, 0.3f));
-                    g.setColour (ui::inkFor (trackColour (t)));
+                    g.setColour (tint (tc, live)); g.fillRect (r);
+                    if (! live) { g.setColour (tc.withAlpha (0.9f)); g.fillRect (r.getX(), r.getY(), 2.0f, r.getHeight()); }
+                    g.setColour (tintInk (tc, live)); g.setFont (uiFont (10.5f, live));
                     g.drawText (juce::String (p + 1), r, juce::Justification::centred);
                 }
-                else
+                else if (p == -1)
                 {
-                    g.setColour (theme.ink.withAlpha (p == -1 ? 0.5f : 0.18f));
-                    if (theme.mirror) g.fillRect (r.getX(), r.getBottom() - 3.0f, r.getWidth(), 1.0f); else g.strokePath (ui::skewRect (r, 0.3f), juce::PathStrokeType (1.0f));
-                    if (p == -1) { g.setColour (theme.ink.withAlpha (0.6f)); g.fillRect (r.getCentreX() - 3.0f, r.getCentreY() - 3.0f, 6.0f, 6.0f); }
+                    // a stop: a small square
+                    g.setColour (theme.ink.withAlpha (0.2f)); g.drawRect (r, 1.0f);
+                    g.setColour (theme.ink.withAlpha (0.6f)); g.fillRect (r.getCentreX() - 3.0f, r.getCentreY() - 3.0f, 6.0f, 6.0f);
                 }
+                else { g.setColour (theme.ink.withAlpha (0.07f)); g.drawRect (r, 1.0f); }
             }
         }
-        g.setColour (theme.ink.withAlpha (0.7f)); g.setFont (uiFont (10.0f));
-        g.drawText (ui::U ("click a cell: launch that pattern · shift-click: put the track's pattern here · alt-click: stop / keep · right-click: choose · double-click a scene name: rename · keys 1-8 launch scenes"), 8, getHeight() - 22, getWidth() - 16, 16, juce::Justification::centredLeft, true);
+        g.setColour (fieldA()); g.fillRect (0, getHeight() - 26, getWidth(), 26);
+        g.setColour (hairline()); g.fillRect (0, getHeight() - 26, getWidth(), 1);
+        g.setColour (dimInk()); g.setFont (uiFont (10.0f));
+        g.drawText (ui::U ("click a cell: launch that pattern · shift-click: put the track's pattern here · alt-click: stop / keep · right-click: choose · double-click a scene name: rename · keys 1-8 launch scenes"), 10, getHeight() - 22, getWidth() - 20, 16, juce::Justification::centredLeft, true);
     }
     bool hit (juce::Point<int> p, int& track, int& scene) const
     {
@@ -618,7 +639,7 @@ public:
         // time first: the main ruler's labels on the top row, the second ruler (bars, or another time) below, then the markers
         auto& s = ctx.s; const auto la = lanesArea(); const auto& m = meter();
         const double b0 = bar (left), b1 = bar (la.getRight());
-        g.setColour (theme.ink.withAlpha (0.04f)); g.fillRect (left, top, la.getWidth() - left, ruler - top);
+        g.setColour (fieldB()); g.fillRect (left, top, la.getWidth() - left, ruler - top);
         paintTimeRow (g, s.rulerMain.load(), top + 1, true, {});
         std::vector<juce::Rectangle<int>> taken;
         for (auto& mk : *s.markers) { const int px = x (mk.bar); taken.push_back ({ px - 2, top + 14, std::min (110, 8 + (int) (mk.name.length() * 6)) + 4, 11 }); }
@@ -643,7 +664,7 @@ public:
             const int px = x (mk.bar); if (px < left || px > la.getRight()) continue;
             g.setColour (hotColour()); g.fillRect (px, top, 1, ruler - top);
             g.setFont (uiFont (9.0f)); const int w = std::min (110, 8 + (int) (mk.name.length() * 6));
-            g.setColour (theme.ground.withAlpha (0.85f)); g.fillRect (px + 1, top + 14, w, 11);
+            g.setColour (fieldB()); g.fillRect (px + 1, top + 14, w, 11);
             g.setColour (hotColour()); g.drawText (mk.name, px + 3, top + 14, w - 2, 11, juce::Justification::centredLeft, true);
         }
     }
@@ -653,7 +674,7 @@ public:
         const auto& m = meter();
         const auto la = lanesArea();
         const double b0 = bar (left), b1 = bar (la.getRight());
-        g.setColour (theme.ink.withAlpha (0.04f)); g.fillRect (left, top, la.getWidth() - left, ruler - top);
+        g.setColour (fieldB()); g.fillRect (left, top, la.getWidth() - left, ruler - top);
         // ticks: the grid, the beats (stronger on a group's first), the bars
         const double gb = gridBars(), beatPx = m.sigAt (scrollBar * 4.0).beatLen() / 4.0 * pxPerBar;
         eachLine (b0, b1, beatPx >= 5, gb < 1.0 - 1.0e-9 && gb * pxPerBar >= 4 ? gb : 0.0, [&] (double q, int kind)
@@ -726,7 +747,7 @@ public:
             const int px = x (mk.bar); if (px < left || px > la.getRight()) continue;
             g.setColour (hotColour()); g.fillRect (px, top, 1, ruler - top);
             g.setFont (uiFont (9.0f)); const int w = std::min (110, 8 + (int) (mk.name.length() * 6));
-            g.setColour (theme.ground.withAlpha (0.85f)); g.fillRect (px + 1, top + 14, w, 11);
+            g.setColour (fieldB()); g.fillRect (px + 1, top + 14, w, 11);
             g.setColour (hotColour()); g.drawText (mk.name, px + 3, top + 14, w - 2, 11, juce::Justification::centredLeft, true);
         }
     }
@@ -734,13 +755,17 @@ public:
     {
         auto& s = ctx.s;
         const auto la = lanesArea();
+        // the lanes lie on the deepest field (where the work happens); the tool row, the heads' column and the song on the main one
+        g.fillAll (fieldC());
+        g.setColour (fieldA()); g.fillRect (0, 0, la.getWidth(), top); g.fillRect (0, top, left, la.getBottom() - top + sbH);
+        g.setColour (hairline()); g.fillRect (0, top - 1, la.getWidth(), 1); g.fillRect (left, ruler - 1, la.getWidth() - left, 1);
         paintSong (g);
         juce::Graphics::ScopedSaveState clipAll (g);
         g.reduceClipRegion (0, 0, la.getWidth(), getHeight());
         // the toolbar's readout: the grid, and where the mouse is
         snapLink.setLit (s.snap.load()); followLink.setLit (s.follow.load());
         gridLink.setText ("grid " + (timeMode() ? (s.timeGridIndex.load() == 0 ? "adaptive (" + timeGridLabel() + ")" : juce::String (timeline::timeGrids()[(size_t) s.timeGridIndex.load()].name)) : timeline::gridName (s.gridIndex.load(), pxPerBeat())));
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.8f));
+        g.setFont (uiFont (9.5f)); g.setColour (dimInk());
         if (hoverBar >= 0) g.drawText (pos (hoverBar) + "   " + s.formatRuler (s.rulerSub.load() == timeline::RULER_NONE ? (timeMode() ? 0 : 1) : s.rulerSub.load(), hoverBar * 4.0), la.getRight() - 260, 3, 252, 16, juce::Justification::centredRight);
         {
             juce::Graphics::ScopedSaveState rs (g); g.reduceClipRegion (left, top, la.getWidth() - left, ruler - top);
@@ -771,23 +796,24 @@ public:
             juce::Graphics::ScopedSaveState rowClip (g);
             g.reduceClipRegion (0, la.getY(), la.getWidth(), la.getHeight());
             const bool selT = ctx.selected() == &t;
-            g.setColour (theme.ink.withAlpha (selT ? 0.12f : 0.05f)); g.fillRect (0, y, left, laneH - 1);
+            if (selT) { g.setColour (fieldB()); g.fillRect (0, y, left, laneH - 1); selBar (g, 0, y, laneH - 1); }
+            g.setColour (hairline()); g.fillRect (0, y + laneH - 1, left, 1);
             g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (left, y + laneH - 1, la.getWidth() - left, 1);
-            g.setColour (trackColour (t)); g.fillRect (0, y, 4, laneH - 1);
+            g.setColour (trackColour (t)); g.fillRect (10, y + std::min (7, std::max (2, laneH / 2 - 4)), 7, 7);
             const int tg = t.group.load(); const auto* tgr = tg ? s.groupOf (tg) : nullptr;
             if (tgr)
             {
                 // the group: a stripe in its colour, a triangle that folds it (the first track of a folded group is its folder)
-                g.setColour (tgr->colour ? juce::Colour (tgr->colour) : theme.ink.withAlpha (0.5f)); g.fillRect (5, y, 3, laneH - 1);
+                g.setColour (tgr->colour ? juce::Colour (tgr->colour) : theme.ink.withAlpha (0.5f)); g.fillRect (4, y, 2, laneH - 1);
                 juce::Path tri; const float tx = (float) left - 14.0f, ty = (float) y + 6.0f;
                 if (tgr->folded) tri.addTriangle (tx, ty, tx + 7.0f, ty + 4.0f, tx, ty + 8.0f); else tri.addTriangle (tx, ty, tx + 8.0f, ty, tx + 4.0f, ty + 7.0f);
                 g.setColour (theme.ink.withAlpha (0.8f)); g.fillPath (tri);
             }
-            g.setColour (theme.ink); g.setFont (uiFont (11.0f, selT));
-            if (t.isFrozen() && laneH >= 22) { g.setColour (coolColour()); g.setFont (uiFont (8.5f)); g.drawText ("frozen", left - 54, y + laneH - 14, 40, 12, juce::Justification::centredRight); g.setColour (theme.ink); g.setFont (uiFont (11.0f, selT)); }
-            if (tgr && tgr->folded) g.drawText (tgr->name + "  (" + juce::String (groupSize (tg)) + " tracks)", 12, y + 2, left - 30, std::min (16, laneH - 2), juce::Justification::centredLeft, true);
-            else g.drawText (t.name, 12, y + 2, left - (tgr ? 30 : 14), std::min (16, laneH - 2), juce::Justification::centredLeft, true);
-            if (laneH >= 34) { g.setFont (uiFont (9.0f)); g.setColour (theme.ink.withAlpha (0.7f)); g.drawText (tgr && tgr->folded ? juce::String ("folded: ") + t.name + " ..." : (tgr ? tgr->name + " / " : juce::String()) + (t.isAudio() ? "audio" : (t.instrument ? t.instrument->name : "")), 12, y + 18, left - 16, 14, juce::Justification::centredLeft, true); }
+            g.setColour (selT ? theme.ink : theme.ink.withAlpha (0.86f)); g.setFont (nameFont (12.5f, selT));
+            if (t.isFrozen() && laneH >= 22) { g.setColour (coolColour()); g.setFont (uiFont (8.5f)); g.drawText ("frozen", left - 54, y + laneH - 14, 40, 12, juce::Justification::centredRight); g.setColour (selT ? theme.ink : theme.ink.withAlpha (0.86f)); g.setFont (nameFont (12.5f, selT)); }
+            if (tgr && tgr->folded) g.drawText (tgr->name + "  (" + juce::String (groupSize (tg)) + " tracks)", 22, y + 2, left - 40, std::min (16, laneH - 2), juce::Justification::centredLeft, true);
+            else g.drawText (t.name, 22, y + 2, left - (tgr ? 40 : 24), std::min (16, laneH - 2), juce::Justification::centredLeft, true);
+            if (laneH >= 34) { g.setFont (uiFont (9.0f)); g.setColour (dimInk()); g.drawText (tgr && tgr->folded ? juce::String ("folded: ") + t.name + " ..." : (tgr ? tgr->name + " / " : juce::String()) + (t.isAudio() ? "audio" : (t.instrument ? t.instrument->name : "")), 22, y + 19, left - 26, 14, juce::Justification::centredLeft, true); }
             g.reduceClipRegion (left, la.getY(), la.getWidth() - left, la.getHeight());
             const double vis0 = bar (left), vis1 = bar (la.getRight());
             for (auto& c : *t.clips)
@@ -797,15 +823,15 @@ public:
                 r = r.getIntersection (juce::Rectangle<float> ((float) left - 4.0f, (float) y, (float) la.getWidth() + 8.0f, (float) laneH));
                 const bool live = ! c.muted && s.mode.load() == (int) PlayMode::Arrange && t.shownPattern.load() == c.pattern && s.currentBar() >= c.startBar && s.currentBar() < c.startBar + c.bars && s.playPpq.load() >= 0;
                 const auto cc = c.colour ? juce::Colour (c.colour) : trackColour (t);
-                g.setColour (cc.withAlpha (c.muted ? 0.18f : live ? 1.0f : 0.6f));
-                if (theme.mirror) g.fillRect (r); else g.fillPath (ui::skewRect (r, 0.15f));
-                if (isSelected ({ t.uid, c.id, false })) { g.setColour (brightColour()); g.drawRect (r, 2.0f); }
+                g.setColour (tint (cc, live, c.muted)); g.fillRect (r);
+                if (! live) { g.setColour (cc.withAlpha (c.muted ? 0.35f : 0.9f)); g.fillRect (r.getX(), r.getY(), r.getWidth(), 2.0f); }
+                if (isSelected ({ t.uid, c.id, false })) { g.setColour (accentColour()); g.drawRect (r, 2.0f); }
                 if (c.notes && ! c.notes->empty() && r.getHeight() > 12)
                 {
                     // its notes, small: the clip's pitch range top to bottom
                     int lo = 127, hi = 0; for (auto& nt : *c.notes) { lo = std::min (lo, nt.pitch); hi = std::max (hi, nt.pitch); }
                     const float top = r.getY() + 13.0f, h = std::max (4.0f, r.getHeight() - 16.0f), span = (float) std::max (1, hi - lo + 1);
-                    g.setColour (ui::inkFor (cc).withAlpha (c.muted ? 0.3f : 0.85f));
+                    g.setColour (live ? ui::inkFor (cc).withAlpha (0.85f) : cc.withAlpha (c.muted ? 0.4f : 1.0f));
                     for (auto& nt : *c.notes)
                     {
                         const double b0 = c.startBar + (nt.beat - c.offset) / 4.0, b1 = b0 + nt.len / 4.0;
@@ -814,10 +840,10 @@ public:
                         g.fillRect (nx0, top + h - (float) (nt.pitch - lo + 1) / span * h, std::max (1.0f, nx1 - nx0 - 1.0f), std::max (1.5f, h / span - 0.5f));
                     }
                 }
-                g.setColour (ui::inkFor (cc).withAlpha (c.muted ? 0.5f : 1.0f)); g.setFont (uiFont (10.0f));
+                g.setColour (tintInk (cc, live).withAlpha (c.muted ? 0.5f : 1.0f)); g.setFont (uiFont (10.0f));
                 juce::String label = c.notes ? (c.name.isNotEmpty() ? c.name : juce::String ("notes")) + " (" + juce::String (c.notes->size()) + ")"
                                              : c.name.isNotEmpty() ? c.name + "  p" + juce::String (c.pattern + 1) : "p" + juce::String (c.pattern + 1); if (c.offset > 1.0e-9) label << " +" << timeline::formatLength (c.offset).fromFirstOccurrenceOf (".", false, false); if (c.muted) label << " (muted)";
-                g.drawText (label, r.reduced (4.0f, 0.0f).withHeight (std::min (r.getHeight(), 16.0f)), juce::Justification::centredLeft, true);
+                g.drawText (label, r.reduced (5.0f, 0.0f).withTrimmedTop (2.0f).withHeight (std::min (r.getHeight() - 2.0f, 15.0f)), juce::Justification::centredLeft, true);
                 if (! c.envs.empty()) paintEnvs (g, { t.uid, c.id, false });
             }
             for (auto& c : *t.aclips)
@@ -835,9 +861,10 @@ public:
                 auto full = juce::Rectangle<float> ((float) xd (c.startBar), (float) y + 3.0f, (float) (c.bars * pxPerBar) - 1.0f, (float) laneH - 6.0f);
                 auto r = full.getIntersection (juce::Rectangle<float> ((float) left - 4.0f, (float) y, (float) la.getWidth() + 8.0f, (float) laneH));
                 const auto cc = c.colour ? juce::Colour (c.colour) : trackColour (t);
-                g.setColour (cc.withAlpha (c.muted ? 0.12f : 0.35f)); g.fillRect (r);
-                if (! c.muted) drawWave (g, c, full, r, ui::inkFor (theme.ground));
-                g.setColour (isSelected ({ t.uid, c.id, true }) ? brightColour() : cc); g.drawRect (r, isSelected ({ t.uid, c.id, true }) ? 2.0f : 1.0f);
+                g.setColour (tint (cc, false, c.muted)); g.fillRect (r);
+                if (! c.muted) drawWave (g, c, full, r, theme.ink);
+                g.setColour (cc.withAlpha (c.muted ? 0.35f : 0.9f)); g.fillRect (r.getX(), r.getY(), r.getWidth(), 2.0f);
+                if (isSelected ({ t.uid, c.id, true })) { g.setColour (accentColour()); g.drawRect (r, 2.0f); }
                 // the fades, and their handles at the top corners
                 const double secPerBar = 4.0 * 60.0 / s.tempo();
                 const float fi = (float) (c.fadeIn / secPerBar * pxPerBar), fo = (float) (c.fadeOut / secPerBar * pxPerBar);
@@ -890,7 +917,7 @@ public:
                 if (takeN > 1) label << "  take " << takeK << " of " << takeN;
                 if (std::abs (c.gain - 1.0f) > 1.0e-4f) label << "  " << juce::String (juce::Decibels::gainToDecibels (c.gain), 1) << " db";
                 if (c.muted) label << " (muted)";
-                g.drawText (label, r.reduced (5.0f, 0.0f).withHeight (12.0f).translated (0.0f, 4.0f), juce::Justification::centredLeft, true);
+                g.drawText (label, r.reduced (5.0f, 0.0f).withHeight (12.0f).translated (0.0f, 5.0f), juce::Justification::centredLeft, true);
                 if (! c.envs.empty()) paintEnvs (g, { t.uid, c.id, true });
             }
         }
@@ -900,7 +927,7 @@ public:
         {
             const auto sa = scrollArea();
             const double total = std::max (s.projectBars() + 8.0, scrollBar + visibleBars());
-            g.setColour (theme.ink.withAlpha (0.08f)); g.fillRect (sa);
+            g.setColour (fieldA()); g.fillRect (sa); g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (sa);
             const int tx = sa.getX() + (int) (sa.getWidth() * scrollBar / total), tw = std::max (12, (int) (sa.getWidth() * visibleBars() / total));
             g.setColour (theme.ink.withAlpha (dragMode == DragMode::Scroll ? 0.6f : 0.35f)); g.fillRect (tx, sa.getY() + 2, tw, sa.getHeight() - 4);
         }
@@ -908,7 +935,7 @@ public:
         const double cb = s.currentBar();
         if (xd (cb) >= left && xd (cb) <= la.getRight()) { g.setColour (brightColour()); g.fillRect (x (cb), top, 1, la.getBottom() - top); }
         paintLanes (g);
-        g.setColour (theme.ink.withAlpha (0.25f)); g.fillRect (left - 1, top, 1, la.getBottom() - top);
+        g.setColour (hairline()); g.fillRect (left - 1, top, 1, la.getBottom() - top);
         if (ctx.status && hoverBar >= 0) ctx.status (ui::U ("arrange: click a clip: select (shift: add) · drag: move (cmd: free, alt: copy) · edges: trim · top corners: fades · drag empty space: select · cmd+c x v d: copy cut paste duplicate · cmd+t: split · delete · = -: zoom · z: zoom to selection · ←→: move by the grid · [ ]: markers"));
     }
     void drawWave (juce::Graphics& g, const AudioClip& c, juce::Rectangle<float> full, juce::Rectangle<float> vis, juce::Colour ink)
@@ -953,22 +980,24 @@ public:
     {
         auto& s = ctx.s;
         const auto aa = autoArea();
-        g.setColour (theme.ground); g.fillRect (aa);
-        g.setColour (theme.ink.withAlpha (0.25f)); g.fillRect (aa.getX(), aa.getY(), aa.getWidth(), 1);
+        g.setColour (fieldA()); g.fillRect (aa);
+        g.setColour (hairline()); g.fillRect (aa.getX(), aa.getY(), aa.getWidth(), 1);
         auto targets = laneTargets();
         const int lh = 52;
         g.setFont (uiFont (10.0f));
         const int fits = std::max (1, (aa.getHeight() - 26 - 22) / lh);
         laneScroll = juce::jlimit (0, std::max (0, (int) targets.size() - fits), laneScroll);
-        if ((int) targets.size() > fits) { g.setColour (theme.ink.withAlpha (0.7f)); g.drawText ("lanes " + juce::String (laneScroll + 1) + "-" + juce::String (laneScroll + fits) + " of " + juce::String (targets.size()) + "  (scroll)", 76, aa.getY() + 4, 220, 18, juce::Justification::centredLeft); }
+        if ((int) targets.size() > fits) { g.setColour (dimInk()); g.drawText ("lanes " + juce::String (laneScroll + 1) + "-" + juce::String (laneScroll + fits) + " of " + juce::String (targets.size()) + "  (scroll)", 76, aa.getY() + 4, 220, 18, juce::Justification::centredLeft); }
         for (int i = laneScroll; i < (int) targets.size() && i < laneScroll + fits; ++i)
         {
             const int y = aa.getY() + 26 + (i - laneScroll) * lh;
             auto l = s.lane (targets[(size_t) i]);
             if (! l) continue;
-            g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (0, y, aa.getWidth(), lh - 2);
-            g.setColour (theme.ink); g.drawText (s.targetName (targets[(size_t) i]), 8, y + 2, left - 12, 14, juce::Justification::centredLeft, true);
-            g.setColour (theme.ink.withAlpha (0.6f)); g.drawText (l->enabled ? "on" : "off", 8, y + 18, 40, 14, juce::Justification::centredLeft);
+            g.setColour (fieldC()); g.fillRect (left, y, aa.getWidth() - left, lh - 2);
+            g.setColour (hairline()); g.fillRect (0, y + lh - 2, left, 1);
+            g.setColour (theme.ink); g.drawText (s.targetName (targets[(size_t) i]), 10, y + 2, left - 14, 14, juce::Justification::centredLeft, true);
+            drawSquare (g, 10.0f, (float) y + 25.0f, l->enabled, l->enabled ? theme.ink : dimInk(), 7.0f);
+            g.setColour (dimInk()); g.drawText (l->enabled ? "on" : "off", 22, y + 18, 40, 14, juce::Justification::centredLeft);
             juce::Graphics::ScopedSaveState ss (g);
             g.reduceClipRegion (left, y, aa.getWidth() - left, lh);
             if (pxPerBeat() >= 6) eachLine (bar (left), bar (aa.getWidth()), true, 0.0, [&] (double q, int) { g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (x (q), y, 1, lh - 2); });
@@ -989,12 +1018,12 @@ public:
                 const float px = (float) xd (b), yy = (float) y + (float) (lh - 6) - pt.value * (float) (lh - 10);
                 const int ki = (int) (&pt - &l->pts[0]);
                 const bool sp = selLane == targets[(size_t) i] && std::find (selPts.begin(), selPts.end(), ki) != selPts.end();
-                g.setColour (brightColour()); g.fillEllipse (px - 3.0f, yy - 3.0f, 6.0f, 6.0f);
-                if (sp) { g.setColour (hotColour()); g.drawEllipse (px - 6.0f, yy - 6.0f, 12.0f, 12.0f, 2.0f); }
+                g.setColour (brightColour()); g.fillRect (px - 2.5f, yy - 2.5f, 5.0f, 5.0f);
+                if (sp) { g.setColour (accentColour()); g.drawRect (px - 5.5f, yy - 5.5f, 11.0f, 11.0f, 1.5f); }
             }
         }
         if (dragMode == DragMode::PointBand) { const auto r = juce::Rectangle<int> (bandA, bandB); g.setColour (brightColour().withAlpha (0.12f)); g.fillRect (r); g.setColour (brightColour().withAlpha (0.7f)); g.drawRect (r, 1); }
-        if (targets.empty()) { g.setColour (theme.ink.withAlpha (0.6f)); g.drawText (ui::U ("automation: right-click any control → automate it on the timeline, or + lane · click: a point · shift-drag: draw freehand · alt-drag a point: its curve · cmd-click / cmd-drag: select points (drag them together, right-click for more)"), left + 8, aa.getY() + 6, aa.getWidth() - left - 16, 16, juce::Justification::centredLeft, true); }
+        if (targets.empty()) { g.setColour (dimInk()); g.drawText (ui::U ("automation: right-click any control → automate it on the timeline, or + lane · click: a point · shift-drag: draw freehand · alt-drag a point: its curve · cmd-click / cmd-drag: select points (drag them together, right-click for more)"), left + 8, aa.getY() + 6, aa.getWidth() - left - 16, 16, juce::Justification::centredLeft, true); }
     }
     void laneMenu()
     {
@@ -1026,8 +1055,9 @@ public:
     {
         auto& s = ctx.s;
         const auto sa = songArea();
-        g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (sa);
-        g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText ("song", sa.getX() + 8, sa.getY() + 30, 80, 16, juce::Justification::centredLeft);
+        g.setColour (fieldA()); g.fillRect (sa);
+        g.setColour (hairline()); g.fillRect (sa.getX(), sa.getY(), 1, sa.getHeight());
+        g.setColour (theme.ink); g.setFont (nameFont (13.0f, true)); g.drawText ("Song", sa.getX() + 10, sa.getY() + 29, 80, 18, juce::Justification::centredLeft);
         g.setFont (uiFont (10.0f));
         double b = 0;
         const int cur = s.currentScene.load();
@@ -1036,13 +1066,16 @@ public:
             const auto& e = (*s.song)[(size_t) i];
             const int y = sa.getY() + 50 + i * 20;
             const bool live = s.mode.load() == (int) PlayMode::Song && e.scene == cur && s.currentBar() >= b && s.currentBar() < b + e.bars;
-            g.setColour (theme.ink.withAlpha (live ? 1.0f : 0.8f)); g.setFont (uiFont (10.0f, live));
+            if (live) { g.setColour (fieldB()); g.fillRect (sa.getX() + 1, y, sa.getWidth() - 1, 19); selBar (g, sa.getX() + 1, y, 19); }
             const juce::String nm = e.scene >= 0 && e.scene < (int) s.scenes->size() ? (*s.scenes)[(size_t) e.scene].name : "-";
-            g.drawText (juce::String (i + 1) + ". " + nm, sa.getX() + 8, y, sa.getWidth() - 80, 18, juce::Justification::centredLeft, true);
+            g.setColour (live ? theme.ink : dimInk()); g.setFont (uiFont (10.0f)); g.drawText (juce::String (i + 1).paddedLeft ('0', 2), sa.getX() + 10, y, 20, 18, juce::Justification::centredLeft);
+            g.setColour (theme.ink.withAlpha (live ? 1.0f : 0.86f)); g.setFont (nameFont (12.0f, live));
+            g.drawText (nm, sa.getX() + 32, y, sa.getWidth() - 104, 18, juce::Justification::centredLeft, true);
+            g.setFont (uiFont (10.0f)); g.setColour (live ? theme.ink : dimInk());
             g.drawText (juce::String (e.bars) + " bars", sa.getRight() - 70, y, 62, 18, juce::Justification::centredRight);
             b += e.bars;
         }
-        g.setColour (theme.ink.withAlpha (0.6f)); g.drawText (juce::String (b) + " bars  " + juce::String (s.secondsAt (meter().barStart ((long long) b)) / 60.0, 1) + " min", sa.getX() + 8, sa.getBottom() - 40, sa.getWidth() - 16, 16, juce::Justification::centredLeft);
+        g.setFont (uiFont (10.0f)); g.setColour (dimInk()); g.drawText (juce::String (b) + " bars  " + juce::String (s.secondsAt (meter().barStart ((long long) b)) / 60.0, 1) + " min", sa.getX() + 8, sa.getBottom() - 40, sa.getWidth() - 16, 16, juce::Justification::centredLeft);
         g.drawText (ui::U ("click: scene · drag: bars · right-click: remove"), sa.getX() + 8, sa.getBottom() - 22, sa.getWidth() - 16, 16, juce::Justification::centredLeft, true);
     }
 
@@ -2027,7 +2060,7 @@ public:
             }
             void add (ValueRow* r) { rows.push_back (r); owned.add (r); addAndMakeVisible (r); }
             void resized() override { int y = 22; for (auto* r : rows) { r->setBounds (8, y, getWidth() - 16, 18); y += 20; } }
-            void paint (juce::Graphics& g) override { g.fillAll (studioTheme().ground.brighter (0.12f)); g.setColour (studioTheme().ink); g.setFont (uiFont (11.0f, true)); g.drawText ("clip", 8, 4, 200, 16, juce::Justification::centredLeft); }
+            void paint (juce::Graphics& g) override { g.fillAll (fieldB()); g.setColour (studioTheme().ink); g.setFont (nameFont (12.5f, true)); g.drawText ("clip", 8, 4, 200, 16, juce::Justification::centredLeft); }
             Session& session; Track& track; int clipId; std::vector<ValueRow*> rows; juce::OwnedArray<ValueRow> owned;
             ValueRow *gain = nullptr, *fin = nullptr, *fout = nullptr, *pitch = nullptr, *mode = nullptr, *stretch = nullptr, *offset = nullptr, *rev = nullptr, *loop = nullptr, *mute = nullptr;
         };
@@ -2135,7 +2168,7 @@ public:
     }
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground); g.setColour (theme.ink.withAlpha (0.3f)); g.drawRect (getLocalBounds());
+        g.fillAll (fieldB()); g.setColour (theme.ink.withAlpha (0.22f)); g.drawRect (getLocalBounds()); g.setColour (accentColour()); g.fillRect (0, 0, getWidth(), 2);
         g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText ("rules between tracks", 8, 6, 300, 16, juce::Justification::centredLeft);
         g.setFont (uiFont (9.0f)); g.setColour (theme.ink.withAlpha (0.7f));
         g.drawText (ui::U ("click a part to change it · the last two: how often it applies, how close in time counts as together"), 8, 22, getWidth() - 16, 14, juce::Justification::centredLeft);
@@ -2548,7 +2581,7 @@ public:
                 else { f.chance = v ("chance"); f.vel = v ("vel"); f.spread = v ("spread"); }
                 session.setMidiFx (track, all);
             }
-            void paint (juce::Graphics& g) override { g.fillAll (studioTheme().ground); g.setColour (studioTheme().ink); g.setFont (uiFont (11.0f, true)); g.drawText (midiFxName ((*track.midiFx)[(size_t) std::min (idx, (int) track.midiFx->size() - 1)].kind), 8, 4, getWidth() - 16, 16, juce::Justification::centredLeft); }
+            void paint (juce::Graphics& g) override { g.fillAll (fieldB()); g.setColour (studioTheme().ink); g.setFont (nameFont (12.5f, true)); g.drawText (midiFxName ((*track.midiFx)[(size_t) std::min (idx, (int) track.midiFx->size() - 1)].kind), 8, 4, getWidth() - 16, 16, juce::Justification::centredLeft); }
             void resized() override { int y = 24; for (auto& [k, r] : rows) { r->setBounds (8, y, getWidth() - 16, 18); y += 20; } }
             Session& session; Track& track; int idx;
             std::vector<std::pair<juce::String, ValueRow*>> rows; juce::OwnedArray<ValueRow> owned;
@@ -2745,10 +2778,21 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto* t = ctx.selected();
-        g.setFont (uiFont (11.0f, true)); g.setColour (theme.ink);
-        g.drawText (t ? t->name + ui::U ("  ·  ") + (t->isAudio() ? "audio track" : (t->instrument ? t->instrument->name : "no instrument")) : "no track selected", 8, 6, 400, 18, juce::Justification::centredLeft, true);
-        g.setFont (uiFont (11.0f, true)); g.drawText ("step " + juce::String (selectedStep + 1), 236 + 470, 240, 100, 16, juce::Justification::centredLeft);
-        g.drawText ("devices", 90, 366, 200, 18, juce::Justification::centredLeft);
+        g.fillAll (background());
+        // the steps lie on the deepest field (where the work happens); the track's settings and the step's on the main one
+        g.setColour (fieldC()); g.fillRect (228, 26, getWidth() - 228, 172);
+        g.setColour (hairline()); g.fillRect (228, 26, 1, 334); g.fillRect (0, 360, getWidth(), 1);
+        g.setColour (theme.ink);
+        if (t)
+        {
+            g.setColour (trackColour (*t)); g.fillRect (9, 11, 8, 8);
+            g.setColour (theme.ink); g.setFont (nameFont (14.0f, true)); g.drawText (t->name, 24, 5, 190, 20, juce::Justification::centredLeft, true);
+            const int nw = std::min (190, (int) juce::GlyphArrangement::getStringWidth (nameFont (14.0f, true), t->name));
+            g.setFont (uiFont (10.0f)); g.setColour (dimInk()); g.drawText (t->isAudio() ? "audio track" : (t->instrument ? t->instrument->name : "no instrument"), 24 + nw + 12, 6, 300, 18, juce::Justification::centredLeft, true);
+        }
+        else { g.setFont (nameFont (14.0f, true)); g.drawText ("no track selected", 8, 5, 400, 20, juce::Justification::centredLeft, true); }
+        g.setColour (theme.ink); g.setFont (uiFont (10.5f, true)); g.drawText ("step " + juce::String (selectedStep + 1), 236 + 470, 240, 100, 16, juce::Justification::centredLeft);
+        g.setFont (nameFont (13.0f, true)); g.drawText ("Devices", 96, 365, 200, 20, juce::Justification::centredLeft);
         if (! t) return;
         auto p = t->patternAt (t->pattern.load());
         const int len = p ? p->length : 16;
@@ -2757,21 +2801,27 @@ public:
         const int playing = t->playStep.load();
         const juce::Colour col = trackColour (*t);
         // page tabs
-        for (int k = 0; k < pages; ++k) { g.setColour (k == page ? theme.ink : theme.ink.withAlpha (0.4f)); g.drawText ("page " + juce::String (k + 1), 236 + k * 60, 34, 56, 16, juce::Justification::centredLeft); }
+        g.setFont (uiFont (10.5f));
+        for (int k = 0; k < pages; ++k)
+        {
+            const juce::Rectangle<int> r (236 + k * 60, 33, 54, 17);
+            if (k == page && pages > 1) { g.setColour (accentColour()); g.fillRect (r); }
+            g.setColour (k == page ? (pages > 1 ? onAccent() : theme.ink) : dimInk()); g.drawText ("page " + juce::String (k + 1), r, pages > 1 ? juce::Justification::centred : juce::Justification::centredLeft);
+        }
         g.setFont (uiFont (9.0f));
         for (int k = 0; k < 16; ++k)
         {
             const int i = page * 16 + k;
             auto c = cell (k);
-            g.setColour (theme.ink.withAlpha (0.75f)); g.drawText (juce::String (i + 1), c.withHeight (12.0f).translated (0, -14), juce::Justification::centredLeft);
-            if (i >= len) { g.setColour (theme.ink.withAlpha (0.12f)); g.strokePath (ui::skewRect (c, 0.12f), juce::PathStrokeType (1.0f)); continue; }
+            g.setColour (i % 4 == 0 ? theme.ink.withAlpha (0.8f) : dimInk()); g.drawText (juce::String (i + 1), c.withHeight (12.0f).translated (0, -14), juce::Justification::centredLeft);
+            if (i >= len) { g.setColour (theme.ink.withAlpha (0.06f)); g.drawRect (c, 1.0f); continue; }
             const Step st = p ? p->s[(size_t) i] : Step();
             if (st.on)
             {
                 auto r = c.translated (st.micro * c.getWidth() * 0.25f, 0.0f);
                 const float a = 0.35f + 0.65f * st.vel;
-                auto shape = ui::skewRect (r, 0.12f);
-                g.setColour (col.withAlpha (a));
+                auto shape = box (r, 0.12f);
+                g.setColour (col.withAlpha (0.25f + 0.75f * a));
                 if (st.prob < 0.999f) { g.strokePath (shape, juce::PathStrokeType (1.2f)); juce::Graphics::ScopedSaveState ss (g); g.reduceClipRegion (r.withTrimmedTop (r.getHeight() * (1.0f - st.prob)).expanded (8, 0).toNearestInt()); g.fillPath (shape); }
                 else g.fillPath (shape);
                 g.setColour (ui::inkFor (col).withAlpha (0.9f)); g.setFont (uiFont (9.0f));
@@ -2790,19 +2840,19 @@ public:
             }
             else
             {
-                g.setColour (theme.ink.withAlpha (0.22f)); g.strokePath (ui::skewRect (c, 0.12f), juce::PathStrokeType (1.0f));
+                g.setColour (theme.ink.withAlpha (i % 4 == 0 ? 0.09f : 0.045f)); g.fillRect (c);
                 if (std::abs (st.dur - 1.0f) > 1.0e-4f) { g.setColour (theme.ink.withAlpha (0.6f)); g.setFont (uiFont (9.0f)); g.drawText ("t x" + juce::String (st.dur, 2), c.reduced (4.0f, 6.0f), juce::Justification::topLeft); }
             }
-            if (i == selectedStep) { g.setColour (brightColour()); g.strokePath (ui::skewRect (c.expanded (1.0f), 0.12f), juce::PathStrokeType (1.5f)); }
-            if (i == playing) { g.setColour (brightColour()); g.fillRect (c.getX(), c.getBottom() + 2.0f, c.getWidth(), 2.0f); }
+            if (i == selectedStep) { g.setColour (accentColour()); g.drawRect (c.expanded (2.0f), 2.0f); }
+            if (i == playing) { g.setColour (brightColour()); g.fillRect (c.getX(), c.getBottom() + 3.0f, c.getWidth(), 2.0f); }
         }
         // the pitch lane
         {
             int lo, hi; laneRange (t, lo, hi); const int n = t->scale ? t->scale->size() : 12;
             const float x0 = cell (0).getX(), x1 = cell (15).getRight();
-            g.setColour (theme.ink.withAlpha (0.05f)); g.fillRect (x0, laneTop, x1 - x0, laneBottom - laneTop);
-            for (int d = lo; d <= hi; d += n) { g.setColour (theme.ink.withAlpha (d == 0 ? 0.45f : 0.2f)); g.fillRect (x0, laneY (t, d), x1 - x0, 1.0f); }
-            g.setColour (theme.ink.withAlpha (0.7f)); g.setFont (uiFont (8.5f));
+            g.setColour (theme.ink.withAlpha (0.04f)); g.fillRect (x0, laneTop, x1 - x0, laneBottom - laneTop);
+            for (int d = lo; d <= hi; d += n) { g.setColour (theme.ink.withAlpha (d == 0 ? 0.32f : 0.13f)); g.fillRect (x0, laneY (t, d), x1 - x0, 1.0f); }
+            g.setColour (dimInk()); g.setFont (uiFont (8.5f));
             g.drawText ("pitch lane: " + (t->scale ? t->scale->name : juce::String ("semitones")), (int) x1 - 264, (int) laneBottom - 11, 260, 11, juce::Justification::centredRight, true);
             for (int k = 0; k < 16; ++k)
             {
@@ -2813,7 +2863,7 @@ public:
                 if (i == selectedStep) { g.setColour (theme.ink); g.drawText (juce::String (st.pitch), c.withY (laneTop).withHeight (11.0f).toNearestInt(), juce::Justification::centredRight); }
             }
         }
-        g.setColour (theme.ink.withAlpha (0.7f)); g.setFont (uiFont (9.5f));
+        g.setColour (dimInk()); g.setFont (uiFont (9.5f));
         g.drawText (ui::U ("pitch lane: click or drag across it to set the steps' degrees · click: on / off and select · drag up / down: velocity · drag across: paint · shift-drag: micro · alt-click: chance · right-click: ratchet · right-click a slider below: map an lfo / random / gate, automate, midi, key, macro"), 236, 182, getWidth() - 244, 14, juce::Justification::centredLeft, true);
         // the evolving copy: steps that have drifted from what is written carry a mark
         if (t->evolve.load() > 0.0005f)
@@ -2888,11 +2938,11 @@ public:
     {
         const auto t = studioTheme(); auto b = getLocalBounds().toFloat().reduced (2.0f);
         const float cy = b.getCentreY();
-        g.setColour (active ? hotColour() : t.ink);
-        g.drawEllipse (b.getX() + 2.0f, cy - 5.0f, 10.0f, 10.0f, 1.4f);
-        if (count > 0) g.fillEllipse (b.getX() + 4.5f, cy - 2.5f, 5.0f, 5.0f);
+        g.setColour (active ? accentColour() : t.ink.withAlpha (count > 0 ? 1.0f : 0.7f));
+        g.drawRect (b.getX() + 2.0f, cy - 4.5f, 9.0f, 9.0f, 1.0f);
+        if (count > 0) g.fillRect (b.getX() + 4.5f, cy - 2.0f, 4.0f, 4.0f);
         juce::Path p; p.startNewSubPath (b.getX() + 13.0f, cy); p.lineTo (b.getX() + 24.0f, cy); p.startNewSubPath (b.getX() + 20.0f, cy - 4.0f); p.lineTo (b.getX() + 24.0f, cy); p.lineTo (b.getX() + 20.0f, cy + 4.0f);
-        g.strokePath (p, juce::PathStrokeType (1.4f));
+        g.strokePath (p, juce::PathStrokeType (1.0f));
         g.setFont (uiFont (10.5f)); g.drawText (count > 0 ? "route (" + juce::String (count) + ")" : juce::String ("route"), b.withTrimmedLeft (30.0f), juce::Justification::centredLeft, true);
     }
     void mouseDown (const juce::MouseEvent&) override { dragged = false; }
@@ -2959,9 +3009,9 @@ public:
     void paint (juce::Graphics& g) override
     {
         const auto t = studioTheme();
-        g.fillAll (t.ground.brighter (t.mirror ? 0.25f : 0.14f)); g.setColour (t.ink); g.drawRect (getLocalBounds(), 1);
-        g.setFont (uiFont (11.0f, true)); g.drawText ("route " + src.name + " (" + juce::String (src.width.load()) + " ch)" + ui::U (" → ") + dst.name + " (" + juce::String (dst.width.load()) + " ch)", 8, 6, getWidth() - 16, 16, juce::Justification::centredLeft, true);
-        g.setFont (uiFont (10.5f));
+        g.fillAll (fieldC()); g.setColour (t.ink.withAlpha (0.22f)); g.drawRect (getLocalBounds(), 1); g.setColour (accentColour()); g.fillRect (0, 0, getWidth(), 2);
+        g.setColour (t.ink); g.setFont (nameFont (12.5f, true)); g.drawText ("route " + src.name + " (" + juce::String (src.width.load()) + " ch)" + ui::U (" → ") + dst.name + " (" + juce::String (dst.width.load()) + " ch)", 8, 6, getWidth() - 16, 16, juce::Justification::centredLeft, true);
+        g.setFont (uiFont (10.5f)); g.setColour (dimInk());
         g.drawText (feedback ? ui::U ("how many channels?  ·  this closes a loop: a feedback route, one buffer late, limited") : juce::String ("how many channels?"), 8, 26, getWidth() - 16, 16, juce::Justification::centredLeft, true);
     }
     Session& session; Track& src; Track& dst;
@@ -3012,7 +3062,7 @@ public:
         key.onClick = [this] { keyMenu(); };
         bounce.onClick = [this] { bounceMenu(); };
         autoMaster.onClick = [this] { if (onAutoMaster) onAutoMaster(); };
-        mute.setTooltip ("mute (m)"); solo.setTooltip ("solo (s)"); toMaster.setTooltip ("to master: off, the track only feeds its routes and its own output channels");
+        toMaster.check = true; mute.setTooltip ("mute (m)"); solo.setTooltip ("solo (s)"); toMaster.setTooltip ("to master: off, the track only feeds its routes and its own output channels");
         width.setTooltip ("how many channels this track has (1 - 64): reads > makes / width");
         out.setTooltip ("its own output channels (multi-out), and pre / post fader sends");
         key.setTooltip ("the track the sidechain devices on this track listen to");
@@ -3165,11 +3215,12 @@ public:
     void paint (juce::Graphics& g) override
     {
         const bool sel = ctx.selected() == &track;
-        g.setColour (theme.ink.withAlpha (sel ? 0.12f : 0.05f)); g.fillRect (getLocalBounds().reduced (1, 0));
-        g.setColour (trackColour (track)); g.fillRect (0, 0, getWidth(), 4);
-        g.setColour (theme.ink); g.setFont (uiFont (11.5f, sel));
-        g.drawText (track.name, 6, 8, getWidth() - 12, 16, juce::Justification::centredLeft, true);
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.75f));
+        g.setColour (sel ? fieldB() : track.isMaster() || track.isReturn() ? fieldA().interpolatedWith (fieldB(), 0.45f) : fieldA()); g.fillRect (getLocalBounds());
+        if (sel) { g.setColour (accentColour()); g.fillRect (0, 0, 3, 38); }
+        g.setColour (trackColour (track)); g.fillRect (8, 12, 7, 7);
+        g.setColour (sel ? theme.ink : theme.ink.withAlpha (0.86f)); g.setFont (nameFont (12.5f, sel || track.isMaster()));
+        g.drawText (track.name, 20, 7, getWidth() - 24, 17, juce::Justification::centredLeft, true);
+        g.setFont (uiFont (9.0f)); g.setColour (dimInk());
         juce::String sub;
         if (track.isMaster()) sub = juce::String (track.width.load()) + " ch, channels " + juce::String (ctx.s.masterOut.load()) + "-" + juce::String (ctx.s.masterOut.load() + track.width.load() - 1);
         else sub = track.isAudio() ? "audio" : track.isReturn() ? "return" : (track.instrument ? track.instrument->name : juce::String ("no instrument"));
@@ -3180,7 +3231,7 @@ public:
             const int own = ctx.s.trackLatency (track), wait = ctx.s.trackAlignDelay (track);
             if (own > 0 || wait > 0) sub << "  " << ui::U ("·") << " " << (own > 0 ? juce::String (own * msPer, 1) + " ms" : juce::String()) << (wait > 0 ? " +" + juce::String (wait * msPer, 1) + " wait" : juce::String());
         }
-        g.drawText (sub, 6, 23, getWidth() - 12, 13, juce::Justification::centredLeft, true);
+        g.drawText (sub, 8, 24, getWidth() - 12, 13, juce::Justification::centredLeft, true);
         mute.setLit (track.muted()); solo.setLit (track.solo.load()); arm.setLit (track.armed.load()); toMaster.setLit (track.toMaster.load());
         toMaster.setText (track.toMaster.load() ? "to master" : "not to master");
         width.setText (track.isMaster() ? "width: " + juce::String (track.width.load()) + " ch" : "width: " + juce::String (track.inWidth()) + ui::U (" → ") + juce::String (track.outWidth()) + " / " + juce::String (track.width.load()) + " ch");
@@ -3199,9 +3250,9 @@ public:
             y += 13;
         }
         for (int r = 0; r < sends.size() && r < (int) ctx.s.returns.size(); ++r)
-            if (track.sendPre[(size_t) r].load()) { g.setColour (theme.ink.withAlpha (0.7f)); g.drawText ("pre", sends[r]->getRight() - 60, sends[r]->getY() - 1, 24, 10, juce::Justification::centredLeft); }
-        g.setColour (theme.ink.withAlpha (0.2f)); g.fillRect (getWidth() - 1, 0, 1, getHeight());
-        if (dropTarget) { g.setColour (hotColour()); g.drawRect (getLocalBounds().reduced (1), 2); }
+            if (track.sendPre[(size_t) r].load()) { g.setColour (dimInk()); g.drawText ("pre", sends[r]->getRight() - 60, sends[r]->getY() - 1, 24, 10, juce::Justification::centredLeft); }
+        g.setColour (hairline()); g.fillRect (getWidth() - 1, 0, 1, getHeight());
+        if (dropTarget) { g.setColour (accentColour()); g.drawRect (getLocalBounds().reduced (1), 2); }
         paintLoudness (g);
     }
     void mouseDown (const juce::MouseEvent& e) override
@@ -3218,12 +3269,12 @@ public:
         const auto& L = ctx.s.loudness;
         auto num = [] (float v) { return v <= -70.0f ? juce::String ("-") : juce::String (v, 1); };
         const int x = 8, w = getWidth() - 16; int y = loudY;
-        g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (x - 2, y - 2, w + 4, 82);
-        g.setFont (uiFont (9.0f)); g.setColour (theme.ink.withAlpha (0.7f)); g.drawText ("loudness (lufs)", x, y, w, 12, juce::Justification::centredLeft); y += 13;
+        g.setColour (fieldC()); g.fillRect (x - 4, y - 3, w + 8, 84);
+        g.setFont (uiFont (9.0f)); g.setColour (dimInk()); g.drawText ("loudness (lufs)", x, y, w, 12, juce::Justification::centredLeft); y += 13;
         auto row = [&] (const juce::String& k, const juce::String& v, bool big = false, juce::Colour c = {})
         {
-            g.setColour (theme.ink.withAlpha (0.8f)); g.setFont (uiFont (9.5f)); g.drawText (k, x, y, w / 2, 13, juce::Justification::centredLeft);
-            g.setColour (c.isTransparent() ? theme.ink : c); g.setFont (uiFont (big ? 11.5f : 10.0f, big)); g.drawText (v, x + w / 2, y, w - w / 2, 13, juce::Justification::centredRight); y += 13;
+            g.setColour (dimInk()); g.setFont (uiFont (9.5f)); g.drawText (k, x, y, w / 2, 13, juce::Justification::centredLeft);
+            g.setColour (c.isTransparent() ? theme.ink : c); g.setFont (big ? bigFont (13.0f) : uiFont (10.0f)); g.drawText (v, x + w / 2, y, w - w / 2, 13, juce::Justification::centredRight); y += 13;
         };
         row ("momentary", num (L.momentary)); row ("short-term", num (L.shortTerm)); row ("integrated", num (L.integrated), true);
         row ("range", L.range > 0 ? juce::String (L.range, 1) + " lu" : juce::String ("-"));
@@ -3250,21 +3301,21 @@ public:
     {
         auto* gr = group(); if (! gr) return;
         auto b = getLocalBounds();
-        g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (b.reduced (2, 0));
-        g.setColour (gr->colour ? juce::Colour (gr->colour) : theme.ink.withAlpha (0.5f)); g.fillRect (2, 0, b.getWidth() - 4, 4);
-        g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText (gr->name, 8, 8, b.getWidth() - 16, 16, juce::Justification::centredLeft, true);
-        g.setFont (uiFont (9.0f)); g.setColour (theme.ink.withAlpha (0.7f));
+        g.setColour (fieldB()); g.fillRect (b.reduced (2, 0));
+        g.setColour (gr->colour ? juce::Colour (gr->colour) : theme.ink.withAlpha (0.5f)); g.fillRect (10, 12, 7, 7);
+        g.setColour (theme.ink); g.setFont (nameFont (12.5f, true)); g.drawText (gr->name, 22, 7, b.getWidth() - 28, 17, juce::Justification::centredLeft, true);
+        g.setFont (uiFont (9.0f)); g.setColour (dimInk());
         juce::StringArray members; for (auto& t : ctx.s.tracks) if (t->group.load() == id) members.add (t->name);
         g.drawFittedText ("vca: " + (members.isEmpty() ? juce::String ("no tracks") : members.joinIntoString (", ")), 8, 26, b.getWidth() - 16, 34, juce::Justification::topLeft, 3);
         const auto fa = faderArea();
-        g.setColour (theme.ink.withAlpha (0.15f)); g.fillRect (fa.getCentreX() - 1.5f, fa.getY(), 3.0f, fa.getHeight());
+        g.setColour (fieldC()); g.fillRect (fa.getCentreX() - 1.5f, fa.getY(), 3.0f, fa.getHeight());
         const float zeroY = fa.getBottom() - dbToY01 (0.0f) * fa.getHeight();
         g.setColour (theme.ink.withAlpha (0.4f)); g.fillRect (fa.getX() + 6.0f, zeroY, fa.getWidth() - 12.0f, 1.0f);
         const float y = fa.getBottom() - dbToY01 (gr->vcaDb) * fa.getHeight();
-        g.setColour (theme.fill); g.fillRect (fa.getX() + 2.0f, y - 5.0f, fa.getWidth() - 4.0f, 10.0f);
+        g.setColour (dragging ? accentColour() : theme.fill); g.fillRect (fa.getX() + 2.0f, y - 2.0f, fa.getWidth() - 4.0f, 4.0f);
         g.setColour (theme.ink); g.setFont (uiFont (10.0f));
         g.drawText (gr->vcaDb <= -95.0f ? juce::String ("-inf db") : (gr->vcaDb > 0 ? "+" : "") + juce::String (gr->vcaDb, 1) + " db", 4, b.getHeight() - 52, b.getWidth() - 8, 16, juce::Justification::centred);
-        auto btn = [&] (juce::Rectangle<int> r, const juce::String& t, bool on) { g.setColour (on ? theme.fill : theme.ink.withAlpha (0.1f)); g.fillRect (r); g.setColour (on ? ui::inkFor (theme.fill) : theme.ink); g.drawText (t, r, juce::Justification::centred); };
+        auto btn = [&] (juce::Rectangle<int> r, const juce::String& t, bool on) { if (on) { g.setColour (theme.fill); g.fillRect (r); } g.setColour (on ? ui::inkFor (theme.fill) : theme.ink); g.drawText (t, r, juce::Justification::centred); };
         btn (muteBox(), "mute", gr->mute); btn (soloBox(), "solo", gr->solo);
     }
     juce::Rectangle<int> muteBox() const { return { 6, getHeight() - 30, getWidth() / 2 - 8, 20 }; }
@@ -3375,8 +3426,10 @@ public:
     }
     void paint (juce::Graphics& g) override
     {
+        g.fillAll (background());
+        g.setColour (hairline()); g.fillRect (0, 31, getWidth(), 1); g.fillRect (0, getHeight() - 26, getWidth(), 1);
         mode.setText (ctx.s.multiOut.load() ? "multi-out" : "produce"); mode.setLit (ctx.s.multiOut.load()); bypass.setLit (ctx.s.masterBypass.load()); lowLat.setLit (ctx.s.lowLatency.load());
-        g.setColour (theme.ink.withAlpha (0.75f)); g.setFont (uiFont (10.0f));
+        g.setColour (dimInk()); g.setFont (uiFont (10.0f));
         g.drawText (ui::U ("drag a strip's route icon onto another strip to route it there · width: the track's channels (1 - 64) · alt-right-click a send: pre / post fader"), 530, 8, getWidth() - 540, 16, juce::Justification::centredLeft, true);
         juce::String routes;
         for (auto& t : ctx.s.tracks) for (auto& r : *t->routes) if (auto* d = ctx.s.trackByUid (r.dst)) routes << t->name << ui::U (" → ") << d->name << " (" << r.channels << " ch" << (r.feedback ? ", feedback" : "") << ")   ";
@@ -3387,7 +3440,7 @@ public:
     void paintOverChildren (juce::Graphics& g) override
     {
         // the routes as cables between the strips, and the one being dragged
-        const juce::Colour cable (0xffee8e6e);
+        const juce::Colour cable = hotColour();
         for (auto* s : strips)
             for (auto& r : *s->track.routes)
                 for (auto* d : strips)
@@ -3396,14 +3449,14 @@ public:
                         const auto a = getLocalPoint (&s->route, juce::Point<int> (8, s->route.getHeight() / 2)).toFloat(), b = getLocalPoint (d, juce::Point<int> (d->getWidth() / 2, 36)).toFloat();
                         if (a.x < -50 || b.x < -50 || a.x > getWidth() + 50 || b.x > getWidth() + 50) continue;
                         juce::Path p; p.startNewSubPath (a); p.cubicTo (a.x, a.y + 60.0f, b.x, b.y - 30.0f, b.x, b.y);
-                        g.setColour (cable.withAlpha (r.feedback ? 0.35f : 0.55f)); g.strokePath (p, juce::PathStrokeType (1.3f));
-                        g.fillEllipse (b.x - 3.0f, b.y - 3.0f, 6.0f, 6.0f);
+                        g.setColour (cable.withAlpha (r.feedback ? 0.45f : 0.8f)); g.strokePath (p, juce::PathStrokeType (1.0f));
+                        g.fillRect (b.x - 3.0f, b.y - 3.0f, 6.0f, 6.0f);
                     }
         if (dragFrom)
         {
             const auto a = getLocalPoint (&dragFrom->route, juce::Point<int> (8, dragFrom->route.getHeight() / 2)).toFloat();
             g.setColour (cable); g.drawLine (a.x, a.y, (float) dragAt.x, (float) dragAt.y, 2.0f);
-            g.fillEllipse ((float) dragAt.x - 4.0f, (float) dragAt.y - 4.0f, 8.0f, 8.0f);
+            g.fillRect ((float) dragAt.x - 4.0f, (float) dragAt.y - 4.0f, 8.0f, 8.0f);
         }
     }
     void tick() override
@@ -3436,13 +3489,13 @@ public:
     juce::String mappingOf (int c) const { for (auto& m : *session.cmdMaps) if (m.command == c) return (m.note ? "note " : "cc ") + juce::String (m.number); return {}; }
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground.withAlpha (0.98f)); g.setColour (theme.ink.withAlpha (0.3f)); g.drawRect (getLocalBounds());
-        g.setColour (theme.ink); g.setFont (uiFont (11.0f, true)); g.drawText ("controllers", 10, 6, 200, 16, juce::Justification::centredLeft);
+        g.fillAll (fieldC()); g.setColour (theme.ink.withAlpha (0.22f)); g.drawRect (getLocalBounds()); g.setColour (accentColour()); g.fillRect (0, 0, getWidth(), 2);
+        g.setColour (theme.ink); g.setFont (nameFont (13.0f, true)); g.drawText ("Controllers", 10, 5, 200, 18, juce::Justification::centredLeft);
         g.setFont (uiFont (10.0f)); g.drawText ("close", getWidth() - 60, 6, 50, 16, juce::Justification::centredRight);
         const bool mk = session.mackie.load();
-        g.setColour (mk ? theme.fill : theme.ink.withAlpha (0.1f)); g.fillRect (mackieBox());
-        g.setColour (mk ? ui::inkFor (theme.fill) : theme.ink); g.drawText (mk ? "mackie control: on" : "mackie control: off", mackieBox(), juce::Justification::centred);
-        g.setColour (theme.ink.withAlpha (0.75f)); g.setFont (uiFont (9.0f));
+        drawSquare (g, 10.0f, (float) mackieBox().getCentreY(), mk, mk ? theme.ink : dimInk());
+        g.setColour (mk ? theme.ink : theme.ink.withAlpha (0.8f)); g.drawText (mk ? "mackie control  on" : "mackie control  off", mackieBox().withTrimmedLeft (14), juce::Justification::centredLeft);
+        g.setColour (dimInk()); g.setFont (uiFont (9.0f));
         g.drawFittedText (mk ? "faders, v-pots (pan), rec / solo / mute / select, bank and channel, the transport. tracks " + juce::String (session.mackieBank.load() + 1) + "-" + juce::String (session.mackieBank.load() + 8)
                              : "a surface that speaks mackie control (most fader boxes and controllers have the mode): its faders, buttons and transport", 10, 50, getWidth() - 20, 24, juce::Justification::topLeft, 2);
         g.setFont (uiFont (10.0f));
@@ -3450,11 +3503,12 @@ public:
         for (int c : commands())
         {
             const bool learning = session.cmdLearning.load() == c;
-            g.setColour (theme.ink); g.drawText (commandName (c), 10, y, 190, rowH, juce::Justification::centredLeft, true);
-            const auto mp = mappingOf (c);
-            g.setColour (learning ? hotColour() : theme.ink.withAlpha (mp.isEmpty() ? 0.4f : 1.0f));
+            if (learning) { g.setColour (accentColour()); g.fillRect (1, y, getWidth() - 2, rowH); }
+            g.setColour (learning ? onAccent() : theme.ink.withAlpha (0.9f)); g.setFont (nameFont (11.5f)); g.drawText (commandName (c), 10, y, 190, rowH, juce::Justification::centredLeft, true);
+            const auto mp = mappingOf (c); g.setFont (uiFont (10.0f));
+            g.setColour (learning ? onAccent() : theme.ink.withAlpha (mp.isEmpty() ? 0.4f : 1.0f));
             g.drawText (learning ? juce::String ("press a button...") : mp.isEmpty() ? juce::String ("-") : mp, 200, y, 110, rowH, juce::Justification::centredLeft, true);
-            g.setColour (theme.ink.withAlpha (0.85f)); g.drawText ("learn", getWidth() - 100, y, 44, rowH, juce::Justification::centredRight); if (mp.isNotEmpty()) g.drawText ("clear", getWidth() - 50, y, 42, rowH, juce::Justification::centredRight);
+            g.setColour (learning ? onAccent() : dimInk()); g.drawText ("learn", getWidth() - 100, y, 44, rowH, juce::Justification::centredRight); if (mp.isNotEmpty()) g.drawText ("clear", getWidth() - 50, y, 42, rowH, juce::Justification::centredRight);
             y += rowH;
         }
     }
@@ -3551,36 +3605,38 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto* t = ctx.selected();
-        paintPanel (g, { 0, 0, getWidth() / 2, getHeight() }, t ? "modulators of " + t->name : "modulators");
-        paintPanel (g, { getWidth() / 2 + 8, 0, getWidth() / 2 - 8, 260 }, "macros (the host sees these as parameters)");
-        paintPanel (g, { getWidth() / 2 + 8, 270, getWidth() / 2 - 8, getHeight() - 270 }, "midi controllers and keys");
+        g.fillAll (background());
+        paintPanel (g, { 0, 0, getWidth() / 2, getHeight() }, t ? "Modulators of " + t->name : "Modulators");
+        paintPanel (g, { getWidth() / 2 + 8, 0, getWidth() / 2 - 8, 260 }, "Macros  the host sees these as parameters");
+        paintPanel (g, { getWidth() / 2 + 8, 270, getWidth() / 2 - 8, getHeight() - 270 }, "Midi controllers and keys");
         g.setFont (uiFont (10.5f));
         if (t)
         {
             int y = 56;
             for (auto& m : *t->mods)
             {
+                drawSquare (g, 10.0f, (float) y + 9.0f, m.on, m.on ? theme.ink : dimInk(), 7.0f);
                 g.setColour (theme.ink.withAlpha (m.on ? 1.0f : 0.5f));
-                juce::String line = juce::String (m.id) + "  " + modSrcName (m.src);
+                juce::String line = juce::String (m.id).paddedLeft ('0', 2) + "  " + modSrcName (m.src);
                 if (m.src == MOD_LFO) line << " " << lfoShapeName (m.shape);
                 line << "  " << (m.sync ? divisionNames()[juce::jlimit (0, 18, m.div)] : juce::String (m.hz, 2) + " hz");
                 line << "  depth " << (m.depth > 0 ? "+" : "") << juce::roundToInt (m.depth * 100) << "%  " << polarityName (m.polarity);
                 if (m.slew > 0.001f) line << "  slew";
                 line << ui::U ("  →  ") << (m.device == -1 ? "rate of modulator " + juce::String (m.param + 1) : ctx.s.targetName ({ t->uid, m.device, m.param }));
-                g.drawText (line, 8, y, getWidth() / 2 - 16, 18, juce::Justification::centredLeft, true);
+                g.drawText (line, 24, y, getWidth() / 2 - 96, 18, juce::Justification::centredLeft, true);
                 // a live trace of the source
                 const int idx = (int) (&m - t->mods->data());
-                if (idx < (int) t->modState.size()) { g.setColour (hotColour()); g.fillRect (getWidth() / 2 - 60, y + 14, (int) (t->modState[(size_t) idx].out * 50), 2); }
+                if (idx < (int) t->modState.size()) { g.setColour (theme.ink.withAlpha (0.14f)); g.fillRect (getWidth() / 2 - 62, y + 9, 52, 1); g.setColour (hotColour()); g.fillRect (getWidth() / 2 - 60, y + 8, (int) (t->modState[(size_t) idx].out * 50), 3); }
                 y += 20;
             }
-            if (t->mods->empty()) { g.setColour (theme.ink.withAlpha (0.6f)); g.drawText ("none yet: + modulator, or right-click any control", 8, y, 400, 18, juce::Justification::centredLeft); }
+            if (t->mods->empty()) { g.setColour (dimInk()); g.drawText ("none yet: + modulator, or right-click any control", 8, y, 400, 18, juce::Justification::centredLeft); }
         }
         int y = 300;
         for (auto& mm : *ctx.s.midiMaps) { g.setColour (theme.ink); g.drawText ("cc " + juce::String (mm.cc) + ui::U ("  →  ") + ctx.s.targetName (mm.target), getWidth() / 2 + 16, y, getWidth() / 2 - 24, 18, juce::Justification::centredLeft, true); y += 20; }
         if (ctx.s.learning.load()) { g.setColour (hotColour()); g.drawText ("learning: move a controller for " + ctx.s.targetName (ctx.s.learnTarget) + ui::U ("  (click here to cancel)"), getWidth() / 2 + 16, y, getWidth() / 2 - 24, 18, juce::Justification::centredLeft, true); y += 20; }
         for (auto& km : *ctx.s.keyMaps) { g.setColour (theme.ink); g.drawText ("key " + juce::KeyPress (km.key).getTextDescription() + (km.momentary ? " (held)" : " (toggle)") + ui::U ("  →  ") + ctx.s.targetName (km.target), getWidth() / 2 + 16, y, getWidth() / 2 - 24, 18, juce::Justification::centredLeft, true); y += 20; }
         if (ctx.s.keyLearning.load() != 0) { g.setColour (hotColour()); g.drawText ("press a key for " + ctx.s.targetName (ctx.s.keyLearnTarget) + ui::U ("  (click here to cancel)"), getWidth() / 2 + 16, y, getWidth() / 2 - 24, 18, juce::Justification::centredLeft, true); }
-        g.setColour (theme.ink.withAlpha (0.6f)); g.setFont (uiFont (9.5f));
+        g.setColour (dimInk()); g.setFont (uiFont (9.5f));
         g.drawText ("right-click a map to remove it", getWidth() / 2 + 16, getHeight() - 22, 300, 16, juce::Justification::centredLeft);
     }
     void mouseDown (const juce::MouseEvent& e) override
@@ -3661,25 +3717,29 @@ public:
     }
     void paint (juce::Graphics& g) override
     {
-        paintPanel (g, devArea(), ui::U ("devices  (click: add to the selected track · right-click: as instrument / insert / on a return / on the master)"));
-        paintPanel (g, fileArea(), ui::U ("files  (click: hear it · double-click: onto the selected track · drag onto the arrangement · double-click a folder)"));
+        g.fillAll (background());
+        paintPanel (g, devArea(), ui::U ("Devices  click: add to the selected track · right-click: as instrument / insert / on a return / on the master"));
+        paintPanel (g, fileArea(), ui::U ("Files  click: hear it · double-click: onto the selected track · drag onto the arrangement · double-click a folder"));
         g.setFont (uiFont (10.5f));
-        g.setColour (theme.ink.withAlpha (0.7f)); g.drawText (progress, 270, 32, devArea().getWidth() - 280, 16, juce::Justification::centredLeft, true);
+        g.setColour (dimInk()); g.drawText (progress, 270, 32, devArea().getWidth() - 280, 16, juce::Justification::centredLeft, true);
         types = ctx.s.deviceTypes();
         int y = 58 - devScroll; juce::String cat;
         for (auto& e : types)
         {
-            if (e.category != cat) { cat = e.category; g.setColour (theme.ink.withAlpha (0.8f)); g.setFont (uiFont (10.5f, true)); g.drawText (cat, 8, y, 300, 18, juce::Justification::centredLeft); y += 20; }
+            if (e.category != cat) { cat = e.category; g.setColour (dimInk()); g.setFont (uiFont (9.5f)); g.drawText (cat, 10, y + 2, 300, 16, juce::Justification::centredLeft); y += 20; }
             if (y > getHeight()) break;
             if (y > 50)
             {
-                g.setColour (theme.ink); g.setFont (uiFont (10.5f));
-                g.drawText ((e.instrument ? ui::U ("♪ ") : ui::U ("~ ")) + e.name + (e.typeId.startsWith ("st:") ? "  " + studioDeviceBlurb (e.typeId) : juce::String()), 20, y, devArea().getWidth() - 28, 18, juce::Justification::centredLeft, true);
+                // a row: a square (filled: an instrument; empty: an effect), the name, what it is
+                drawSquare (g, 12.0f, (float) y + 9.0f, e.instrument, theme.ink.withAlpha (e.instrument ? 0.9f : 0.55f), 6.0f);
+                g.setColour (theme.ink); g.setFont (nameFont (12.0f));
+                g.drawText (e.name, 26, y, 200, 18, juce::Justification::centredLeft, true);
+                if (e.typeId.startsWith ("st:")) { const int nx = 26 + (int) juce::GlyphArrangement::getStringWidth (nameFont (12.0f), e.name) + 12; g.setColour (dimInk()); g.setFont (uiFont (10.0f)); g.drawText (studioDeviceBlurb (e.typeId), nx, y, devArea().getWidth() - nx - 8, 18, juce::Justification::centredLeft, true); }
             }
             y += 18;
         }
         const auto fa = fileArea();
-        g.setColour (theme.ink.withAlpha (0.7f)); g.drawText (dir.getFullPathName(), fa.getX() + 8, 52, fa.getWidth() - 16, 16, juce::Justification::centredLeft, true);
+        g.setColour (dimInk()); g.setFont (uiFont (10.0f)); g.drawText (dir.getFullPathName(), fa.getX() + 8, 52, fa.getWidth() - 16, 16, juce::Justification::centredLeft, true);
         y = 72 - fileScroll;
         for (auto& f : files)
         {
@@ -3687,8 +3747,9 @@ public:
             if (y > 60)
             {
                 const bool playing = f == previewFile && ctx.s.previewing();
-                g.setColour (playing ? hotColour() : theme.ink.withAlpha (f.isDirectory() ? 0.8f : 1.0f));
-                g.drawText ((f.isDirectory() ? "/ " : playing ? "> " : "  ") + f.getFileName(), fa.getX() + 8, y, fa.getWidth() - 16, 18, juce::Justification::centredLeft, true);
+                if (playing) { g.setColour (accentColour()); g.fillRect (fa.getX() + 1, y, fa.getWidth() - 2, 18); }
+                g.setColour (playing ? onAccent() : f.isDirectory() ? dimInk() : theme.ink); g.setFont (f.isDirectory() ? uiFont (10.5f) : nameFont (12.0f));
+                g.drawText ((f.isDirectory() ? "/ " : "") + f.getFileName(), fa.getX() + (f.isDirectory() ? 10 : 26), y, fa.getWidth() - 36, 18, juce::Justification::centredLeft, true);
             }
             y += 18;
         }

@@ -105,12 +105,12 @@ public:
 
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (theme.ground.withAlpha (0.985f));
+        g.fillAll (fieldC());
         const auto r = roll();
-        g.setColour (theme.ink); g.setFont (uiFont (11.0f, true));
+        g.setColour (theme.ink); g.setFont (nameFont (12.5f, true));
         auto* c = clip();
         g.drawText ("notes" + (c && c->name.isNotEmpty() ? juce::String (": ") + c->name : juce::String()) + "   " + juce::String (notes().size()) + " notes", 8, 4, getWidth() - 200, 18, juce::Justification::centredLeft);
-        g.setFont (uiFont (9.5f)); g.setColour (theme.ink.withAlpha (0.7f));
+        g.setFont (uiFont (9.5f)); g.setColour (dimInk());
         g.drawText (ui::U ("click: a note · drag: move · its end: length · alt-drag: velocity · double-click: remove · cmd-drag: select · q: quantise · ↑↓: transpose · esc: close"), 8, 20, getWidth() - 16, 14, juce::Justification::centredLeft);
         g.setColour (theme.ink); g.setFont (uiFont (11.0f)); g.drawText ("close", getWidth() - 60, 4, 52, 18, juce::Justification::centredRight);
         // keys
@@ -140,14 +140,14 @@ public:
             if (! nr.intersects (r.toFloat())) continue;
             const bool s = std::find (sel.begin(), sel.end(), k) != sel.end();
             g.setColour (theme.fill.withAlpha (0.3f + 0.7f * n.vel)); g.fillRect (nr);
-            g.setColour (s ? brightColour() : theme.ink.withAlpha (0.6f)); g.drawRect (nr, s ? 2.0f : 1.0f);
+            if (s) { g.setColour (accentColour()); g.drawRect (nr.expanded (1.0f), 2.0f); }
         }
         }
         // the lane: velocity bars, or the controller as a stepped line
         {
             const auto l = lane();
             g.setColour (theme.ink.withAlpha (0.06f)); g.fillRect (l);
-            g.setColour (theme.ink.withAlpha (0.25f)); g.fillRect (l.getX(), l.getY() - 2, l.getWidth(), 1);
+            g.setColour (hairline()); g.fillRect (l.getX(), l.getY() - 2, l.getWidth(), 1);
             g.setColour (theme.ink); g.setFont (uiFont (9.0f)); g.drawFittedText (kindName (laneKind), laneLabel().withHeight (l.getHeight()), juce::Justification::topLeft, 4);
             if (laneKind < 0)
                 for (int k = 0; k < (int) v.size(); ++k)

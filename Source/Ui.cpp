@@ -98,6 +98,31 @@ void ParamSlider::paint (juce::Graphics& g)
 {
     const auto b = getLocalBounds().toFloat();
     const float cy = b.getCentreY();
+    if (theme.flat)
+    {
+        // the flat look: the name dim, the value in ink, a hairline with a thin flat bar and a tick
+        g.setFont (mono (10.5f));
+        g.setColour (theme.ink.withAlpha (dragging ? 1.0f : 0.66f));
+        g.drawText (label, juce::Rectangle<float> (0, 0, (float) labelW, b.getHeight()), juce::Justification::centredLeft, true);
+        g.setColour (theme.ink);
+        g.drawText (param.getCurrentValueAsText(), juce::Rectangle<float> (b.getRight() - 70.0f, 0, 70.0f, b.getHeight()), juce::Justification::centredRight, true);
+        const auto t = track();
+        g.setColour (theme.ink.withAlpha (0.16f));
+        g.fillRect (t.getX(), cy, t.getWidth(), 1.0f);
+        const auto range = param.getNormalisableRange();
+        const bool bipolar = range.start < 0.0f && range.end > 0.0f;
+        const float zero = bipolar ? range.convertTo0to1 (0.0f) : 0.0f;
+        const float a = t.getX() + t.getWidth() * std::min (zero, value01), e = t.getX() + t.getWidth() * std::max (zero, value01);
+        if (e - a > 0.5f) { g.setColour (dragging ? theme.accent : theme.fill); g.fillRect (a, cy - 1.0f, e - a, 3.0f); }
+        if (ghost >= 0.0f && std::abs (ghost - value01) > 0.004f)
+        {
+            const float gx = t.getX() + t.getWidth() * juce::jlimit (0.0f, 1.0f, ghost);
+            g.setColour (theme.ink.withAlpha (0.55f)); g.drawRect (juce::Rectangle<float> (gx - 1.5f, cy - 5.5f, 3.0f, 11.0f), 1.0f);
+        }
+        g.setColour (dragging ? theme.accent : theme.edge);
+        g.fillRect (t.getX() + t.getWidth() * value01 - 1.0f, cy - 5.0f, 2.0f, 11.0f);
+        return;
+    }
     g.setColour (theme.ink);
     g.setFont (mono (11.0f));
     g.drawText (label, juce::Rectangle<float> (0, 0, (float) labelW, b.getHeight()), juce::Justification::centredLeft, true);
@@ -274,6 +299,30 @@ void ToggleBox::mouseDown (const juce::MouseEvent&) { attach.setValueAsCompleteG
 void TextLink::paint (juce::Graphics& g)
 {
     auto b = getLocalBounds().toFloat();
+    if (theme.flat)
+    {
+        // the flat look: a word; under the pointer an orange block; lit a block of ink (or the orange, for "this one")
+        juce::Colour fg = theme.ink;
+        const auto block = b.reduced (1.0f, 1.0f);
+        if (check)
+        {
+            // a switch that is mostly on: a small square, filled when on, and the words (no block: a row of them stays quiet)
+            g.setFont (mono (size));
+            const float tw = juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), text), x0 = std::max (2.0f, b.getCentreX() - (tw + 12.0f) * 0.5f);
+            if (over && isEnabled()) { g.setColour (theme.accent); g.fillRect (block); fg = theme.onAccent; }
+            g.setColour (lit ? fg : fg.withAlpha (0.7f));
+            const juce::Rectangle<float> sq (x0, b.getCentreY() - 3.5f, 7.0f, 7.0f);
+            if (lit) g.fillRect (sq); else g.drawRect (sq, 1.0f);
+            g.drawText (text, juce::Rectangle<float> (x0 + 12.0f, b.getY(), b.getRight() - x0 - 12.0f, b.getHeight()), juce::Justification::centredLeft);
+            return;
+        }
+        if (lit) { g.setColour (warn ? juce::Colour (0xffe5484d) : accent ? theme.accent : theme.fill); g.fillRect (block); fg = warn ? juce::Colour (0xfffdf6ee) : accent ? theme.onAccent : inkFor (theme.fill); }
+        else if (over && isEnabled()) { g.setColour (theme.accent); g.fillRect (block); fg = theme.onAccent; }
+        g.setColour (fg);
+        g.setFont (mono (size));
+        g.drawText (text, b, juce::Justification::centred);
+        return;
+    }
     if (lit) { g.setColour (theme.fill); g.fillPath (skewRect (b.reduced (2.0f, 3.0f), 0.35f)); }
     g.setColour (theme.ink);
     g.setFont (mono (11.0f));

@@ -40,6 +40,7 @@ public:
 private:
     void timerCallback() override;
     StudioProcessor& proc;
+    std::unique_ptr<juce::LookAndFeel> look;   // menus, dialogs, call-outs and tooltips in the look
     std::unique_ptr<StudioView> root;
     void makeView();
     juce::TooltipWindow tips { this, 700 };

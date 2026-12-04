@@ -96,6 +96,11 @@ faltung deep devices side by side in one application, on macOS, Windows and Linu
 choose, with up to **128 output channels**, so in *multi-out* every track, return and the master can also go out on its own
 channels — to an interface, or through a loopback device such as BlackHole into Ableton (or any other DAW) to be mixed there.
 
+Since 1.5.1 it is drawn in the look of [Lotse and Luftlinie](https://github.com/femifleming/luftlinie): flat dark fields, one orange
+for *this one* (the open page, the selected track, step or clip, the row under the pointer), Inter for names, IBM Plex Mono for
+numbers and labels, a near-black strip with the pages and a page pill at the top, nothing slanted. Every feature, page, menu, key
+and file is as before; *view → colour theme* has the new dark and light, the former blue-grey (*faltung*) and the ten other themes.
+
 - **tracks**: any number of instrument tracks (every faltung drum engine, wb1 / sb1, the studio's own devices, and hosted VST3 / AU
   instruments), audio tracks (drag files onto the timeline; clips with gain, fades, reverse, repitch, transient-preserving stretch,
   warp to tempo; recording from any input, resampling of the master or any track), up to eight returns, a master; per track an insert
