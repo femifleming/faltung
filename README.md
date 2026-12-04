@@ -4,7 +4,7 @@
 
 **Install:** `brew tap femifleming/tap && brew install --cask femifleming/tap/faltung` (macOS) — or download
 `faltung-macOS.zip`, `faltung-Windows.zip` or `faltung-Linux.tar.gz` from the
-[releases](https://github.com/femifleming/faltung/releases). Partials alone: `brew install --cask femifleming/tap/partials`; Cloudfin alone: `brew install --cask femifleming/tap/cloudfin`; putz (the Mac cleaner): `brew install --cask femifleming/tap/putz`. umleitung (routing, recording, the system eq) has its own repository since 1.1: [femifleming/umleitung](https://github.com/femifleming/umleitung) (`brew install --cask femifleming/tap/umleitung`).
+[releases](https://github.com/femifleming/faltung/releases). Partials alone: `brew install --cask femifleming/tap/partials`; Cloudfin alone: `brew install --cask femifleming/tap/cloudfin`. putz (the cleaner) and umleitung (routing, recording, the system eq) are no longer part of faltung: they live in the tool kit [femifleming/bordwerkzeug](https://github.com/femifleming/bordwerkzeug) (`brew install --cask femifleming/tap/putz`, `brew install --cask femifleming/tap/umleitung`).
 ConvoSolution, ObliqSound and ObliqSonic come with the faltung cask and zips (their old casks and repositories are retired); ConvoSolution's full response library, `ConvoSolution-IRs.zip` (140 spaces, CC BY / CC BY-SA), is a separate download on the releases page: unpack it into `Music/ConvoSolution`.
 
 **Manuals:** [faltung Manual.pdf](docs/manual/faltung%20Manual.pdf) · [sndstudio Manual.pdf](docs/manual/sndstudio%20Manual.pdf) · [ms0 master Manual.pdf](docs/manual/ms0%20master%20Manual.pdf) · [Partials Manual.pdf](partials/docs/manual/manual.pdf) · [Cloudfin Manual.pdf](cloudfin/docs/manual/Cloudfin%20Manual.pdf) · [convosolution Manual.pdf](convosolution/docs/manual/convosolution%20Manual.pdf) · [obliqsound Manual.pdf](obliqsound/docs/manual/obliqsound%20Manual.pdf) (ObliqSound and ObliqSonic) · [faltung deep Manual.pdf](docs/manual-deep/faltung%20deep%20Manual.pdf) (the deep mode; all of them in every download).
@@ -24,13 +24,13 @@ folded pastel strips, Oval's coloured lines, stdio's pale chevrons and tracklist
 drawn from the parameters and move as you change them.
 
 Formats: VST3, AU and standalone on macOS; VST3 and standalone on Windows; VST3, LV2 and standalone on Linux. No VST2 since 1.5.0.
-sndstudio is an application on all three; putz is a cleaner per system: the Mac one (Swift) and one for Windows and Linux (`putz-Windows.zip`, `putz-Linux.tar.gz`). (ObliqSound and ObliqSonic on Windows and Linux keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside the program: move them together.)
+sndstudio is an application on all three. (ObliqSound and ObliqSonic on Windows and Linux keep an `ObliqSound Resources` / `ObliqSonic Resources` folder beside the program: move them together.)
 
 ## Downloads
 
 One product, or all of faltung. Each single archive holds just that product (macOS: VST3 + AU + the app;
-Windows: VST3 + the app; Linux: VST3 + LV2 + the app; sndstudio and putz are
-applications), its manual and an `INSTALL.txt`. The links always point at the newest release; `SHA256SUMS.txt` there covers every file.
+Windows: VST3 + the app; Linux: VST3 + LV2 + the app; sndstudio is an
+application), its manual and an `INSTALL.txt`. The links always point at the newest release; `SHA256SUMS.txt` there covers every file.
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
@@ -58,7 +58,6 @@ applications), its manual and an `INSTALL.txt`. The links always point at the ne
 | **ConvoSolution** | [ConvoSolution-macOS.zip](https://github.com/femifleming/faltung/releases/latest/download/ConvoSolution-macOS.zip) | [ConvoSolution-Windows.zip](https://github.com/femifleming/faltung/releases/latest/download/ConvoSolution-Windows.zip) | [ConvoSolution-Linux.tar.gz](https://github.com/femifleming/faltung/releases/latest/download/ConvoSolution-Linux.tar.gz) |
 | **ObliqSound** | [ObliqSound-macOS.zip](https://github.com/femifleming/faltung/releases/latest/download/ObliqSound-macOS.zip) | [ObliqSound-Windows.zip](https://github.com/femifleming/faltung/releases/latest/download/ObliqSound-Windows.zip) | [ObliqSound-Linux.tar.gz](https://github.com/femifleming/faltung/releases/latest/download/ObliqSound-Linux.tar.gz) |
 | **ObliqSonic** | [ObliqSonic-macOS.zip](https://github.com/femifleming/faltung/releases/latest/download/ObliqSonic-macOS.zip) | [ObliqSonic-Windows.zip](https://github.com/femifleming/faltung/releases/latest/download/ObliqSonic-Windows.zip) | [ObliqSonic-Linux.tar.gz](https://github.com/femifleming/faltung/releases/latest/download/ObliqSonic-Linux.tar.gz) |
-| **putz** | [putz-macOS.zip](https://github.com/femifleming/faltung/releases/latest/download/putz-macOS.zip) | [putz-Windows.zip](https://github.com/femifleming/faltung/releases/latest/download/putz-Windows.zip) | [putz-Linux.tar.gz](https://github.com/femifleming/faltung/releases/latest/download/putz-Linux.tar.gz) |
 | **everything** | [faltung-macOS.zip](https://github.com/femifleming/faltung/releases/latest/download/faltung-macOS.zip) | [faltung-Windows.zip](https://github.com/femifleming/faltung/releases/latest/download/faltung-Windows.zip) | [faltung-Linux.tar.gz](https://github.com/femifleming/faltung/releases/latest/download/faltung-Linux.tar.gz) |
 
 ## The plug-ins
@@ -87,8 +86,6 @@ applications), its manual and an `INSTALL.txt`. The links always point at the ne
 | **ConvoSolution** | convosolution | dual true-stereo convolution reverb after the Tasty Chips ECR+: two convolvers (a / b) with crossfade, each with its own response, position, attack / release, pitch (±2 octaves), predelay, high-pass and width; eight built-in responses and a library folder (the 140-space pack `ConvoSolution-IRs.zip` is on the releases page); recording of your own responses; three lfos (sine, triangle, saw, square, random, drift, lorenz, rössler, boid flock) into an 11-destination matrix; zero latency. A slate-blue field with the response as a thin wireframe and the matrix as skewed chips. Its own manual and history live in [convosolution/](convosolution). |
 | **ObliqSound** | obliqsound | polyphonic synthesizer and field-recording instrument (grown out of the Kia instrument): 16 voices, virtual-analogue stack, polygonal oscillator, 128-partial additive oscillator, dual morphing filter (lp > bp > hp > notch > comb), a sampler of nature scenes and 18 field recordings with drifting loop points, a Synthi-style pin matrix (22 sources × 36 destinations), boid and Lorenz swarm modulation. SuperCollider's server, embedded. A sage field with skewed sliders, folded-strip pages and a chip matrix. Its own manual and history live in [obliqsound/](obliqsound). |
 | **ObliqSonic** | obliqsonic | ObliqSound as a sound source for third-order Ambisonics (16 channels, ACN / SN3D, for the IEM and SPARTA decoders): every voice, six copies of the field recording, the effects and the nature bed are points that fly on a flock, Lorenz attractors or gravity wells, with Doppler, distance and air; a space page with a thin wireframe sphere. Also a CLAP. Same manual as ObliqSound. |
-| **putz** | putz | a Mac cleaner in the faltung look (an application, macOS 14+, Apple silicon; no plug-in): health, cleaning (about 80 rules: system and browser caches, developer caches, Electron apps, Ableton crash dumps and old Live preferences), uninstall with leftovers and same-name plug-ins, startup items, disk map, duplicates (SHA-256), orphaned leftovers, tune-ups. Every removal goes through one safety check; it follows the Mac's dark mode into the deep look. Source and build in [putz/](putz). |
-| **putz** (Windows, Linux) | putz | the same idea for Windows and Linux ([putz/cross](putz/cross/README.md), JUCE, the same look): health; clean (Windows: temp folders, browser caches, app caches under AppData, the Windows Update cache and Windows temp read-only unless run as administrator, the Recycle Bin; Linux: `~/.cache`, thumbnails, browser caches, flatpak caches, the Trash, the journal and apt / dnf / pacman caches through their own tools and `pkexec`); large and old files; system. A dry run first, the recycle bin / trash by default, links never followed. |
 | **sndstudio** | studio | the daw, a standalone application (no plug-in versions): see [sndstudio](#sndstudio) below. |
 | **wb1** | wub | dubstep / neuro bass synth, after DMZ, Hench, Skream, Rusko, Noisa, Current Value, Billain. Two oscillators (sine to saw to square to "hard", up to 7-voice unison, b phase-modulates a), clean sub, noise; lp24/lp12/bp/hp/notch filter with drive; formant filter (a e i o u, the "yoy"); comb tuned to the note; 6 distortions (pre or post filter); host-synced wobble with sine, wow, yoy, ramps, square, random, routable to cutoff, vowel, fm, drive, pitch, volume, comb; mod envelope; mono / legato / glide; mod wheel to wobble depth or rate; 3-band "ott" compression; mono below 140 Hz. Runs at 2× oversampling. 10 presets (sub wob, square pump, wow, yoy, sub pressure, reese, fm growl, neuro growl, talk box, neuro stab). |
 
@@ -202,11 +199,9 @@ cmake --build build --target faltung_all faltungTest sndstudioTest PartialsTest
 ./build/cloudfin/CloudfinTest_artefacts/Release/CloudfinTest   # Cloudfin's (and CloudfinHostTest for its window)
 ./build/convosolution/ECRTest_artefacts/Release/ECRTest        # ConvoSolution's (and ECREngineTest for the convolution engine)
 ./build/obliqsound/ObliqSoundTest_artefacts/Release/ObliqSoundTest   # ObliqSound's (ObliqSonicTest for the twin)
-putz/build.sh                                                 # the Mac putz.app (Swift, no CMake); putz/build.sh --install copies it to /Applications
-cmake --build build --target putz_cross                       # putz for Windows / Linux (builds on macOS too); putz --selftest, putz --scan (dry runs)
 ```
 
-GitHub Actions builds and tests everything (the plug-ins, their apps and sndstudio) on macOS (universal), Windows and Linux, the Mac putz on macOS and putz for Windows and Linux on those two (self-test and a dry run on the runners); a `v*` tag publishes a release.
+GitHub Actions builds and tests everything (the plug-ins, their apps and sndstudio) on macOS (universal), Windows and Linux; a `v*` tag publishes a release.
 On Linux the plug-ins are VST3 and LV2; copy them to `~/.vst3` and `~/.lv2`.
 On Windows copy the `.vst3` folders to `C:\Program Files\Common Files\VST3`.
 
